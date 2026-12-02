@@ -22,7 +22,9 @@ IZINLI = {"www.googletagmanager.com", "formspree.io"}
 # Sayfa metninde yalnizca baglanti olarak gecebilen adresler (kaynak olarak yuklenmez)
 BAGLANTI = {"www.mobilcv.com", "mobilcv.net", "x.com", "www.tiktok.com", "www.threads.com", "www.instagram.com", "schema.org",
             "linkedin.com", "www.linkedin.com", "github.com", "wa.me", "www.w3.org", "purl.org", "schemas.openxmlformats.org",
-            "schemas.microsoft.com", "www.googletagmanager.com", "formspree.io"}
+            "schemas.microsoft.com", "www.googletagmanager.com", "formspree.io",
+            # 02.12: resmi MobilCV hesaplari (JSON-LD sameAs; yalniz baglanti, kaynak olarak yuklenmez)
+            "www.facebook.com", "www.youtube.com", "www.pinterest.com", "vk.ru"}
 
 hatalar = []
 def hata(m): hatalar.append(m); print("❌", m)
