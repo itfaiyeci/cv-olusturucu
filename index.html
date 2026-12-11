@@ -8367,11 +8367,13 @@ if (socialMediaSection) {
             // ===== MCV_METIN_PDF (ATS C, deneme): PDF'i resim yerine gercek metin + sekil olarak cizer =====
             // Yalniz bayrakla acilir (?metinpdf=1 ya da localStorage mcvMetinPdf=1) ve yalniz tek sutunlu sablonlarda.
             // Olcum, html2canvas'in kopya belgesinde Noto Sans ile yapilir; hata olursa resimli yol kullanilir.
+            const MCV_METIN_BOZUK = new Error('MCV_METIN_BOZUK');
             const MCV_METIN_SABLON = ['tpl-resume', 'tpl-classic', 'tpl-top', 'tpl-compact'];
             function mcvMetinModu() {
                 let acik = false;
                 try { acik = new URLSearchParams(location.search).get('metinpdf') === '1' || localStorage.getItem('mcvMetinPdf') === '1'; } catch (e) {}
                 const lg = (document.getElementById('language-select') || {}).value || 'tr';
+                if (window.__mcvMetinKapali) return false; // bu uretimde metin yolu bozuldu: resimli yolla yeniden uretiliyor
                 return acik && MCV_METIN_SABLON.indexOf(window.currentCvTemplate || '') !== -1 && ['ar', 'ja', 'zh'].indexOf(lg) === -1;
             }
             function mcvMetinFontlar() {
@@ -8379,7 +8381,8 @@ if (socialMediaSection) {
                     if (window[ad]) return res();
                     const s = document.createElement('script'); s.src = src; s.onload = () => res(); s.onerror = () => res(); document.head.appendChild(s);
                 });
-                return Promise.all([yukle('/pdf-font-latin.js', 'CV_PDF_FONT_BASE64'), yukle('/pdf-font-latin-bold.js', 'CV_PDF_FONT_BOLD_BASE64'), yukle('/pdf-font-latin-italic.js', 'CV_PDF_FONT_ITALIC_BASE64')])
+                const kok = window.MOBILCV_PDF_FONT_BASE || '/'; // test sitesindeki dil sayfalari goreli yol kullanir
+                return Promise.all([yukle(kok + 'pdf-font-latin.js', 'CV_PDF_FONT_BASE64'), yukle(kok + 'pdf-font-latin-bold.js', 'CV_PDF_FONT_BOLD_BASE64'), yukle(kok + 'pdf-font-latin-italic.js', 'CV_PDF_FONT_ITALIC_BASE64')])
                     .then(() => !!(window.CV_PDF_FONT_BASE64 && window.CV_PDF_FONT_BOLD_BASE64 && window.CV_PDF_FONT_ITALIC_BASE64));
             }
             function mcvMetinFontCss() {
@@ -8460,6 +8463,8 @@ if (socialMediaSection) {
                 }
                 for (const t of m.yazi) {
                     doc.setFont('MCVNoto', t.kal >= 600 ? 'bold' : (t.egik ? 'italic' : 'normal'));
+                    const fm = doc.getFont().metadata; // gomulu fontta olmayan harf (emoji, CJK, ...) sessizce bos kalmasin: belge resimli yola
+                    if (fm && fm.characterToGlyph) for (const ch of t.s) { if (ch.trim() && !fm.characterToGlyph(ch.codePointAt(0))) throw new Error('Metin PDF: fontta olmayan harf U+' + ch.codePointAt(0).toString(16)); }
                     doc.setFontSize(t.boyut * 0.75); doc.setTextColor(...rgb(t.renk));
                     const ara = t.ara * PX;
                     const gen0 = doc.getTextWidth(t.s) + ara * Math.max(t.s.length - 1, 0);
@@ -9008,13 +9013,17 @@ if (socialMediaSection) {
                             const canvas = await captureCvForm(cvForm, function (c) { Array.prototype.push.apply(__runs, mcvMetinKonumlari(c)); if (window.__mcvMetinAktif) { try { __metinOlcum[pageIndex] = mcvMetinOlc(c); } catch (e) { console.error('Metin PDF olcumu:', e); __metinOlcum[pageIndex] = null; } } });
                             __sayfaKonum.push(__runs);
                             if (pageIndex > 0) doc.addPage();
-                            let __metinOk = false;
-                            if (window.__mcvMetinAktif && __metinOlcum[pageIndex] && __metinOlcum[pageIndex].yazi.length) {
-                                try { if (pageIndex === 0) mcvMetinFontKaydet(doc); mcvMetinSayfaCiz(doc, __metinOlcum[pageIndex]); __metinOk = true; }
-                                catch (e) { console.error('Metin PDF cizimi:', e); window.__mcvMetinAktif = false; }
-                            }
-                            if (!__metinOk) {
-                                if (window.__mcvMetinAktif) window.__mcvMetinAktif = false; // bir sayfa resimle cizildiyse butun belge eski yola
+                            let __metinBozuk = false;
+                            if (window.__mcvMetinAktif) {
+                                // Metin yolu: bir sayfa bile cizilemezse karisik belge (metin + resim + gorunmez katman) uretme;
+                                // sayfa DOM'unu geri yukledikten sonra dur, butun belgeyi resimli yolla bastan uret (asagidaki catch).
+                                const __m = __metinOlcum[pageIndex];
+                                if (!__m || !__m.yazi.length) __metinBozuk = true;
+                                else {
+                                    try { if (pageIndex === 0) mcvMetinFontKaydet(doc); mcvMetinSayfaCiz(doc, __m); }
+                                    catch (e) { console.error('Metin PDF cizimi:', e); __metinBozuk = true; }
+                                }
+                            } else {
                                 const imgData = canvas.toDataURL('image/jpeg', 1.0);
                                 doc.addImage(imgData, 'JPEG', 0, 0, doc.internal.pageSize.getWidth(), doc.internal.pageSize.getHeight(), '', 'FAST');
                             }
@@ -9028,6 +9037,7 @@ if (socialMediaSection) {
                                 delete el.dataset.__pdfPagPrev;
                             });
 
+                            if (__metinBozuk) throw MCV_METIN_BOZUK;
                             pageIndex++;
 
                             if (splitIdx === -1) break; // kalan tüm içerik bu sayfaya sığdı
@@ -9051,6 +9061,13 @@ if (socialMediaSection) {
                         resolve(doc);
                     }).catch(error => {
                         restoreDom();
+                        if (error === MCV_METIN_BOZUK) {
+                            window.__mcvMetinAktif = false; window.__mcvMetinKapali = true;
+                            console.warn('Metin PDF basarisiz; resimli yolla yeniden uretiliyor.');
+                            generateCvPdf(__fontReady).then(resolve, reject).finally(() => { window.__mcvMetinKapali = false; });
+                            return;
+                        }
+                        window.__mcvMetinAktif = false;
                         reject(error);
                     });
                 });
