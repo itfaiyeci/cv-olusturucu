@@ -8309,6 +8309,98 @@ if (socialMediaSection) {
             // Sayfadaki görsel değişmez; PDF artık gerçekten seçilebilir/aranabilir/
             // ATS-taranabilir metin de içerir (taranmış belgelere OCR metin katmanı
             // eklemekle aynı teknik).
+            function mcvMetinKonumlari(root) {
+                // html2canvas kopya belgesinde: gorunen her yazinin satir satir konumu (CSS px, cv-form'a gore).
+                // Resim bu kopyadan cizildigi icin konumlar resimle birebir ortusur.
+                const d = root.ownerDocument, win = d.defaultView;
+                const r0 = root.getBoundingClientRect();
+                const H = window.currentCvPaper === 'letter' ? 1056 : 1123;
+                const out = [];
+                const walker = d.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+                const range = d.createRange();
+                let n;
+                while ((n = walker.nextNode())) {
+                    const txt = n.nodeValue;
+                    if (!txt || !txt.trim()) continue;
+                    const el = n.parentElement;
+                    if (!el) continue;
+                    const cs = win.getComputedStyle(el);
+                    if (cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) continue;
+                    const fs = parseFloat(cs.fontSize) || 12;
+                    let cur = null;
+                    for (let i = 0; i < txt.length; i++) {
+                        range.setStart(n, i); range.setEnd(n, i + 1);
+                        const rs = range.getClientRects();
+                        if (!rs.length) continue;
+                        const r = rs[0];
+                        const ch = txt[i];
+                        const bosluk = /\s/.test(ch);
+                        if (r.width === 0 && !bosluk) continue;
+                        const x = r.left - r0.left, top = r.top - r0.top, bot = r.bottom - r0.top, right = r.right - r0.left;
+                        if (cur && Math.abs(top - cur.top) < fs * 0.5 && x >= cur.right - 2 && x - cur.right < fs * 1.5) {
+                            cur.t += bosluk ? ' ' : ch;
+                            if (!bosluk) cur.right = right;
+                            cur.bot = Math.max(cur.bot, bot);
+                        } else {
+                            if (bosluk) continue;
+                            if (cur) out.push(cur);
+                            cur = { t: ch, x: x, top: top, bot: bot, right: right, fs: fs };
+                        }
+                    }
+                    if (cur) out.push(cur);
+                }
+                return out
+                    .map(o => ({ t: o.t.replace(/\s+/g, ' ').trim(), x: o.x, right: o.right, fs: o.fs,
+                                 base: o.top + (o.bot - o.top) * 0.78 }))
+                    .filter(o => o.t && o.base > 0 && o.base < H);
+            }
+
+            function mcvHizaliKatman(doc, pages, lines, cjkFontB64) {
+                // Hizali gorunmez katman. Olmazsa false doner, eski (akan satirlar) yontem kullanilir.
+                // Hicbir sey cizmeden once karar verilir: yari cizilmis katman + eski katman olmaz.
+                let lg = '';
+                try { lg = document.getElementById('language-select').value; } catch (e) {}
+                if (lg === 'ar') return false; // sagdan sola: jsPDF'te sira ters donebiliyor, eski yontem
+                // Yan sutunlu modern sablon: konuma gore okuyan araclar (pdftotext) iki sutunu karistiriyor;
+                // eski akan katman orada daha guvenli. Diger sablonlarda hizali katman sirayi bozmuyor (11.12 testi).
+                const tpl = window.currentCvTemplate || '';
+                if (tpl === '' || tpl === 'tpl-modern') return false;
+                if (!pages || !pages.length || pages.length !== doc.internal.getNumberOfPages()) return false;
+                const harf = s => (String(s).match(/[\p{L}\p{N}]/gu) || []).length;
+                const eski = (lines || []).reduce((a, l) => a + harf(typeof l === 'string' ? l : l.t), 0);
+                const yeni = pages.reduce((a, p) => a + p.reduce((b, r) => b + harf(r.t), 0), 0);
+                if (!yeni || yeni < eski * 0.85) return false;
+                try {
+                    if (lg === 'zh' || lg === 'ja') {
+                        if (!cjkFontB64) return false;
+                        doc.addFileToVFS('MobilCVPdfCJK.ttf', cjkFontB64);
+                        doc.addFont('MobilCVPdfCJK.ttf', 'MobilCVPdfCJK', 'normal');
+                        doc.setFont('MobilCVPdfCJK');
+                    } else {
+                        if (!window.CV_PDF_FONT_BASE64) return false;
+                        doc.addFileToVFS('NotoSansSubset.ttf', window.CV_PDF_FONT_BASE64);
+                        doc.addFont('NotoSansSubset.ttf', 'NotoSansSubset', 'normal');
+                        doc.setFont('NotoSansSubset');
+                    }
+                } catch (e) { console.error('PDF font gömme hatası:', e); return false; }
+                const k = doc.internal.pageSize.getWidth() / (window.currentCvPaper === 'letter' ? 816 : 794); // mm / CSS px
+                pages.forEach((runs, i) => {
+                    doc.setPage(i + 1);
+                    runs.forEach(r => {
+                        try {
+                            const pt = r.fs * k * 72 / 25.4;
+                            if (!(pt > 1)) return;
+                            doc.setFontSize(pt);
+                            const hedef = (r.right - r.x) * k, olcu = doc.getTextWidth(r.t);
+                            let hs = (olcu > 0 && hedef > 0) ? hedef / olcu : 1;
+                            hs = Math.max(0.5, Math.min(2, hs));
+                            doc.text(r.t, r.x * k, r.base * k, { renderingMode: 'invisible', horizontalScale: hs });
+                        } catch (e) {}
+                    });
+                });
+                return true;
+            }
+
             function addInvisibleTextLayer(doc, lines, cjkFontB64) {
                 if (!lines || !lines.length) return;
 
@@ -8548,7 +8640,7 @@ if (socialMediaSection) {
             }
 
             // CV'yi html2canvas ile yakalar (tüm sayfalar için ortak ayarlar)
-            function captureCvForm(element) {
+            function captureCvForm(element, onCloneCollect) {
                 return html2canvas(element, {
                     scale: 2,
                     useCORS: true,
@@ -8593,10 +8685,13 @@ if (socialMediaSection) {
                                 item.classList.add('hidden-in-pdf');
                             }
                         });
+                        // Hizali metin katmani: konumlar resmin cizildigi bu kopyada olculur
+                        const __mcvTopla = () => { if (onCloneCollect && clonedCV) { try { onCloneCollect(clonedCV); } catch (e) { console.error('PDF metin konumu:', e); } } };
                         // Japonca: kopya belgede yazi tipi parcalari yuklenmeden cizim yapilmasin
                         if (window.isJapaneseMode && window.isJapaneseMode() && window.jpFontInDoc) {
-                            return window.jpFontInDoc(clonedDoc, clonedDoc.body.textContent);
+                            return Promise.resolve(window.jpFontInDoc(clonedDoc, clonedDoc.body.textContent)).then(__mcvTopla);
                         }
+                        __mcvTopla();
                     }
                 });
             }
@@ -8635,6 +8730,7 @@ if (socialMediaSection) {
                     hideEmptyFieldsForPDF();
 
                     const pdfTextLines = collectPdfTextContent();
+                    const __sayfaKonum = []; // hizali katman: sayfa basina yazi konumlari
 
                     const cvForm = document.getElementById('cv-form');
                     const rightColumn = cvForm.querySelector('.right-column');
@@ -8729,7 +8825,9 @@ if (socialMediaSection) {
                                 }
                             }
 
-                            const canvas = await captureCvForm(cvForm);
+                            const __runs = [];
+                            const canvas = await captureCvForm(cvForm, function (c) { Array.prototype.push.apply(__runs, mcvMetinKonumlari(c)); });
+                            __sayfaKonum.push(__runs);
                             if (pageIndex > 0) doc.addPage();
                             const imgData = canvas.toDataURL('image/jpeg', 1.0);
                             doc.addImage(imgData, 'JPEG', 0, 0, doc.internal.pageSize.getWidth(), doc.internal.pageSize.getHeight(), '', 'FAST');
@@ -8761,7 +8859,7 @@ if (socialMediaSection) {
                             try { window.dispatchEvent(new Event('keydown')); } catch (e) {}
                             var n = 0; (function w() { if (window[key] || ++n > 100) res(); else setTimeout(w, 100); })();
                         });
-                        addInvisibleTextLayer(doc, pdfTextLines, cjkB64);
+                        if (!mcvHizaliKatman(doc, __sayfaKonum, pdfTextLines, cjkB64)) addInvisibleTextLayer(doc, pdfTextLines, cjkB64);
                         resolve(doc);
                     }).catch(error => {
                         restoreDom();
