@@ -3145,6 +3145,8 @@ body.mcv-modal-acik { overflow: hidden; }
 #cv-form.tpl-compact .right-column { padding: 4mm 11mm 5mm !important; }
 #cv-form.tpl-compact .right-column .section { margin-bottom: 7px !important; }
 #cv-form.tpl-compact .right-column .section-title { font-size: 15px !important; padding-bottom: 2px !important; margin-bottom: 5px !important; }
+/* ATS 11.12: kompakt'ta isler arasi bosluk dar; unvan kalin degilse ayristirici (OpenResume) iki isi tek is saniyordu */
+#cv-form.tpl-compact .item-title { --mcv-kalin: 700; }
 #cv-form.tpl-compact .right-column .editable { --mcv-lh: 1.25; line-height: 1.25 !important; margin: 0 !important; padding: 1px 2px !important; }
 #cv-form.tpl-compact .experience-item,
 #cv-form.tpl-compact .education-item,
@@ -8394,9 +8396,11 @@ if (socialMediaSection) {
                 }
                 return {en: R0.width, boy: R0.height, yazi: yazi, kutu: kutu, resim: resim};
             }
+            const MCV_METIN_FONT = {normal: 'MCVNoto-Regular', bold: 'MCVNoto-Bold', italic: 'MCVNoto-Italic'};
             function mcvMetinFontKaydet(doc) {
                 [['CV_PDF_FONT_BASE64', 'normal'], ['CV_PDF_FONT_BOLD_BASE64', 'bold'], ['CV_PDF_FONT_ITALIC_BASE64', 'italic']].forEach(([k, st]) => {
-                    doc.addFileToVFS('mcvnoto-' + st + '.ttf', window[k]); doc.addFont('mcvnoto-' + st + '.ttf', 'MCVNoto', st);
+                    // Her kalinlik ayri adla: PDF'te /BaseFont MCVNoto-Bold gibi gorunur; ayristiricilar kalin yaziyi font adindan anlar (11.12 OpenResume olcumu)
+                    doc.addFileToVFS('mcvnoto-' + st + '.ttf', window[k]); doc.addFont('mcvnoto-' + st + '.ttf', MCV_METIN_FONT[st], 'normal');
                 });
             }
             function mcvMetinSayfaCiz(doc, m, tuval) {
@@ -8441,13 +8445,13 @@ if (socialMediaSection) {
                     const ayni = o && Math.abs(o.y - t.y) < 0.5 && Math.abs(o.h - t.h) < 0.5 && o.boyut === t.boyut && o.kal === t.kal && o.egik === t.egik && o.renk === t.renk && o.ara === t.ara;
                     const bosluk = o ? t.x - (o.x + o.w) : -1;
                     if (ayni && bosluk >= 0 && bosluk <= 2.5 * t.boyut) {
-                        doc.setFont('MCVNoto', t.kal >= 600 ? 'bold' : (t.egik ? 'italic' : 'normal')); doc.setFontSize(t.boyut * 0.75);
+                        doc.setFont(MCV_METIN_FONT[t.kal >= 600 ? 'bold' : (t.egik ? 'italic' : 'normal')], 'normal'); doc.setFontSize(t.boyut * 0.75);
                         const bw = doc.getTextWidth(' ') / PX + t.ara; // bir boslugun CSS px genisligi
                         o.s += ' '.repeat(Math.max(1, Math.round(bosluk / bw))) + t.s; o.w = t.x + t.w - o.x;
                     } else satir.push(Object.assign({}, t));
                 }
                 for (const t of satir) {
-                    doc.setFont('MCVNoto', t.kal >= 600 ? 'bold' : (t.egik ? 'italic' : 'normal'));
+                    doc.setFont(MCV_METIN_FONT[t.kal >= 600 ? 'bold' : (t.egik ? 'italic' : 'normal')], 'normal');
                     const fm = doc.getFont().metadata; // gomulu fontta olmayan harf (emoji, CJK, ...) sessizce bos kalmasin: belge resimli yola
                     if (fm && fm.characterToGlyph) for (const ch of t.s) { if (ch.trim() && !fm.characterToGlyph(ch.codePointAt(0))) throw new Error('Metin PDF: fontta olmayan harf U+' + ch.codePointAt(0).toString(16)); }
                     doc.setFontSize(t.boyut * 0.75); doc.setTextColor(...rgb(t.renk));
