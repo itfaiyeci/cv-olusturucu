@@ -3455,6 +3455,79 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
 </style>
 </head>
 <body>
+<!-- Dil onerisi cubugu (09.12.2026): kok sayfa Turkce acilir; tarayicinin ilk desteklenen dili baskaysa
+     o dilde kucuk bir cubuk cikar ve kendi dil sayfasina baglanir. Yonlendirme YOK (Google ve TR kullanici etkilenmez). -->
+<style id="mcv-dil-oneri-stil">
+#mcv-dil-oneri{position:fixed;top:0;left:0;right:0;z-index:2147483001;display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:#1e3a8a;color:#fff;font:16px/1.4 system-ui,'Segoe UI',Tahoma,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25);box-sizing:border-box}
+#mcv-dil-oneri .mdo-metin{flex:1;min-width:0}
+#mcv-dil-oneri a{display:inline-block;margin-top:4px;background:#fff;color:#1e3a8a;font-weight:700;text-decoration:none;border-radius:8px;padding:8px 14px}
+#mcv-dil-oneri a:focus-visible,#mcv-dil-oneri button:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+#mcv-dil-oneri button{flex:none;background:transparent;border:0;color:#fff;font-size:26px;line-height:1;width:44px;height:44px;cursor:pointer}
+</style>
+<script id="mcv-dil-oneri-kod">
+(function () {
+    try {
+        if ((window.MOBILCV_PAGE_LANG || 'tr') !== 'tr') return;
+        if (/[?&]lang=/.test(location.search)) return;
+        if (/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent || '')) return;
+        var ls = window.localStorage;
+        if (ls.getItem('mobilcv_lang_chosen') === '1' || ls.getItem('mcvDilOneriKapali') === '1') return;
+        var T = {
+            en: ['This page is also available in English.', 'Open in English', 'Close'],
+            de: ['Diese Seite gibt es auch auf Deutsch.', 'Auf Deutsch öffnen', 'Schließen'],
+            fr: ['Cette page existe aussi en français.', 'Ouvrir en français', 'Fermer'],
+            es: ['Esta página también está disponible en español.', 'Abrir en español', 'Cerrar'],
+            it: ['Questa pagina è disponibile anche in italiano.', 'Apri in italiano', 'Chiudi'],
+            pt: ['Esta página também está disponível em português.', 'Abrir em português', 'Fechar'],
+            ru: ['Эта страница есть и на русском языке.', 'Открыть на русском', 'Закрыть'],
+            ar: ['هذه الصفحة متوفرة أيضاً باللغة العربية.', 'افتح بالعربية', 'إغلاق'],
+            zh: ['本页面也有中文版。', '切换到中文', '关闭'],
+            ja: ['このページは日本語でもご覧いただけます。', '日本語で表示', '閉じる']
+        };
+        var dl = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+        var hedef = null;
+        for (var i = 0; i < dl.length; i++) {
+            var k = String(dl[i] || '').toLowerCase().split('-')[0];
+            if (k === 'tr') return;
+            if (T[k]) { hedef = k; break; }
+        }
+        if (!hedef) return;
+        var t = T[hedef];
+        var bar = document.createElement('div');
+        bar.id = 'mcv-dil-oneri';
+        bar.setAttribute('role', 'region');
+        bar.setAttribute('aria-label', t[0]);
+        bar.lang = hedef;
+        bar.dir = hedef === 'ar' ? 'rtl' : 'ltr';
+        var metin = document.createElement('div');
+        metin.className = 'mdo-metin';
+        metin.appendChild(document.createTextNode(t[0]));
+        metin.appendChild(document.createElement('br'));
+        var a = document.createElement('a');
+        a.href = hedef + '/';
+        a.textContent = t[1];
+        metin.appendChild(a);
+        var x = document.createElement('button');
+        x.type = 'button';
+        x.setAttribute('aria-label', t[2]);
+        x.textContent = '×';
+        bar.appendChild(metin);
+        bar.appendChild(x);
+        function olay(ad) { try { if (typeof window.gtag === 'function') window.gtag('event', ad, { hedef_dil: hedef }); } catch (e) {} }
+        function kaldir() {
+            if (bar.parentNode) bar.parentNode.removeChild(bar);
+            document.body.style.paddingTop = '';
+        }
+        x.addEventListener('click', function () { try { ls.setItem('mcvDilOneriKapali', '1'); } catch (e) {} olay('dil_oneri_kapat'); kaldir(); });
+        a.addEventListener('click', function () { olay('dil_oneri_tikla'); });
+        document.body.insertBefore(bar, document.body.firstChild);
+        document.body.style.paddingTop = bar.offsetHeight + 'px';
+        window.addEventListener('resize', function () { if (bar.parentNode) document.body.style.paddingTop = bar.offsetHeight + 'px'; });
+        document.addEventListener('change', function (e) { if (e.isTrusted && e.target && e.target.id === 'language-select') kaldir(); });
+        olay('dil_oneri_goster');
+    } catch (e) {}
+})();
+</script>
     <!-- Skip to Main Content Link for Accessibility -->
     <a href="#main-content" class="skip-link sr-only">Ana içeriğe atla</a>
 
