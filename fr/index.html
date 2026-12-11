@@ -8343,12 +8343,13 @@ if (socialMediaSection) {
             function mcvMetinOlc(root) {
                 const d = root.ownerDocument, w = d.defaultView, R0 = root.getBoundingClientRect();
                 const rel = r => ({x: r.left - R0.left, y: r.top - R0.top, w: r.width, h: r.height});
-                const yazi = [], kutu = [], rg = d.createRange();
+                const yazi = [], kutu = [], resim = [], rg = d.createRange();
                 for (const el of [root, ...root.querySelectorAll('*')]) {
                     const cs = w.getComputedStyle(el);
                     if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
                     const r = el.getBoundingClientRect(); if (r.width < 0.5 || r.height < 0.5) continue;
                     if (r.bottom < R0.top || r.top > R0.bottom) continue;
+                    if (el.tagName === 'IMG' || el.tagName === 'CANVAS') resim.push(rel(r)); // fotograf: cizim aninda sayfa resminden kesilir
                     const bg = cs.backgroundColor, dolu = bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg);
                     const kenar = ['Top', 'Right', 'Bottom', 'Left'].map(k => (parseFloat(cs['border' + k + 'Width']) > 0 && cs['border' + k + 'Style'] !== 'none' && !/rgba\(0, 0, 0, 0\)/.test(cs['border' + k + 'Color']))
                         ? {w: parseFloat(cs['border' + k + 'Width']), s: cs['border' + k + 'Style'], c: cs['border' + k + 'Color']} : null);
@@ -8377,14 +8378,14 @@ if (socialMediaSection) {
                             egik: cs.fontStyle !== 'normal', renk: cs.color, ara: cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing)}));
                     }
                 }
-                return {en: R0.width, boy: R0.height, yazi: yazi, kutu: kutu};
+                return {en: R0.width, boy: R0.height, yazi: yazi, kutu: kutu, resim: resim};
             }
             function mcvMetinFontKaydet(doc) {
                 [['CV_PDF_FONT_BASE64', 'normal'], ['CV_PDF_FONT_BOLD_BASE64', 'bold'], ['CV_PDF_FONT_ITALIC_BASE64', 'italic']].forEach(([k, st]) => {
                     doc.addFileToVFS('mcvnoto-' + st + '.ttf', window[k]); doc.addFont('mcvnoto-' + st + '.ttf', 'MCVNoto', st);
                 });
             }
-            function mcvMetinSayfaCiz(doc, m) {
+            function mcvMetinSayfaCiz(doc, m, tuval) {
                 const PX = doc.internal.pageSize.getWidth() / m.en; // CSS px -> belge birimi (mm)
                 const rgb = c => (String(c).match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
                 for (const k of m.kutu) {
@@ -8406,6 +8407,17 @@ if (socialMediaSection) {
                     }
                     doc.setLineDashPattern([], 0);
                 }
+                // Fotograf: html2canvas'in ayni sayfa icin cizdigi resimden kesilir (kirpma, kaydirma, kose ekrandakiyle ayni)
+                for (const g of (m.resim || [])) {
+                    if (!tuval) throw new Error('Metin PDF: fotograf icin sayfa resmi yok');
+                    const o = tuval.width / m.en;
+                    const x0 = Math.max(0, g.x), y0 = Math.max(0, g.y), x1 = Math.min(m.en, g.x + g.w), y1 = Math.min(m.boy, g.y + g.h);
+                    if (x1 - x0 < 1 || y1 - y0 < 1) continue;
+                    const kes = document.createElement('canvas');
+                    kes.width = Math.round((x1 - x0) * o); kes.height = Math.round((y1 - y0) * o);
+                    kes.getContext('2d').drawImage(tuval, Math.round(x0 * o), Math.round(y0 * o), kes.width, kes.height, 0, 0, kes.width, kes.height);
+                    doc.addImage(kes.toDataURL('image/jpeg', 0.92), 'JPEG', x0 * PX, y0 * PX, (x1 - x0) * PX, (y1 - y0) * PX, '', 'FAST');
+                }
                 for (const t of m.yazi) {
                     doc.setFont('MCVNoto', t.kal >= 600 ? 'bold' : (t.egik ? 'italic' : 'normal'));
                     const fm = doc.getFont().metadata; // gomulu fontta olmayan harf (emoji, CJK, ...) sessizce bos kalmasin: belge resimli yola
@@ -8415,8 +8427,8 @@ if (socialMediaSection) {
                     const gen0 = doc.getTextWidth(t.s) + ara * Math.max(t.s.length - 1, 0);
                     const hedef = t.w * PX - (t.ara > 0 ? ara : 0);
                     const olcek = gen0 > 0 ? hedef / gen0 : 1;
-                    const ops = {charSpace: ara, baseline: 'alphabetic'};
-                    if (Math.abs(olcek - 1) > 0.005 && olcek > 0.8 && olcek < 1.2) ops.horizontalScale = olcek;
+                    // Tz (yatay olcek) PDF'te metin durumu: verilmezse onceki satirin olcegi devralinir (11.12: satir sutunu asiyordu). Her satirda acikca ver.
+                    const ops = {charSpace: ara, baseline: 'alphabetic', horizontalScale: (olcek > 0.8 && olcek < 1.2) ? olcek : 1};
                     doc.text(t.s, t.x * PX, (t.y + t.h * 1069 / 1362) * PX, ops); // Noto Sans: ust 1069, toplam 1362 (birim/em 1000)
                 }
             }
@@ -8953,7 +8965,7 @@ if (socialMediaSection) {
                                 const __m = __metinOlcum[pageIndex];
                                 if (!__m || !__m.yazi.length) __metinBozuk = true;
                                 else {
-                                    try { if (pageIndex === 0) mcvMetinFontKaydet(doc); mcvMetinSayfaCiz(doc, __m); }
+                                    try { if (pageIndex === 0) mcvMetinFontKaydet(doc); mcvMetinSayfaCiz(doc, __m, canvas); }
                                     catch (e) { console.error('Metin PDF cizimi:', e); __metinBozuk = true; }
                                 }
                             } else {
