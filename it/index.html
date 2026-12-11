@@ -3113,7 +3113,9 @@ body.mcv-modal-acik { overflow: hidden; }
 #cv-form.tpl-resume .reference-name { --mcv-kalin: 700; --mcv-renk: #0f172a; }
 #cv-form.tpl-resume .experience-company { --mcv-italik: italic; --mcv-renk: #334155; }
 #cv-form.tpl-resume .experience-item { border-bottom: 0 !important; margin-bottom: 6px !important; padding-bottom: 2px !important; }
-#cv-form.tpl-resume .skill-item { background: transparent !important; border: 0 !important; padding: 0 !important; margin: 0 16px 0 0 !important; min-width: 0 !important; width: auto !important; }
+#cv-form.tpl-resume .skill-item { background: transparent !important; border: 0 !important; padding: 0 !important; margin: 0 !important; min-width: 0 !important; width: auto !important; }
+/* ATS: yan yana yetenekler arasinda gorunur ayirici. Genis bosluk konuma gore okuyan araclarda (pdftotext) satiri sutun sandiriyordu (11.12 olcumu) */
+#cv-form.tpl-resume .skill-item:not(.empty-field) ~ .skill-item:not(.empty-field)::before { content: "\00B7"; color: #94a3b8; margin: 0 0.4em 0 0.05em; }
 #cv-form.tpl-resume.pdf-mode .social-media-item .social-media-value { border: 0 !important; }
 #cv-form.tpl-resume .reference-item { border-left: 0 !important; padding-left: 0 !important; }
 
@@ -8317,8 +8319,20 @@ if (socialMediaSection) {
                 return f.map(([k, w, st]) => '@font-face{font-family:MCVNoto;font-weight:' + w + ';font-style:' + st + ';src:url(data:font/ttf;base64,' + window[k] + ') format("truetype");}').join('');
             }
             async function mcvMetinKopyaHazirla(cd) {
+                // CSS ::before/::after yazilari (resume yetenek ayiricisi) metin olcumunde gorunmez: kopyada gercek <span>'a cevrilir
+                const w = cd.defaultView;
+                cd.querySelectorAll('#cv-form *').forEach(el => {
+                    ['::before', '::after'].forEach(ps => {
+                        const pc = w.getComputedStyle(el, ps), c = pc.content;
+                        if (!c || !/^["']/.test(c) || pc.display === 'none') return;
+                        const sp = cd.createElement('span');
+                        sp.textContent = c.slice(1, -1).replace(/\\([0-9a-fA-F]{1,6})\s?/g, (_, h) => String.fromCodePoint(parseInt(h, 16)));
+                        sp.style.cssText = 'color:' + pc.color + ';margin:' + pc.margin + ';padding:' + pc.padding + ';font-weight:' + pc.fontWeight + ';font-style:' + pc.fontStyle + ';font-size:' + pc.fontSize;
+                        if (ps === '::before') { el.insertBefore(sp, el.firstChild); el.classList.add('mcv-psd-b'); } else { el.appendChild(sp); el.classList.add('mcv-psd-a'); }
+                    });
+                });
                 const st = cd.createElement('style');
-                st.textContent = mcvMetinFontCss() + '#cv-form,#cv-form *{font-family:MCVNoto,sans-serif !important}';
+                st.textContent = mcvMetinFontCss() + '#cv-form,#cv-form *{font-family:MCVNoto,sans-serif !important}.mcv-psd-b::before{content:none !important}.mcv-psd-a::after{content:none !important}';
                 cd.head.appendChild(st);
                 await Promise.all(['400 13px MCVNoto', '700 13px MCVNoto', 'italic 400 13px MCVNoto'].map(f => cd.fonts.load(f, 'AaĞğİıŞş')));
             }
@@ -8400,7 +8414,21 @@ if (socialMediaSection) {
                     kes.getContext('2d').drawImage(tuval, Math.round(x0 * o), Math.round(y0 * o), kes.width, kes.height, 0, 0, kes.width, kes.height);
                     doc.addImage(kes.toDataURL('image/jpeg', 0.92), 'JPEG', x0 * PX, y0 * PX, (x1 - x0) * PX, (y1 - y0) * PX, '', 'FAST');
                 }
+                // Ayni satirda, ayni stilde, kisa bosluklu ardisik parcalar (yan yana yetenekler gibi) tek metin olarak cizilir; arasi bosluk
+                // karakteriyle doldurulur. Yoksa konuma gore okuyan araclar (pdftotext) genis boslugu sutun sanip satirin sag yarisini
+                // bolumun sonuna atiyor (11.12 olcumu: resume'da yetenek 3-4 Diller'den sonra). Gorunum degismez.
+                const satir = [];
                 for (const t of m.yazi) {
+                    const o = satir[satir.length - 1];
+                    const ayni = o && Math.abs(o.y - t.y) < 0.5 && Math.abs(o.h - t.h) < 0.5 && o.boyut === t.boyut && o.kal === t.kal && o.egik === t.egik && o.renk === t.renk && o.ara === t.ara;
+                    const bosluk = o ? t.x - (o.x + o.w) : -1;
+                    if (ayni && bosluk >= 0 && bosluk <= 2.5 * t.boyut) {
+                        doc.setFont('MCVNoto', t.kal >= 600 ? 'bold' : (t.egik ? 'italic' : 'normal')); doc.setFontSize(t.boyut * 0.75);
+                        const bw = doc.getTextWidth(' ') / PX + t.ara; // bir boslugun CSS px genisligi
+                        o.s += ' '.repeat(Math.max(1, Math.round(bosluk / bw))) + t.s; o.w = t.x + t.w - o.x;
+                    } else satir.push(Object.assign({}, t));
+                }
+                for (const t of satir) {
                     doc.setFont('MCVNoto', t.kal >= 600 ? 'bold' : (t.egik ? 'italic' : 'normal'));
                     const fm = doc.getFont().metadata; // gomulu fontta olmayan harf (emoji, CJK, ...) sessizce bos kalmasin: belge resimli yola
                     if (fm && fm.characterToGlyph) for (const ch of t.s) { if (ch.trim() && !fm.characterToGlyph(ch.codePointAt(0))) throw new Error('Metin PDF: fontta olmayan harf U+' + ch.codePointAt(0).toString(16)); }
