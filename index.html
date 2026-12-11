@@ -8714,6 +8714,18 @@ if (socialMediaSection) {
 
                         const clonedCV = clonedDoc.getElementById('cv-form');
                         if (clonedCV) clonedCV.classList.add('pdf-mode');
+                        // MCV_TR_BUYUK (11.12): html2canvas buyuk harfi dilden bagimsiz yapar (i -> I: "EĞITIM").
+                        // Turkcede ekrandaki gibi olsun diye CSS buyuk harf donusumu burada metne uygulanir.
+                        (function () {
+                            const L = (document.documentElement.lang || '').slice(0, 2).toLowerCase();
+                            if (!clonedCV || (L !== 'tr' && L !== 'az')) return;
+                            const cw = clonedDoc.defaultView;
+                            clonedCV.querySelectorAll('*').forEach(el => {
+                                if (cw.getComputedStyle(el).textTransform !== 'uppercase') return;
+                                el.childNodes.forEach(n => { if (n.nodeType === 3) n.nodeValue = n.nodeValue.toLocaleUpperCase(L); });
+                                el.style.textTransform = 'none';
+                            });
+                        })();
                         hasFallbackSync(clonedDoc);
 
                         const clonedEditables = clonedDoc.querySelectorAll('.editable');
