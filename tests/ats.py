@@ -12,6 +12,8 @@ Kontroller (her biri gecmiste gercekten bulunmus bir hataya karsilik gelir):
   E  Cizim bir sayfada bozulursa: butun belge resimli yol, cift metin yok, ekran geri gelir, sonraki uretim yine metinle
   F  Word (.docx) 8 dil: tablo, metin kutusu, ust/alt bilgi yok (olcut 4)
   G  Varsayilan sablon Klasik (11 dil); Modern secilince ATS notu
+  H  Arapca (ar/) 4 sablon: resim yok, gorunmez metin yok, telefon/e-posta okunuyor ve Arapca yaziyla AYNI SATIRDA DEGIL
+     (Affinda o satiri sagdan sola okuyup telefonu/e-postayi ters ceviriyordu, 12.12)
 Hata varsa cikis kodu 1. Ozet GITHUB_STEP_SUMMARY'ye yazilir."""
 import base64, copy, hashlib, io, os, re, subprocess, sys, time, zipfile
 import fitz, pypdf
@@ -224,6 +226,39 @@ with sync_playwright() as pw:
             check(f"G varsayılan {dil or 'tr'}", d1 == ["tpl-classic", True] and d2 == ["", False, True] and not err, f"açılış {d1}, modern {d2}, hata {err}")
         except Exception as ex:
             check(f"G varsayılan {dil or 'tr'}", False, ex)
+        ctx.close()
+    # H) Arapca
+    AR = {"personalInfo": {"fullname": "سارة أحمد", "profession": "أخصائية اتصال مؤسسي", "phone": "+971 50 123 4567", "email": "sara@example.com", "address": "دبي"},
+          "about": "ست سنوات من الخبرة في العلاقات الإعلامية والاتصال الداخلي.",
+          "experience": [{"title": "أخصائية اتصال مؤسسي", "company": "شركة مثال للطاقة", "duration": "2021 - الآن", "description": "البيانات الصحفية والعلاقات الإعلامية."},
+                         {"title": "مساعدة علاقات عامة", "company": "وكالة مثال", "duration": "2018 - 2021", "description": "محتوى وسائل التواصل الاجتماعي باستخدام Excel و Canva."}],
+          "education": [{"institution": "جامعة الإمارات", "date": "2014-2018"}], "skills": ["العلاقات الإعلامية", "الاتصال الداخلي"],
+          "languages": [{"name": "العربية", "level": "اللغة الأم"}, {"name": "الإنجليزية", "level": "متقدم"}]}
+    ARAP = re.compile(r"[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]")
+    import unicodedata
+    ETIKET = ["الهاتف", "الإلكتروني", "العنوان"]
+    def ar_karisik(d):
+        # Affinda olcumu (12.12): Arapca iletisim ETIKETI telefon/e-posta ile ayni gorsel satirdayken deger ters okundu;
+        # etiket ustte iken dogru. (Arapca adresle ayni satir – ust/resume – dogru okundu; harf cogunlugu kurali olcumu karsilamadi.)
+        # Satir = dikey ortasi ortusen kelimeler. PDF'te Arapca sunum bicimleriyle yazilir: NFKC ile karsilastirilir.
+        ws = d.get_text("words"); kotu = []
+        for w in ws:
+            if not ("971" in w[4] or "@" in w[4]): continue
+            ayni = [unicodedata.normalize("NFKC", x[4]) for x in ws if x[1] < (w[1] + w[3]) / 2 < x[3]]
+            t = " ".join(ayni)
+            if any(e in t for e in ETIKET): kotu.append(t)
+        return kotu
+    for tpl in SABLON:
+        ctx, pg, err = sayfa(b, "ar", tpl, AR)
+        try:
+            yol = uret(pg, f"H-ar-{tpl}"); s = incele(yol); d = fitz.open(yol)[0]
+            karisik = ar_karisik(d)
+            metin = norm(d.get_text())
+            tel = re.search(r"\+971\D{0,2}50\D{0,2}123\D{0,2}4567", metin)
+            check(f"H ar {tpl}", all(p["resim"] == 0 and not p["gizli"] for p in s) and "sara@example.com" in metin and tel and not karisik and not err,
+                  f"resim {[p['resim'] for p in s]}, gizli {[p['gizli'][:2] for p in s]}, tel {bool(tel)}, Arapça ile aynı satırda {karisik}, hata {err}")
+        except Exception as ex:
+            check(f"H ar {tpl}", False, ex)
         ctx.close()
     b.close()
 

@@ -724,6 +724,9 @@
         }
         
         /* E-posta ve Adres için alt satır stilleri */
+        /* ATS 12.12 (Arapca): iletisim etiketi Latin degerle ayni satirda olunca Affinda satiri sagdan sola okuyup
+           telefonu ("4567 123 50 +971") ve e-postayi ("com.example@sara") ters ceviriyordu. Etiket degerin ustunde: ikisi de dogru. */
+        html[lang="ar"] #cv-form .personal-info-item:not(.name-item):not(.title-item) { flex-direction: column !important; align-items: flex-start !important; }
         .personal-info-item.full-width {
             display: block;
             text-align: left;
@@ -8305,7 +8308,7 @@ if (socialMediaSection) {
                 try { acik = new URLSearchParams(location.search).get('metinpdf') === '1' || localStorage.getItem('mcvMetinPdf') === '1'; } catch (e) {}
                 const lg = (document.getElementById('language-select') || {}).value || 'tr';
                 if (window.__mcvMetinKapali) return false; // bu uretimde metin yolu bozuldu: resimli yolla yeniden uretiliyor
-                return acik && MCV_METIN_SABLON.indexOf(window.currentCvTemplate || '') !== -1 && ['ar', 'ja', 'zh'].indexOf(lg) === -1;
+                return acik && MCV_METIN_SABLON.indexOf(window.currentCvTemplate || '') !== -1 && ['ja', 'zh'].indexOf(lg) === -1; // ar: 12.12 (jsPDF Arapca islemesi; Affinda olcumu)
             }
             function mcvMetinFontlar() {
                 const yukle = (src, ad) => new Promise(res => {
@@ -8313,12 +8316,18 @@ if (socialMediaSection) {
                     const s = document.createElement('script'); s.src = src; s.onload = () => res(); s.onerror = () => res(); document.head.appendChild(s);
                 });
                 const kok = window.MOBILCV_PDF_FONT_BASE || '/'; // test sitesindeki dil sayfalari goreli yol kullanir
-                return Promise.all([yukle(kok + 'pdf-font-latin.js', 'CV_PDF_FONT_BASE64'), yukle(kok + 'pdf-font-latin-bold.js', 'CV_PDF_FONT_BOLD_BASE64'), yukle(kok + 'pdf-font-latin-italic.js', 'CV_PDF_FONT_ITALIC_BASE64')])
-                    .then(() => !!(window.CV_PDF_FONT_BASE64 && window.CV_PDF_FONT_BOLD_BASE64 && window.CV_PDF_FONT_ITALIC_BASE64));
+                const ar = mcvMetinArapcaSayfa();
+                return Promise.all([yukle(kok + 'pdf-font-latin.js', 'CV_PDF_FONT_BASE64'), yukle(kok + 'pdf-font-latin-bold.js', 'CV_PDF_FONT_BOLD_BASE64'), yukle(kok + 'pdf-font-latin-italic.js', 'CV_PDF_FONT_ITALIC_BASE64')]
+                    .concat(ar ? [yukle(kok + 'pdf-font-arabic.js', 'CV_PDF_FONT_ARABIC_BASE64')] : []))
+                    .then(() => !!(window.CV_PDF_FONT_BASE64 && window.CV_PDF_FONT_BOLD_BASE64 && window.CV_PDF_FONT_ITALIC_BASE64 && (!ar || window.CV_PDF_FONT_ARABIC_BASE64)));
             }
+            // Arapca: Noto Sans Arabic (yalniz normal kalinlik var); Latin harfler MCVNoto'dan, Arapca harfler MCVNotoAr'dan gelir
+            const MCV_ARAPCA = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+            function mcvMetinArapcaSayfa() { return ((document.getElementById('language-select') || {}).value || '') === 'ar' || document.documentElement.lang === 'ar'; }
             function mcvMetinFontCss() {
                 const f = [['CV_PDF_FONT_BASE64', 400, 'normal'], ['CV_PDF_FONT_BOLD_BASE64', 700, 'normal'], ['CV_PDF_FONT_ITALIC_BASE64', 400, 'italic']];
-                return f.map(([k, w, st]) => '@font-face{font-family:MCVNoto;font-weight:' + w + ';font-style:' + st + ';src:url(data:font/ttf;base64,' + window[k] + ') format("truetype");}').join('');
+                return f.map(([k, w, st]) => '@font-face{font-family:MCVNoto;font-weight:' + w + ';font-style:' + st + ';src:url(data:font/ttf;base64,' + window[k] + ') format("truetype");}').join('')
+                    + (window.CV_PDF_FONT_ARABIC_BASE64 && mcvMetinArapcaSayfa() ? '@font-face{font-family:MCVNotoAr;src:url(data:font/ttf;base64,' + window.CV_PDF_FONT_ARABIC_BASE64 + ') format("truetype");}' : '');
             }
             async function mcvMetinKopyaHazirla(cd) {
                 // CSS ::before/::after yazilari (resume yetenek ayiricisi) metin olcumunde gorunmez: kopyada gercek <span>'a cevrilir
@@ -8334,9 +8343,10 @@ if (socialMediaSection) {
                     });
                 });
                 const st = cd.createElement('style');
-                st.textContent = mcvMetinFontCss() + '#cv-form,#cv-form *{font-family:MCVNoto,sans-serif !important}.mcv-psd-b::before{content:none !important}.mcv-psd-a::after{content:none !important}';
+                st.textContent = mcvMetinFontCss() + '#cv-form,#cv-form *{font-family:MCVNoto,MCVNotoAr,sans-serif !important}.mcv-psd-b::before{content:none !important}.mcv-psd-a::after{content:none !important}';
                 cd.head.appendChild(st);
-                await Promise.all(['400 13px MCVNoto', '700 13px MCVNoto', 'italic 400 13px MCVNoto'].map(f => cd.fonts.load(f, 'AaĞğİıŞş')));
+                await Promise.all(['400 13px MCVNoto', '700 13px MCVNoto', 'italic 400 13px MCVNoto'].map(f => cd.fonts.load(f, 'AaĞğİıŞş'))
+                    .concat(mcvMetinArapcaSayfa() ? [cd.fonts.load('400 13px MCVNotoAr', 'سارة')] : []));
             }
             function mcvMetinOlc(root) {
                 const d = root.ownerDocument, w = d.defaultView, R0 = root.getBoundingClientRect();
@@ -8366,11 +8376,38 @@ if (socialMediaSection) {
                         const rs = rg.getClientRects(); if (!rs.length) continue;
                         const b = rs[rs.length - 1];
                         if (b.width === 0 && /\s/.test(t[i])) { if (cur) cur.s += t[i]; continue; }
-                        if (!cur || Math.abs(b.top - cur.top) > b.height * 0.5) { cur = {s: '', top: b.top, left: b.left, right: b.right, bottom: b.bottom}; sat.push(cur); }
+                        if (!cur || Math.abs(b.top - cur.top) > b.height * 0.5) { cur = {s: '', top: b.top, left: b.left, right: b.right, bottom: b.bottom, h: []}; sat.push(cur); }
                         cur.s += t[i]; cur.left = Math.min(cur.left, b.left); cur.right = Math.max(cur.right, b.right); cur.bottom = Math.max(cur.bottom, b.bottom);
+                        cur.h.push({c: t[i], l: b.left, r: b.right});
                     }
+                    // Arapca iceren satir: ekranda bitisik duran tek yonlu parcalara bolunur (tarayicinin yon algoritmasi aynen korunur;
+                    // jsPDF karisik satirda Latin kelimeleri ve noktalamayi yanlis uca koyuyordu, 12.12)
+                    const parcalar = [];
                     for (const l of sat) {
+                        if (!MCV_ARAPCA.test(l.s) || l.h.length < 2) { parcalar.push(l); continue; }
+                        let p = null, onceki = null;
+                        for (const g of l.h) {
+                            const bitisik = onceki && (Math.abs(g.l - onceki.r) < 1.5 || Math.abs(g.r - onceki.l) < 1.5 || (g.l < onceki.r - 0.5 && g.r > onceki.l + 0.5));
+                            if (!p || !bitisik) { p = {s: '', top: l.top, bottom: l.bottom, left: Infinity, right: -Infinity, g: []}; parcalar.push(p); }
+                            p.s += g.c; p.g.push(g); onceki = g;
+                            if (/\S/.test(g.c)) { p.left = Math.min(p.left, g.l); p.right = Math.max(p.right, g.r); } // bosluk kutuya katilmaz (metin kirpilinca olcek bozulmasin)
+                        }
+                        // Arapca parcanin basindaki/sonundaki noktalama ayri cizilir: jsPDF cumle sonu noktasini yanlis uca koyuyordu (12.12)
+                        for (let k = parcalar.length - 1; k >= 0; k--) {
+                            const q = parcalar[k]; if (!q.g || !MCV_ARAPCA.test(q.s)) continue;
+                            const noktalama = c => /[^\p{L}\p{N}\s]/u.test(c);
+                            const bas = [], son = [];
+                            while (q.g.length > 1 && (noktalama(q.g[0].c) || /\s/.test(q.g[0].c))) bas.push(q.g.shift());
+                            while (q.g.length > 1 && (noktalama(q.g[q.g.length - 1].c) || /\s/.test(q.g[q.g.length - 1].c))) son.unshift(q.g.pop());
+                            if (!bas.length && !son.length) continue;
+                            const kutu = gl => { const d = gl.filter(g => /\S/.test(g.c)); return {s: gl.map(g => g.c).join(''), top: q.top, bottom: q.bottom, left: d.length ? Math.min(...d.map(g => g.l)) : Infinity, right: d.length ? Math.max(...d.map(g => g.r)) : -Infinity}; };
+                            const orta = kutu(q.g);
+                            parcalar.splice(k, 1, ...[bas.length ? kutu(bas) : null, orta, son.length ? kutu(son) : null].filter(Boolean));
+                        }
+                    }
+                    for (const l of parcalar) {
                         const s = l.s.replace(/\s+/g, ' ').trim(); if (!s) continue;
+                        if (!isFinite(l.left)) continue;
                         if (l.bottom < R0.top || l.top > R0.bottom) continue;
                         yazi.push(Object.assign(rel({left: l.left, top: l.top, width: l.right - l.left, height: l.bottom - l.top}), {s: s, boyut: parseFloat(cs.fontSize), kal: +cs.fontWeight || 400,
                             egik: cs.fontStyle !== 'normal', renk: cs.color, ara: cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing)}));
@@ -8384,6 +8421,7 @@ if (socialMediaSection) {
                     // Her kalinlik ayri adla: PDF'te /BaseFont MCVNoto-Bold gibi gorunur; ayristiricilar kalin yaziyi font adindan anlar (11.12 OpenResume olcumu)
                     doc.addFileToVFS('mcvnoto-' + st + '.ttf', window[k]); doc.addFont('mcvnoto-' + st + '.ttf', MCV_METIN_FONT[st], 'normal');
                 });
+                if (window.CV_PDF_FONT_ARABIC_BASE64 && mcvMetinArapcaSayfa()) { doc.addFileToVFS('mcvnoto-ar.ttf', window.CV_PDF_FONT_ARABIC_BASE64); doc.addFont('mcvnoto-ar.ttf', 'MCVNotoAr-Regular', 'normal'); }
             }
             function mcvMetinSayfaCiz(doc, m, tuval) {
                 const PX = doc.internal.pageSize.getWidth() / m.en; // CSS px -> belge birimi (mm)
@@ -8424,7 +8462,7 @@ if (socialMediaSection) {
                 const satir = [];
                 for (const t of m.yazi) {
                     const o = satir[satir.length - 1];
-                    const ayni = o && Math.abs(o.y - t.y) < 0.5 && Math.abs(o.h - t.h) < 0.5 && o.boyut === t.boyut && o.kal === t.kal && o.egik === t.egik && o.renk === t.renk && o.ara === t.ara;
+                    const ayni = o && !MCV_ARAPCA.test(o.s + t.s) && Math.abs(o.y - t.y) < 0.5 && Math.abs(o.h - t.h) < 0.5 && o.boyut === t.boyut && o.kal === t.kal && o.egik === t.egik && o.renk === t.renk && o.ara === t.ara;
                     const bosluk = o ? t.x - (o.x + o.w) : -1;
                     if (ayni && bosluk >= 0 && bosluk <= 2.5 * t.boyut) {
                         doc.setFont(MCV_METIN_FONT[t.kal >= 600 ? 'bold' : (t.egik ? 'italic' : 'normal')], 'normal'); doc.setFontSize(t.boyut * 0.75);
@@ -8433,16 +8471,26 @@ if (socialMediaSection) {
                     } else satir.push(Object.assign({}, t));
                 }
                 for (const t of satir) {
-                    doc.setFont(MCV_METIN_FONT[t.kal >= 600 ? 'bold' : (t.egik ? 'italic' : 'normal')], 'normal');
+                    const arapca = MCV_ARAPCA.test(t.s);
+                    if (arapca && !mcvMetinArapcaSayfa()) throw new Error('Metin PDF: Arapca yazi Arapca olmayan sayfada'); // font yuklu degil -> resimli yol
+                    doc.setFont(arapca ? 'MCVNotoAr-Regular' : MCV_METIN_FONT[t.kal >= 600 ? 'bold' : (t.egik ? 'italic' : 'normal')], 'normal');
                     const fm = doc.getFont().metadata; // gomulu fontta olmayan harf (emoji, CJK, ...) sessizce bos kalmasin: belge resimli yola
                     if (fm && fm.characterToGlyph) for (const ch of t.s) { if (ch.trim() && !fm.characterToGlyph(ch.codePointAt(0))) throw new Error('Metin PDF: fontta olmayan harf U+' + ch.codePointAt(0).toString(16)); }
                     doc.setFontSize(t.boyut * 0.75); doc.setTextColor(...rgb(t.renk));
-                    const ara = t.ara * PX;
+                    const ara = arapca ? 0 : t.ara * PX; // Arapcada harf araligi birlesik harfleri koparir
                     const gen0 = doc.getTextWidth(t.s) + ara * Math.max(t.s.length - 1, 0);
                     const hedef = t.w * PX - (t.ara > 0 ? ara : 0);
                     const olcek = gen0 > 0 ? hedef / gen0 : 1;
                     // Tz (yatay olcek) PDF'te metin durumu: verilmezse onceki satirin olcegi devralinir (11.12: satir sutunu asiyordu). Her satirda acikca ver.
                     const ops = {charSpace: ara, baseline: 'alphabetic', horizontalScale: (olcek > 0.8 && olcek < 1.2) ? olcek : 1};
+                    if (arapca) {
+                        // jsPDF Arapca harfleri birlestirir ve sagdan sola dizer (12.12: Affinda dogru okuyor, gorunum Chrome ile ayni).
+                        // Satir kutusunun SAG kenarina hizalanir. Kalin Arapca font yok: kalinlik kontur ile verilir (dolgu + ayni renk kontur).
+                        const sol = (t.x + t.w) * PX - gen0 * ops.horizontalScale;
+                        if (t.kal >= 600) { doc.setDrawColor(...rgb(t.renk)); doc.setLineWidth(t.boyut * 0.75 * 0.035 * 25.4 / 72); ops.renderingMode = 'fillThenStroke'; }
+                        // Noto Sans Arabic: ascender 1069 / descender 293 (Noto Sans ile ayni dikey olcu)
+                        doc.text(t.s, sol, (t.y + t.h * 1069 / 1362) * PX, ops);
+                    } else
                     doc.text(t.s, t.x * PX, (t.y + t.h * 1069 / 1362) * PX, ops); // Noto Sans: ust 1069, toplam 1362 (birim/em 1000)
                 }
             }
