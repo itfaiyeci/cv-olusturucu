@@ -52,7 +52,7 @@ with sync_playwright() as pw:
     pg.click('#mcv-cvlerim-btn'); time.sleep(0.5); pg.click('#mcv-kopyala'); time.sleep(0.8)
     msg = pg.locator('#mcv-cvlerim .mcv-hata').inner_text() if pg.locator('#mcv-cvlerim .mcv-hata').is_visible() else ''
     pg.keyboard.press('Escape'); time.sleep(0.3)
-    pg.evaluate("() => { const e=document.querySelector('#cv-form .experience-company'); e.focus(); e.textContent='Firma Yeni'; e.dispatchEvent(new Event('input',{bubbles:true})); e.blur(); }"); time.sleep(2)
+    pg.evaluate("() => { const e=document.querySelector('#cv-form .experience-company'); e.focus(); e.textContent='Firma Yeni ' + 'y'.repeat(4000); e.dispatchEvent(new Event('input',{bubbles:true})); e.blur(); }"); time.sleep(2)
     kayit = pg.evaluate("() => JSON.parse(localStorage.getItem('mobilcv_data')||'{}')")
     uyari = pg.evaluate("() => [...document.querySelectorAll('.mcv-toast, .save-indicator, [role=alert]')].map(e=>e.textContent.trim()).filter(Boolean).join(' | ')")
     kayit_uyari = pg.locator('.mcv-kayit-uyari').count() > 0 and pg.locator('.mcv-kayit-uyari').first.is_visible()
@@ -60,6 +60,7 @@ with sync_playwright() as pw:
     pg.evaluate("() => { const e=document.querySelector('#cv-form .experience-company'); e.focus(); e.textContent='Firma Son'; e.dispatchEvent(new Event('input',{bubbles:true})); e.blur(); }"); time.sleep(2)
     kayit2 = pg.evaluate("() => JSON.parse(localStorage.getItem('mobilcv_data')||'{}')")
     uyari_kalkti = pg.locator('.mcv-kayit-uyari').count() == 0
+    # Not: duzenleme 4000 harf buyutulur; yalniz birkac harflik degisiklikte kalan bos yere sigabiliyordu (test kararsizdi)
     f = ([] if msg else ['yer doldu mesaji yok']) + ([] if (kayit.get('personalInfo') or {}).get('fullname') == 'Ayse Yilmaz' else ['mevcut kayit bozuldu'])
     f += ([] if kayit_uyari else ['kaydedilemedi uyarisi yok (12.12: degisiklik sessizce kayboluyordu)'])
     f += ([] if (kayit2.get('experience') or [{}])[0].get('company') == 'Firma Son' else ['yer acilinca kayit devam etmedi']) + ([] if uyari_kalkti else ['uyari kalkmadi'])
