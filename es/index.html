@@ -3598,7 +3598,7 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
             <section aria-labelledby="cv-form-title">
                 <h2 id="cv-form-title" class="sr-only">Formulario del currículum</h2>
                 <button type="button" id="swipe-hint" class="swipe-hint no-print" hidden>Diğer bölümler sağda — kaydırın →</button>
-                <div class="a4-container" id="cv-form">
+                <div class="a4-container notranslate" id="cv-form" translate="no">
                     <div class="cv-layout">
                         <!-- SOL SÜTUN - Kişisel Bilgiler -->
                         <div class="left-column">
@@ -3914,7 +3914,7 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                     <h2 data-key="previewTitle">CV ÖNİZLEME</h2>
                     <p data-key="previewDescription">ESC tuşuna basarak veya dışarı tıklayarak kapatabilirsiniz</p>
                 </div>
-                <div id="preview-content">
+                <div id="preview-content" class="notranslate" translate="no">
                     <!-- Önizleme içeriği buraya gelecek -->
                 </div>
             </div>
@@ -13584,7 +13584,7 @@ function saveCV() {
         var h1 = S.history.slice(0, FIRST), h2 = S.history.slice(FIRST);
         var photoBox = '<div class="rk-photo' + (E ? ' rk-photo-ed' : '') + (!E && !photo ? ' rk-photo-empty' : '') + '"' + (E ? ' title="' + esc(L('photoTitle')) + '"' : '') + '>' +
             (photo ? '<img src="' + photo + '" alt="">' : (E ? L('photo') : '')) + '</div>';
-        var p1 = '<div class="rk-page" lang="' + lg + '"' + dir + '>' +
+        var p1 = '<div class="rk-page notranslate" translate="no" lang="' + lg + '"' + dir + '>' +
             '<div class="rk-title"><h1>' + esc(L('title')) + '</h1><div class="rk-date">' + esc(L('asof')) + ': ' + esc(fmtDate(now.getFullYear(), now.getMonth() + 1, now.getDate())) + '</div></div>' +
             '<div class="rk-top"><table class="rk-outer">' +
                 '<tr><td class="rk-name" colspan="2" style="height:24mm">' + sm(L('name')) + '<br>' + cell(E, 'pi:fullname', pi('fullname'), L('name')) + '</td></tr>' +
@@ -13603,7 +13603,7 @@ function saveCV() {
         var used = (h2.length ? (h2.length + 1) * 7.6 + 3 : 0) + (lic.length + 1) * 7.6;
         var free = Math.max(80, 255 - used - 24), boxH = Math.round(free * 0.6), wishH = Math.round(free * 0.4);
         var motive = about(), wishes = pi('jp-wishes');
-        var p2 = '<div class="rk-page" lang="' + lg + '"' + dir + '>' +
+        var p2 = '<div class="rk-page notranslate" translate="no" lang="' + lg + '"' + dir + '>' +
             (h2.length ? histTable(E, esc(L('hist1')), h2, FIRST, 'h') + '<div style="height:3mm"></div>' : '') +
             histTable(E, esc(L('lic')), lic, 0, 'l') +
             '<table class="rk-box rk-outer" style="margin-top:3mm"><tr><td class="lbl">' + esc(L('motive')) + '</td></tr>' +
@@ -13624,7 +13624,7 @@ function saveCV() {
         var h1 = S.history.slice(0, FIRST), h2 = S.history.slice(FIRST);
         var photoBox = '<div class="rk-photo' + (E ? ' rk-photo-ed' : '') + (!E && !photo ? ' rk-photo-empty' : '') + '"' + (E ? ' title="写真を追加"' : '') + '>' +
             (photo ? '<img src="' + photo + '" alt="">' : (E ? '写真をはる位置<br><br>タップして<br>写真を追加' : '')) + '</div>';
-        var p1 = '<div class="rk-page" lang="ja">' +
+        var p1 = '<div class="rk-page notranslate" translate="no" lang="ja">' +
             '<div class="rk-title"><h1>履歴書</h1><div class="rk-date">' + now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日現在</div></div>' +
             '<div class="rk-top"><table class="rk-outer">' +
                 '<tr><td class="rk-small" colspan="2" style="height:7mm">ふりがな　' + cell(E, 'pi:furigana', pi('furigana'), 'やまだ はなこ') + '</td></tr>' +
@@ -13647,7 +13647,7 @@ function saveCV() {
         var free = Math.max(80, 255 - used - 24), boxH = Math.round(free * 0.6), wishH = Math.round(free * 0.4);
         var motive = about();
         var wishes = pi('jp-wishes');
-        var p2 = '<div class="rk-page" lang="ja">' +
+        var p2 = '<div class="rk-page notranslate" translate="no" lang="ja">' +
             (h2.length ? histTable(E, '学歴・職歴', h2, FIRST, 'h') + '<div style="height:3mm"></div>' : '') +
             histTable(E, '免許・資格', lic, 0, 'l') +
             '<table class="rk-box rk-outer" style="margin-top:3mm"><tr><td class="lbl">志望の動機、特技、好きな学科、アピールポイントなど</td></tr>' +
