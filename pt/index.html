@@ -40,7 +40,17 @@
     window.mcvIOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     window.mcvVp = function (masaustu) { var m = document.getElementById('viewport-meta'); if (!m) return;
         m.setAttribute('content', masaustu ? 'width=1024' : 'width=device-width, initial-scale=1.0' + (window.mcvIOS ? ', maximum-scale=1.0' : '')); };
-    window.mcvVp(false);</script>
+    window.mcvVp(false);
+    /* 12.12 (#51): telefonda odakta yazilan gecici 16px (iOS yakinlastirma onlemi) yeni eklenen alanlarda odak kalkinca kaliyordu
+       (yeni yetenek ekranda ve PDF'te digerlerinden buyuk). Odak kalkinca sablonun yazi boyutuna donulur. */
+    document.addEventListener('focusout', function (e) {
+        var el = e.target;
+        if (!el || !el.classList || !el.classList.contains('editable') || !el.closest || !el.closest('.right-column')) return;
+        setTimeout(function () {
+            if (document.activeElement === el || el.style.getPropertyValue('font-size') !== '16px') return;
+            el.style.setProperty('font-size', 'var(--mcv-fs, 12px)', 'important');
+        }, 0);
+    }, true);</script>
     <!-- Not: Varsayılan MOBİL-KOLAY görünüm. Masaüstü görünümü artık aşağıdaki
          script ile eklenen bir düğmeyle isteğe bağlı olarak açılabiliyor. -->
     
