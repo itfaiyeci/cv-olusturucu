@@ -3372,6 +3372,12 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
     })();
     </script>
     <script>
+    /* 12.12: Turkce yazili kalmis uyari/onay pencereleri (en fazla oge, Tumunu temizle, PDF hatasi, geri bildirim) 11 dilde. */
+    window.mcvMesaj = (function () { var M = {"max": {"en": "You can add up to {n} entries in this section.", "de": "In diesem Abschnitt können Sie höchstens {n} Einträge hinzufügen.", "fr": "Vous pouvez ajouter au maximum {n} éléments dans cette section.", "es": "Puedes añadir como máximo {n} elementos en esta sección.", "it": "Puoi aggiungere al massimo {n} voci in questa sezione.", "pt": "Pode adicionar no máximo {n} itens nesta secção.", "ru": "В этот раздел можно добавить не более {n} записей.", "ar": "يمكنك إضافة {n} عناصر كحد أقصى في هذا القسم.", "ja": "この欄に追加できるのは最大{n}件です。", "zh": "此部分最多可添加{n}项。"}, "clearQ": {"tr": "Tüm CV içeriğini temizlemek istediğinizden emin misiniz? Bu işlem geri alınamaz!", "en": "Are you sure you want to clear the entire CV? This cannot be undone.", "de": "Möchten Sie wirklich den gesamten Lebenslauf löschen? Dies kann nicht rückgängig gemacht werden.", "fr": "Voulez-vous vraiment effacer tout le CV ? Cette action est irréversible.", "es": "¿Seguro que quieres borrar todo el CV? Esta acción no se puede deshacer.", "it": "Vuoi davvero cancellare tutto il CV? L'operazione non può essere annullata.", "pt": "Tem a certeza de que pretende apagar todo o currículo? Esta ação não pode ser anulada.", "ru": "Вы уверены, что хотите очистить всё резюме? Это действие нельзя отменить.", "ar": "هل أنت متأكد من حذف محتوى السيرة الذاتية بالكامل؟ لا يمكن التراجع عن هذا الإجراء.", "ja": "履歴書の内容をすべて消去しますか？この操作は元に戻せません。", "zh": "确定要清空整份简历吗？此操作无法撤销。"}, "clearOk": {"tr": "Tüm CV içeriği temizlendi!", "en": "All CV content has been cleared.", "de": "Der gesamte Inhalt des Lebenslaufs wurde gelöscht.", "fr": "Tout le contenu du CV a été effacé.", "es": "Se ha borrado todo el contenido del CV.", "it": "Tutto il contenuto del CV è stato cancellato.", "pt": "Todo o conteúdo do currículo foi apagado.", "ru": "Всё содержимое резюме удалено.", "ar": "تم حذف كل محتوى السيرة الذاتية.", "ja": "履歴書の内容をすべて消去しました。", "zh": "已清空简历全部内容。"}, "pdfErr": {"tr": "PDF oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.", "en": "An error occurred while creating the PDF. Please try again.", "de": "Beim Erstellen der PDF ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.", "fr": "Une erreur s'est produite lors de la création du PDF. Veuillez réessayer.", "es": "Se produjo un error al crear el PDF. Inténtalo de nuevo.", "it": "Si è verificato un errore durante la creazione del PDF. Riprova.", "pt": "Ocorreu um erro ao criar o PDF. Tente novamente.", "ru": "При создании PDF произошла ошибка. Попробуйте ещё раз.", "ar": "حدث خطأ أثناء إنشاء ملف PDF. يرجى المحاولة مرة أخرى.", "ja": "PDFの作成中にエラーが発生しました。もう一度お試しください。", "zh": "生成 PDF 时出错，请重试。"}, "genErr": {"tr": "Bir hata oluştu. Lütfen daha sonra tekrar deneyin.", "en": "Something went wrong. Please try again later.", "de": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.", "fr": "Une erreur s'est produite. Veuillez réessayer plus tard.", "es": "Se produjo un error. Inténtalo de nuevo más tarde.", "it": "Si è verificato un errore. Riprova più tardi.", "pt": "Ocorreu um erro. Tente novamente mais tarde.", "ru": "Произошла ошибка. Попробуйте позже.", "ar": "حدث خطأ. يرجى المحاولة لاحقًا.", "ja": "エラーが発生しました。しばらくしてからもう一度お試しください。", "zh": "出现错误，请稍后重试。"}, "sending": {"tr": "Gönderiliyor...", "en": "Sending...", "de": "Wird gesendet...", "fr": "Envoi en cours...", "es": "Enviando...", "it": "Invio in corso...", "pt": "A enviar...", "ru": "Отправка...", "ar": "جارٍ الإرسال...", "ja": "送信中...", "zh": "正在发送..."}};
+        return function (k, n, tr) { var s = document.getElementById('language-select'); var l = (s && s.value) || window.MOBILCV_PAGE_LANG || 'tr';
+            if (l === 'tr' && tr) return tr; var d = M[k] || {}; return String(d[l] || d.en || tr || '').replace('{n}', n); }; })();
+    </script>
+    <script>
     /* Japonca mod: dil Japonca ya da sablon rirekisho ise tarih/telefon Japon bicimiyle girilir */
     window.isJapaneseMode = function () {
         var s = document.getElementById('language-select');
@@ -7072,7 +7078,7 @@ updateCalendarLanguage(); // İlk yükleme
                         container.appendChild(newItem);
                         setupEditableFieldsForElement(newItem);
                     } else {
-                        alert(`Maksimum ${MAX_LANGUAGES} dil ekleyebilirsiniz.`);
+                        alert(window.mcvMesaj('max', MAX_LANGUAGES, `Maksimum ${MAX_LANGUAGES} dil ekleyebilirsiniz.`));
                     }
                 });
                 
@@ -7098,7 +7104,7 @@ updateCalendarLanguage(); // İlk yükleme
                         container.appendChild(newItem);
                         setupEditableFieldsForElement(newItem);
                     } else {
-                        alert(`Maksimum ${MAX_EDUCATION} eğitim ekleyebilirsiniz.`);
+                        alert(window.mcvMesaj('max', MAX_EDUCATION, `Maksimum ${MAX_EDUCATION} eğitim ekleyebilirsiniz.`));
                     }
                 });
                 
@@ -7126,7 +7132,7 @@ updateCalendarLanguage(); // İlk yükleme
                         container.appendChild(newItem);
                         setupEditableFieldsForElement(newItem);
                     } else {
-                        alert(`Maksimum ${MAX_EXPERIENCE} iş deneyimi ekleyebilirsiniz.`);
+                        alert(window.mcvMesaj('max', MAX_EXPERIENCE, `Maksimum ${MAX_EXPERIENCE} iş deneyimi ekleyebilirsiniz.`));
                     }
                 });
                 
@@ -7155,7 +7161,7 @@ updateCalendarLanguage(); // İlk yükleme
                         container.appendChild(newItem);
                         setupEditableFieldsForElement(newItem);
                     } else {
-                        alert(`Maksimum ${MAX_PROJECTS} proje ekleyebilirsiniz.`);
+                        alert(window.mcvMesaj('max', MAX_PROJECTS, `Maksimum ${MAX_PROJECTS} proje ekleyebilirsiniz.`));
                     }
                 });
                 
@@ -7182,7 +7188,7 @@ updateCalendarLanguage(); // İlk yükleme
                         container.appendChild(newItem);
                         setupEditableFieldsForElement(newItem);
                     } else {
-                        alert(`Maksimum ${MAX_COURSES} kurs ekleyebilirsiniz.`);
+                        alert(window.mcvMesaj('max', MAX_COURSES, `Maksimum ${MAX_COURSES} kurs ekleyebilirsiniz.`));
                     }
                 });
                 
@@ -7221,7 +7227,7 @@ document.getElementById('add-skill-btn').addEventListener('click', function() {
         // telefonlarda klavyeyi açmıyor / ilk yazılan harfleri kaybettiriyordu.
         newItem.focus();
     } else {
-        alert(`Maksimum ${MAX_SKILLS} yetenek ekleyebilirsiniz.`);
+        alert(window.mcvMesaj('max', MAX_SKILLS, `Maksimum ${MAX_SKILLS} yetenek ekleyebilirsiniz.`));
     }
 });
                 
@@ -7248,7 +7254,7 @@ document.getElementById('add-skill-btn').addEventListener('click', function() {
                         container.appendChild(newItem);
                         setupEditableFieldsForElement(newItem);
                     } else {
-                        alert(`Maksimum ${MAX_REFERENCES} referans ekleyebilirsiniz.`);
+                        alert(window.mcvMesaj('max', MAX_REFERENCES, `Maksimum ${MAX_REFERENCES} referans ekleyebilirsiniz.`));
                     }
                 });
                 
@@ -8780,7 +8786,7 @@ if (socialMediaSection) {
 
             // Buton event listener'ları
             document.getElementById('clear-all').addEventListener('click', function() {
-                if (confirm('Tüm CV içeriğini temizlemek istediğinizden emin misiniz? Bu işlem geri alınamaz!')) {
+                if (confirm(window.mcvMesaj('clearQ'))) {
                     // Tüm edit alanlarını temizle
                     const editableElements = document.querySelectorAll('.editable');
                     editableElements.forEach(element => {
@@ -8805,7 +8811,7 @@ if (socialMediaSection) {
         if (window.autoSaveManager) {
             window.autoSaveManager.clearSavedData();
         }
-                    alert('Tüm CV içeriği temizlendi!');
+                    alert(window.mcvMesaj('clearOk'));
                 }
             });
             
@@ -9531,7 +9537,7 @@ if (feedbackForm) {
         // Gönder butonunu devre dışı bırak
         const submitBtn = feedbackForm.querySelector('button[type="submit"]');
         const originalText = submitBtn.textContent;
-        submitBtn.textContent = 'Gönderiliyor...';
+        submitBtn.textContent = window.mcvMesaj('sending');
         submitBtn.disabled = true;
         
         try {
@@ -9556,7 +9562,7 @@ if (feedbackForm) {
             }
         } catch (error) {
             console.error('Formspree hatası:', error);
-            alert('Bir hata oluştu. Lütfen daha sonra tekrar deneyin.');
+            alert(window.mcvMesaj('genErr'));
         } finally {
             // Butonu eski haline getir
             submitBtn.textContent = originalText;
@@ -10393,7 +10399,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }).catch(error => {
             console.error('PDF oluşturma hatası:', error);
-            alert('PDF oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.');
+            alert(window.mcvMesaj('pdfErr'));
         }).finally(() => {
             shareBtn.disabled = false;
             shareBtn.innerHTML = originalHtml;
