@@ -26,6 +26,8 @@
             if (dolu && !window.confirm(M[p.d.language] || M[(window.MOBILCV_PAGE_LANG || 'en')] || M.en)) return;
             localStorage.setItem('mobilcv_data', JSON.stringify(p.d));
             if (p.l) localStorage.setItem('mobilcv_lang_chosen', '1');
+            // 12.12: kullanicinin sectigi sablon korunur (isaret yoksa "kendisi secmedi" sayilip Modern'e donuyordu). Eski paketlerde t yok: sablon doluysa secilmis say.
+            if (p.t === 1 || (p.t === undefined && p.d.template)) localStorage.setItem('mobilcv_tpl_chosen', '1');
             if (p.k) { try { sessionStorage.setItem('mcv_kontrol_atla', '1'); } catch (e) {} } // uygulamada PDF oncesi kontrol gecildi
         } catch (e) {}
     })();
@@ -14057,7 +14059,8 @@ body:has(.mcv-iab-ov) #cookie-consent, body.mcv-modal-acik #cookie-consent { dis
         var foto = false;
         if (d && d.photo && String(d.photo).length > 150000) { d.photo = null; foto = true; }
         var l = false; try { l = localStorage.getItem('mobilcv_lang_chosen') === '1'; } catch (e) {}
-        return { s: b64url(JSON.stringify({ v: 1, d: d, l: l, k: pdfMi ? 1 : 0 })), foto: foto };
+        var t = 0; try { t = localStorage.getItem('mobilcv_tpl_chosen') === '1' ? 1 : 0; } catch (e) {} // 12.12: secilen sablon aktarimda Modern'e donuyordu
+        return { s: b64url(JSON.stringify({ v: 1, d: d, l: l, k: pdfMi ? 1 : 0, t: t })), foto: foto };
     }
     function kopyala(metin) {
         try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(metin).then(function () { return true; }, function () { return eski(); }); } catch (e) {}
