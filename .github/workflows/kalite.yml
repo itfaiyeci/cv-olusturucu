@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: pip install playwright pymupdf && python -m playwright install --with-deps chromium
       - name: Testleri calistir
         run: |
           python -m http.server 8000 >/dev/null 2>&1 &
@@ -48,7 +48,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: pip install playwright && python -m playwright install --with-deps webkit
+      - run: pip install playwright pymupdf && python -m playwright install --with-deps webkit
       - name: Testleri calistir (WebKit)
         env:
           MCV_TARAYICI: webkit
