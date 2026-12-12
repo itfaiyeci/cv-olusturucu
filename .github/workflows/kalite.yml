@@ -30,6 +30,7 @@ jobs:
           python tests/smoke.py http://localhost:8000/
           python tests/guvenlik_test.py http://localhost:8000/
           python tests/kalicilik.py http://localhost:8000/
+          python tests/ceviri.py
 
   islev-safari:
     # 17.11: ChatGPT'den gelenlerin yarisi iPhone; PDF'lerin en cogu iPhone Safari'den. Ayni test Safari altyapisiyla (WebKit),
