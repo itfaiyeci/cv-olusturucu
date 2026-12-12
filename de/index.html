@@ -9369,8 +9369,11 @@ class AutoSaveManager {
             const data = this.collectData();
             localStorage.setItem(this.storageKey, JSON.stringify(data));
             console.log('CV verileri kaydedildi:', new Date().toLocaleTimeString());
+            try { window.dispatchEvent(new CustomEvent('mcv-kayit', { detail: true })); } catch (e) {}
         } catch (error) {
             console.error('Kaydetme hatası:', error);
+            // 12.12: cihazda yer dolunca degisiklikler sessizce kaydedilmiyordu; kullaniciya kalici uyari gosterilir (CV'lerim bolumu)
+            try { window.dispatchEvent(new CustomEvent('mcv-kayit', { detail: false })); } catch (e) {}
         } finally {
             this.isSaving = false;
         }
@@ -11693,6 +11696,17 @@ function saveCV() {
         if (data && data.language && data.language !== (window.MOBILCV_PAGE_LANG || 'tr') && window.mcvDilYolu) location.href = window.mcvDilYolu(data.language);
         else location.reload();
     };
+    // 12.12: otomatik kayit basarisizsa (cihazda yer yok) kayit yeniden basarili olana kadar kalan uyari
+    var kayitUyari = null;
+    window.addEventListener('mcv-kayit', function (e) {
+        if (e.detail) { if (kayitUyari) { kayitUyari.remove(); kayitUyari = null; } return; }
+        if (kayitUyari && kayitUyari.isConnected) return;
+        kayitUyari = document.createElement('div');
+        kayitUyari.className = 'mcv-toast mcv-kayit-uyari'; kayitUyari.setAttribute('role', 'alert');
+        if (lang() === 'ar') kayitUyari.setAttribute('dir', 'rtl');
+        kayitUyari.textContent = t('full');
+        document.body.appendChild(kayitUyari);
+    });
     function bildir(m) {
         var d = document.createElement('div');
         d.className = 'mcv-toast'; d.setAttribute('role', 'status'); d.textContent = m;
