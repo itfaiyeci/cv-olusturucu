@@ -234,8 +234,7 @@ with sync_playwright() as pw:
     # 3) Gecmis hata: Japoncada ornek referans telefonu
     ctx, pg, errs = new_page(b, False)
     try:
-        pg.goto(BASE, wait_until="load"); time.sleep(1)
-        pg.select_option("#language-select", "ja"); time.sleep(0.8)
+        pg.goto(BASE + "ja/", wait_until="load"); time.sleep(1.5)  # 12.12: dil secimi artik dil sayfasina gider
         st = pg.evaluate("""() => { const e = document.querySelector('#references-section .reference-phone');
             return e ? [e.textContent.trim(), e.classList.contains('empty-field')] : ['', true]; }""")
         check("Japonca boş referans telefonu", st[1], f"metin={st[0]!r}")
