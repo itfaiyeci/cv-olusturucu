@@ -14,7 +14,7 @@ Kontroller (her biri gecmiste gercekten bulunmus bir hataya karsilik gelir):
   G  Varsayilan sablon Klasik (11 dil); Modern secilince ATS notu
   H  Arapca (ar/) 4 sablon: resim yok, gorunmez metin yok, telefon/e-posta okunuyor ve Arapca yaziyla AYNI SATIRDA DEGIL
      (Affinda o satiri sagdan sola okuyup telefonu/e-postayi ters ceviriyordu, 12.12)
-  I  Japonca/Cince (ja/, zh/) 4 sablon: resim yok, gorunmez metin yok, ad/telefon/e-posta/sirket okunuyor; nadir kanji (髙) 2. font kademesini yukluyor
+  I  Japonca/Cince (ja/, zh/) 4 sablon: resim yok, gorunmez metin yok, ad/telefon/e-posta/sirket okunuyor; nadir kanji (髙) birikimli 2. dosyayi yukluyor; belgede tek CJK fontu
 Hata varsa cikis kodu 1. Ozet GITHUB_STEP_SUMMARY'ye yazilir."""
 import base64, copy, hashlib, io, os, re, subprocess, sys, time, zipfile
 import fitz, pypdf
@@ -265,11 +265,11 @@ with sync_playwright() as pw:
     CJK = {"ja": ({"personalInfo": {"fullname": "髙橋 美咲", "profession": "広報担当", "phone": "090-1234-5678", "email": "misaki@example.com", "address": "東京都"},
                    "about": "広報とメディア対応の経験が6年あります。", "experience": [{"title": "広報担当", "company": "サンプル株式会社", "duration": "2021/04-", "description": "プレスリリースとメディア対応。"}],
                    "education": [{"institution": "早稲田大学", "date": "2014/04-2018/03"}], "skills": ["広報", "Excel"], "languages": [{"name": "日本語", "level": "母国語"}]},
-                  ["髙橋 美咲", "090-1234-5678", "misaki@example.com", "サンプル株式会社", "早稲田大学"], 2),
+                  ["髙橋 美咲", "090-1234-5678", "misaki@example.com", "サンプル株式会社", "早稲田大学"], ["MCVJP2"]),
            "zh": ({"personalInfo": {"fullname": "王 晓燕", "profession": "企业传播专员", "phone": "+86 138 0013 8000", "email": "xiaoyan@example.com", "address": "上海市"},
                    "about": "拥有6年媒体关系经验。", "experience": [{"title": "企业传播专员", "company": "示例能源有限公司", "duration": "2021 - 至今", "description": "撰写新闻稿。"}],
                    "education": [{"institution": "复旦大学", "date": "2014-2018"}], "skills": ["媒体关系", "Excel"], "languages": [{"name": "中文", "level": "母语"}]},
-                  ["王 晓燕", "138 0013 8000", "xiaoyan@example.com", "示例能源有限公司", "复旦大学"], 1)}
+                  ["王 晓燕", "138 0013 8000", "xiaoyan@example.com", "示例能源有限公司", "复旦大学"], ["MCVZH1"])}
     for lg, (veri, anahtar, kademe) in CJK.items():
         for tpl in SABLON:
             ctx, pg, err = sayfa(b, lg, tpl, veri)
@@ -277,7 +277,7 @@ with sync_playwright() as pw:
                 yol = uret(pg, f"I-{lg}-{tpl}"); s = incele(yol); d = fitz.open(yol)
                 metin = re.sub(r"\s+", " ", d[0].get_text()); eksik = [k for k in anahtar if k not in metin]
                 fontlar = sorted({f[3] for f in d[0].get_fonts() if f[3].startswith("MCV")})
-                check(f"I {lg} {tpl}", all(p["resim"] == 0 and not p["gizli"] for p in s) and not eksik and len(fontlar) == kademe and not err,
+                check(f"I {lg} {tpl}", all(p["resim"] == 0 and not p["gizli"] for p in s) and not eksik and fontlar == kademe and not err,
                       f"resim {[p['resim'] for p in s]}, gizli {[p['gizli'][:2] for p in s]}, eksik {eksik}, font {fontlar}, hata {err}")
             except Exception as ex:
                 check(f"I {lg} {tpl}", False, ex)

@@ -3,12 +3,19 @@
 
 Neden: metin PDF'te yazi gercek harf olarak cizilir; jsPDF yalniz TrueType (glyf) okur ve tam bir CJK fontunu
 tarayicida bir kerede yuklemek cok agir (JP ~5 MB). Fontsource parcalari Google'in siklik sirasina gore
-bolunmustur (buyuk numara = sik kullanilan harf). Bu betik parcalari sikliga gore 3 kademede birlestirir:
+bolunmustur (buyuk numara = sik kullanilan harf). Bu betik sikliga gore 3 BIRIKIMLI dosya uretir:
   1: Latin + Kiril + Vietnam + en sik ~2600 (JP) / ~3400 (ZH) harf  -> CV'lerin cogu yalniz bunu indirir
-  2: sonraki ~4000 harf
-  3: kalan BMP harfleri
-Tarayici once 1'i yukler; CV'de 1'de olmayan harf varsa 2'yi, sonra 3'u. PDF'e jsPDF yalniz kullanilan
+  2: 1 + sonraki ~4000 harf
+  3: 2 + kalan BMP harfleri
+Tarayici once 1'i yukler; CV'de 1'de olmayan harf varsa 2'yi, o da yetmezse 3'u. Belgede TEK font kullanilir:
+iki fonta bolunen satir (髙 + 橋) Affinda'da araya bosluk aliyordu (12.12). PDF'e jsPDF yalniz kullanilan
 harfleri gomer. Duzen/ipucu tablolari (GSUB/GPOS/hinting) atilir: jsPDF kullanmaz.
+
+KENAR NOKTALARI (12.12, Affinda olcumu): Affinda harf arasindaki boslugu harfin cizim sinirindan (murekkep)
+hesapliyor. Kana/kanjide yan bosluk buyuk (ン sol 0.14 em, ト 0.33 em) -> "サ ン プル", "コ ーポ レー ト":
+sirket adlari bozuluyordu. Her harfe x=0 ve x=genislik noktasinda TEK NOKTALI iki kontur eklenir: alan sifir,
+cizgi ucu (butt) ile kontur da cizmez -> gorunum ayni (mupdf fark 0, pdfium/poppler en cok 22/255 kenar
+yumusatma farki); cizim siniri = harf kutusu -> Affinda'da metin bitisik.
 Yalniz BMP (jsPDF cmap format 4 okur); BMP disi harf varsa metin yolu resimli yola duser.
 Kalin dosya yok (sitede JP yalniz 400 yuklu; kalinlik PDF'te kontur ile verilir).
 
@@ -54,6 +61,23 @@ def temizle(src, dst):
     return len(cps)
 
 
+def kenar_noktalari(f):
+    g, hm = f["glyf"], f["hmtx"].metrics
+    for ad in f.getGlyphOrder():
+        gl = g[ad]
+        if gl.numberOfContours <= 0:  # bos ya da bilesik (bu fontlarda bilesik yok)
+            continue
+        en = hm[ad][0]
+        y = (gl.yMin + gl.yMax) // 2
+        son = gl.endPtsOfContours[-1]
+        gl.coordinates.extend([(0, y), (en, y)])
+        gl.flags.extend([1, 1])
+        gl.endPtsOfContours.extend([son + 1, son + 2])
+        gl.numberOfContours += 2
+        gl.recalcBounds(g)
+        hm[ad] = (en, gl.xMin)  # lsb = xMin (TrueType kurali; cizim yeri degismez)
+
+
 def kur(dil, css, kok, tmp):
     dosyalar = re.findall(r"url\(\.?/?(?:files/)?([^)]+\.woff2)\)", css.read_text(encoding="utf-8"))
     dosyalar.sort(key=lambda x: -sira(x))
@@ -65,13 +89,15 @@ def kur(dil, css, kok, tmp):
         if si < len(SINIR[dil]) and top >= SINIR[dil][si]:
             gruplar.append([])
             si += 1
-    for i, g in enumerate([g for g in gruplar if g]):
-        f = Merger().merge(g)
+    gruplar = [g for g in gruplar if g]
+    for i in range(len(gruplar)):
+        f = Merger().merge([d for g in gruplar[:i + 1] for d in g])  # birikimli
+        kenar_noktalari(f)
         f["name"].setName("MobilCV PDF " + dil.upper() + " " + str(i + 1), 1, 3, 1, 0x409)
         b = io.BytesIO()
         f.save(b)
         (OUT / f"{dil}-{i + 1}.ttf").write_bytes(b.getvalue())
-        print(dil, i + 1, len(g), "parca", len(TTFont(io.BytesIO(b.getvalue())).getBestCmap()), "harf", len(b.getvalue()) // 1024, "KB")
+        print(dil, i + 1, sum(len(x) for x in gruplar[:i + 1]), "parca", len(TTFont(io.BytesIO(b.getvalue())).getBestCmap()), "harf", len(b.getvalue()) // 1024, "KB")
 
 
 def main():

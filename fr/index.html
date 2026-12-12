@@ -8340,9 +8340,10 @@ if (socialMediaSection) {
                     .then(() => !!(window.CV_PDF_FONT_BASE64 && window.CV_PDF_FONT_BOLD_BASE64 && window.CV_PDF_FONT_ITALIC_BASE64 && (!ar || window.CV_PDF_FONT_ARABIC_BASE64)))
                     .then(ok => ok && mcvMetinCjkYukle(kok).catch(e => { console.error('Metin PDF CJK fontu yuklenemedi:', e); return false; }));
             }
-            // Japonca/Cince: gorunur metin icin sikliga gore 3 kademeli Noto Sans JP / SC (fonts/pdf-metin, uretim: pdf_metin_cjk.py).
-            // Kademe 1 her zaman (Latin dahil); CV'de 1'de olmayan harf varsa 2, sonra 3 indirilir. Hic bir kademede olmayan harf
-            // (BMP disi kanji, emoji) cizimdeki harf denetimine takilir -> belge resimli yolla uretilir.
+            // Japonca/Cince: gorunur metin icin sikliga gore 3 BIRIKIMLI Noto Sans JP / SC dosyasi (fonts/pdf-metin, uretim: pdf_metin_cjk.py).
+            // Once 1 (Latin dahil); CV'de 1'de olmayan harf varsa 2 (1'i de icerir), o da yetmezse 3. Belgede tek font kullanilir
+            // (iki fonta bolunen satir Affinda'da araya bosluk aliyordu). Hic bir dosyada olmayan harf (BMP disi kanji, emoji)
+            // cizimdeki harf denetimine takilir -> belge resimli yolla uretilir.
             function mcvMetinCjkDil() { const lg = (document.getElementById('language-select') || {}).value || document.documentElement.lang || ''; return lg === 'ja' ? 'jp' : lg === 'zh' ? 'zh' : ''; }
             function mcvMetinCmap(buf) { // TrueType cmap bicim 4 (3,1) -> kod noktalari (jsPDF de yalniz bunu okur)
                 const v = new DataView(buf), n = v.getUint16(4), set = new Set(); let c0 = 0;
@@ -8369,7 +8370,7 @@ if (socialMediaSection) {
                 const kv = window.__mcvCjkOnbellek || (window.__mcvCjkOnbellek = {});
                 const cv = document.getElementById('cv-form'), kalan = new Set();
                 for (const ch of (cv ? cv.innerText : '')) if (ch.trim()) kalan.add(ch.codePointAt(0));
-                const liste = [];
+                let son = null;
                 for (let i = 1; i <= 3 && (i === 1 || kalan.size); i++) {
                     const ad = dil + '-' + i;
                     if (!kv[ad]) kv[ad] = fetch(kok + 'fonts/pdf-metin/' + ad + '.ttf').then(r => { if (!r.ok) throw new Error(ad + ' HTTP ' + r.status); return r.arrayBuffer(); }).then(buf => {
@@ -8377,16 +8378,11 @@ if (socialMediaSection) {
                         for (let j = 0; j < u.length; j += 0x8000) s += String.fromCharCode.apply(null, u.subarray(j, j + 0x8000));
                         return {ad: 'MCV' + dil.toUpperCase() + i, b64: btoa(s), cmap: mcvMetinCmap(buf)};
                     }).catch(e => { delete kv[ad]; throw e; });
-                    const f = await kv[ad]; liste.push(f);
-                    for (const c of Array.from(kalan)) if (f.cmap.has(c)) kalan.delete(c);
+                    son = await kv[ad];
+                    for (const c of Array.from(kalan)) if (son.cmap.has(c)) kalan.delete(c);
                 }
-                window.__mcvCjk = liste;
+                window.__mcvCjk = [son];
                 return true;
-            }
-            function mcvMetinCjkKademe(ch) { // harfi ilk iceren kademe; hicbiri icermiyorsa 0 (harf denetimi yakalar)
-                const L = window.__mcvCjk || [], c = ch.codePointAt(0);
-                for (let i = 0; i < L.length; i++) if (L[i].cmap.has(c)) return i;
-                return 0;
             }
             // Arapca: Noto Sans Arabic (yalniz normal kalinlik var); Latin harfler MCVNoto'dan, Arapca harfler MCVNotoAr'dan gelir
             const MCV_ARAPCA = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
@@ -8455,19 +8451,7 @@ if (socialMediaSection) {
                     // Arapca iceren satir: ekranda bitisik duran tek yonlu parcalara bolunur (tarayicinin yon algoritmasi aynen korunur;
                     // jsPDF karisik satirda Latin kelimeleri ve noktalamayi yanlis uca koyuyordu, 12.12)
                     const parcalar = [];
-                    const cjk = (window.__mcvCjk || []).length > 1;
                     for (const l of sat) {
-                        if (cjk && !MCV_ARAPCA.test(l.s)) {
-                            // CJK: satir, harflerin bulundugu font kademesine gore parcalara bolunur (her parca kendi fontuyla, olculen yerinde cizilir)
-                            let p = null;
-                            for (const g of l.h) {
-                                const k = /\s/.test(g.c) ? (p ? p.f : mcvMetinCjkKademe(g.c)) : mcvMetinCjkKademe(g.c);
-                                if (!p || p.f !== k) { p = {s: '', top: l.top, bottom: l.bottom, left: Infinity, right: -Infinity, f: k}; parcalar.push(p); }
-                                p.s += g.c;
-                                if (/\S/.test(g.c)) { p.left = Math.min(p.left, g.l); p.right = Math.max(p.right, g.r); }
-                            }
-                            continue;
-                        }
                         if (!MCV_ARAPCA.test(l.s) || l.h.length < 2) { parcalar.push(l); continue; }
                         let p = null, onceki = null;
                         for (const g of l.h) {
@@ -8493,7 +8477,7 @@ if (socialMediaSection) {
                         const s = l.s.replace(/\s+/g, ' ').trim(); if (!s) continue;
                         if (!isFinite(l.left)) continue;
                         if (l.bottom < R0.top || l.top > R0.bottom) continue;
-                        yazi.push(Object.assign(rel({left: l.left, top: l.top, width: l.right - l.left, height: l.bottom - l.top}), {s: s, f: (window.__mcvCjk || []).length ? (l.f || 0) : undefined, boyut: parseFloat(cs.fontSize), kal: +cs.fontWeight || 400,
+                        yazi.push(Object.assign(rel({left: l.left, top: l.top, width: l.right - l.left, height: l.bottom - l.top}), {s: s, f: (window.__mcvCjk || []).length ? 0 : undefined, boyut: parseFloat(cs.fontSize), kal: +cs.fontWeight || 400,
                             egik: cs.fontStyle !== 'normal', renk: cs.color, ara: cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing)}));
                     }
                 }
