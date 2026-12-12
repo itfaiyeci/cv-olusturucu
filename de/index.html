@@ -8444,6 +8444,19 @@ if (socialMediaSection) {
                     + (window.CV_PDF_FONT_ARABIC_BASE64 && mcvMetinArapcaSayfa() ? '@font-face{font-family:MCVNotoAr;src:url(data:font/ttf;base64,' + window.CV_PDF_FONT_ARABIC_BASE64 + ') format("truetype");}' : '')
                     + (window.__mcvCjk || []).map(f => '@font-face{font-family:' + f.ad + ';src:url(data:font/ttf;base64,' + f.b64 + ') format("truetype");}').join(''); // CSP font-src: self + data (blob yok)
             }
+            async function mcvMetinOlcumFontu(ac) { // canli sayfada sayfa sonu olcumu icin PDF fontlarini gecici uygula
+                const eski = document.getElementById('mcv-metin-olcum-css'); if (eski) eski.remove();
+                if (!ac) return;
+                const cjk = window.__mcvCjk || [], st = document.createElement('style'); st.id = 'mcv-metin-olcum-css';
+                st.textContent = mcvMetinFontCss() + (cjk.length ? 'html[lang] #cv-form,html[lang] #cv-form *{font-family:' + cjk.map(f => f.ad).join(',') + ',sans-serif !important}'
+                    : '#cv-form,#cv-form *{font-family:MCVNoto,MCVNotoAr,sans-serif !important}');
+                document.head.appendChild(st);
+                try {
+                    await Promise.all(['400 13px MCVNoto', '700 13px MCVNoto', 'italic 400 13px MCVNoto'].map(f => document.fonts.load(f, 'AaĞğİıŞş'))
+                        .concat(mcvMetinArapcaSayfa() ? [document.fonts.load('400 13px MCVNotoAr', 'سارة')] : [])
+                        .concat(cjk.map(f => document.fonts.load('400 13px ' + f.ad, 'A'))));
+                } catch (e) {}
+            }
             async function mcvMetinKopyaHazirla(cd) {
                 // CSS ::before/::after yazilari (resume yetenek ayiricisi) metin olcumunde gorunmez: kopyada gercek <span>'a cevrilir
                 const w = cd.defaultView;
@@ -9077,12 +9090,15 @@ if (socialMediaSection) {
                         rightColumn.scrollTop = originalScrollTop;
                         const lcRestore = cvForm.querySelector('.left-column');
                         if (lcRestore) lcRestore.style.removeProperty('display');
+                        mcvMetinOlcumFontu(false);
                     }
 
                     const __metinOlcum = [];
                     (async () => {
                         // MCV_METIN_PDF: bayrak acik ve sablon uygunsa fontlari once yukle
                         window.__mcvMetinAktif = mcvMetinModu() && await mcvMetinFontlar();
+                        // 13.12: sayfa sonu, PDF'e gomulen fontla (kopyadaki gibi) olculmeli; yoksa Arapca'da son bolum sayfadan tasip kayboluyordu
+                        if (window.__mcvMetinAktif) await mcvMetinOlcumFontu(true);
                         const blocks = getFlattenedRightColumnBlocks();
                         let startIndex = 0;
                         let pageIndex = 0;

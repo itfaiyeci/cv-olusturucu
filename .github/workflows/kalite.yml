@@ -30,6 +30,7 @@ jobs:
           python tests/smoke.py http://localhost:8000/
           python tests/guvenlik_test.py http://localhost:8000/
           python tests/ats.py http://localhost:8000/
+          python tests/ats_sayfa_sonu.py http://localhost:8000/
           python tests/kalicilik.py http://localhost:8000/
           python tests/senaryo.py http://localhost:8000/
           python tests/dil_sayfasi.py http://localhost:8000/
@@ -59,6 +60,7 @@ jobs:
           sleep 2
           python tests/smoke.py http://localhost:8000/
           python tests/ats.py http://localhost:8000/
+          python tests/ats_sayfa_sonu.py http://localhost:8000/
           python tests/kalicilik.py http://localhost:8000/
           python tests/senaryo.py http://localhost:8000/
           python tests/dil_sayfasi.py http://localhost:8000/
