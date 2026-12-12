@@ -30,6 +30,7 @@ jobs:
           python tests/smoke.py http://localhost:8000/
           python tests/guvenlik_test.py http://localhost:8000/
           python tests/kalicilik.py http://localhost:8000/
+          python tests/senaryo.py http://localhost:8000/
           python tests/ceviri.py
 
   islev-safari:
@@ -52,6 +53,7 @@ jobs:
           sleep 2
           python tests/smoke.py http://localhost:8000/
           python tests/kalicilik.py http://localhost:8000/
+          python tests/senaryo.py http://localhost:8000/
 
   icerik:
     name: Icerik ve dogruluk kontrolu (iki site)
