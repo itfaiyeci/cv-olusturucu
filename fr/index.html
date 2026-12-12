@@ -3147,6 +3147,8 @@ body.mcv-modal-acik { overflow: hidden; }
 #cv-form.tpl-resume .skill-item { background: transparent !important; border: 0 !important; padding: 0 !important; margin: 0 !important; min-width: 0 !important; width: auto !important; }
 /* ATS: yan yana yetenekler arasinda gorunur ayirici. Genis bosluk konuma gore okuyan araclarda (pdftotext) satiri sutun sandiriyordu (11.12 olcumu) */
 #cv-form.tpl-resume .skill-item:not(.empty-field) ~ .skill-item:not(.empty-field)::before { content: "\00B7"; color: #94a3b8; margin: 0 0.4em 0 0.05em; }
+/* 12.12: bos (yeni eklenmis) yetenek alani bu sablonda 0 px genislikte kaliyordu; odak gidince gorunmez ve dokunulamaz oluyordu. Yalniz duzenlemede; PDF'te bos alan zaten gizli. */
+#cv-form.tpl-resume:not(.pdf-mode) .skill-item.hidden-in-pdf, #cv-form.tpl-resume:not(.pdf-mode) .skill-item:empty { min-width: 50px !important; border-bottom: 1px dashed #94a3b8 !important; }
 #cv-form.tpl-resume.pdf-mode .social-media-item .social-media-value { border: 0 !important; }
 #cv-form.tpl-resume .reference-item { border-left: 0 !important; padding-left: 0 !important; }
 
