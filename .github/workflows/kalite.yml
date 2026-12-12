@@ -33,6 +33,8 @@ jobs:
           python tests/senaryo.py http://localhost:8000/
           python tests/dil_sayfasi.py http://localhost:8000/
           python tests/araclar.py http://localhost:8000/
+          python tests/mesajlar.py http://localhost:8000/
+          python tests/kullanici.py http://localhost:8000/
           python tests/ceviri.py
 
   islev-safari:
@@ -58,6 +60,8 @@ jobs:
           python tests/senaryo.py http://localhost:8000/
           python tests/dil_sayfasi.py http://localhost:8000/
           python tests/araclar.py http://localhost:8000/
+          python tests/mesajlar.py http://localhost:8000/
+          python tests/kullanici.py http://localhost:8000/
 
   icerik:
     name: Icerik ve dogruluk kontrolu (iki site)
