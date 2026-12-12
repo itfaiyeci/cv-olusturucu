@@ -3223,6 +3223,9 @@ body.mp-open-tpl #tpl-note[hidden] { display: block !important; visibility: hidd
 .a4-container.tpl-classic.pdf-mode .personal-info-item.fb-empty.fb-empty { display: none !important; }
 .a4-container.tpl-classic.pdf-mode .personal-info-item[data-field="social-media"].fb-sm-empty.fb-sm-empty { display: none !important; }
 .a4-container.tpl-classic.pdf-mode .social-media-item.fb-empty.fb-empty { display: none !important; }
+/* 13.12: Modern sablonda yalniz bir sosyal hesap doluysa digerleri PDF'te bos simge olarak cikiyordu */
+.a4-container.pdf-mode .social-media-item:has(.social-media-value.empty-field) { display: none !important; }
+.a4-container.pdf-mode .social-media-item.fb-empty.fb-empty { display: none !important; }
 .a4-container.tpl-classic.pdf-mode .cv-layout.fb-nophoto:not(#fb_) .personal-header { display: none !important; }
 .a4-container.tpl-classic.pdf-mode .cv-layout.fb-nophoto:not(#fb_) .personal-info { grid-column: 1 / -1; }
 .a4-container.tpl-classic.pdf-mode .cv-layout.fb-nophoto:not(#fb_) .right-column,

@@ -39,6 +39,7 @@ jobs:
           python tests/kullanici.py http://localhost:8000/
           python tests/mobil_yazi.py http://localhost:8000/
           python tests/yedek_sablon.py http://localhost:8000/
+          python tests/sosyal_pdf.py http://localhost:8000/
           python tests/ceviri.py
 
   islev-safari:
@@ -70,6 +71,7 @@ jobs:
           python tests/kullanici.py http://localhost:8000/
           python tests/mobil_yazi.py http://localhost:8000/
           python tests/yedek_sablon.py http://localhost:8000/
+          python tests/sosyal_pdf.py http://localhost:8000/
 
   icerik:
     name: Icerik ve dogruluk kontrolu (iki site)
