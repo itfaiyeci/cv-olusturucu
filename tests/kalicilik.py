@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Kayit kaliciligi: 11 dilde form doldurulur, kaydedilir, sayfa yenilenir; yuklenen veri kaydedilenle ayni olmali.
+"""Kayit kaliciligi (+ yuklemede odak kalmamasi): 11 dilde form doldurulur, kaydedilir, sayfa yenilenir; yuklenen veri kaydedilenle ayni olmali.
 12.12: TR disindaki 10 dilde tarihler (egitim, is, proje, kurs) yenilemede siliniyordu (kayittan yuklenen alan 'bos'
 isaretli kaliyor, dil cevirisi onu ipucu metniyle eziyordu). Kullanim: python3 tests/kalicilik.py http://localhost:8000/ [chromium|webkit]"""
 import json, os, sys, time
@@ -29,7 +29,9 @@ with sync_playwright() as pw:
         once = pg.evaluate('() => autoSaveManager.collectData()')
         pg.reload(wait_until='load'); time.sleep(2.5)
         sonra = pg.evaluate('() => autoSaveManager.collectData()')
+        odak = pg.evaluate("() => { const a = document.activeElement; return a && a.closest && a.closest('#cv-form') ? a.className : '' }")
         fark = [k for k in ALAN if json.dumps(once.get(k), sort_keys=True) != json.dumps(sonra.get(k), sort_keys=True)]
+        if odak: fark.append('odak:' + odak)  # 12.12: yuklemede son yetenek odakta kaliyordu (telefonda klavye acilir)
         ok = not fark
         print(f"| {'✅' if ok else '❌'} | {dil} | yenileme sonrasi farkli alan: {fark} " + (f"| once {[once.get(k) for k in fark]} sonra {[sonra.get(k) for k in fark]}" if fark else '') + " |")
         if not ok: hatalar.append(dil)

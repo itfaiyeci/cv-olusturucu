@@ -10164,6 +10164,7 @@ class AutoSaveManager {
         }
 
         // Diğer yetenekleri ekle
+        const oncekiOdak = document.activeElement;
         safeSkills.slice(1).forEach(skill => {
             document.getElementById('add-skill-btn')?.click();
             const newItem = container.lastElementChild;
@@ -10172,6 +10173,10 @@ class AutoSaveManager {
                 newItem.classList.remove('empty-field', 'hidden-in-pdf');
             }
         });
+        // 12.12: "ekle" dugmesi yeni yetenege odaklaniyor; kayittan yuklemede son yetenek odakta kaliyordu
+        // (telefonda sayfa acilinca klavye aciliyor, sayfa Yetenekler'e kayiyor, PDF'te odak cercevesi cikiyordu)
+        const odak = document.activeElement;
+        if (odak && odak !== oncekiOdak && container.contains(odak)) odak.blur();
     }
 
     setReferencesData(references) {
