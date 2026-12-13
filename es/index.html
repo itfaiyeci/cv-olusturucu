@@ -8467,12 +8467,16 @@ if (socialMediaSection) {
                     + (window.CV_PDF_FONT_ARABIC_BASE64 && mcvMetinArapcaSayfa() ? '@font-face{font-family:MCVNotoAr;src:url(data:font/ttf;base64,' + window.CV_PDF_FONT_ARABIC_BASE64 + ') format("truetype");}' : '')
                     + (window.__mcvCjk || []).map(f => '@font-face{font-family:' + f.ad + ';src:url(data:font/ttf;base64,' + f.b64 + ') format("truetype");}').join(''); // CSP font-src: self + data (blob yok)
             }
+            // 13.12 (Affinda): Arapca US Resume'de telefon/e-posta Arapca adresle ayni satirdaydi; Affinda satiri sagdan sola okuyup
+            // "4567 123 50 +971", "com.example@sara" yapiyordu (telefon/e-posta bulunmadi). Metin PDF'te Arapca adres alt satira iner:
+            // telefon ve e-posta yalniz Latin karakterli satirda kalir. Sayfa sonu olcumu de ayni kuralla yapilir.
+            function mcvMetinDuzenCss() { return mcvMetinArapcaSayfa() ? 'html[lang="ar"] #cv-form.tpl-resume .personal-info-item[data-field="address"]{flex-basis:100% !important}html[lang="ar"] #cv-form.tpl-resume .personal-info-item[data-field="address"] .personal-info-value{flex:0 1 auto !important;width:auto !important;margin-left:auto !important;margin-right:auto !important}html[lang="ar"] #cv-form.tpl-resume .personal-info-item[data-field="address"]{justify-content:center !important}' : ''; }
             async function mcvMetinOlcumFontu(ac) { // canli sayfada sayfa sonu olcumu icin PDF fontlarini gecici uygula
                 const eski = document.getElementById('mcv-metin-olcum-css'); if (eski) eski.remove();
                 if (!ac) return;
                 const cjk = window.__mcvCjk || [], st = document.createElement('style'); st.id = 'mcv-metin-olcum-css';
                 st.textContent = mcvMetinFontCss() + (cjk.length ? 'html[lang] #cv-form,html[lang] #cv-form *{font-family:' + cjk.map(f => f.ad).join(',') + ',sans-serif !important}'
-                    : '#cv-form,#cv-form *{font-family:MCVNoto,MCVNotoAr,sans-serif !important}');
+                    : '#cv-form,#cv-form *{font-family:MCVNoto,MCVNotoAr,sans-serif !important}') + mcvMetinDuzenCss();
                 document.head.appendChild(st);
                 try {
                     await Promise.all(['400 13px MCVNoto', '700 13px MCVNoto', 'italic 400 13px MCVNoto'].map(f => document.fonts.load(f, 'AaĞğİıŞş'))
@@ -8497,7 +8501,7 @@ if (socialMediaSection) {
                 const cjk = window.__mcvCjk || [];
                 // CJK: html[lang] secicisi sayfanin html[lang="ja"] #cv-form * kuralini (MobilCV JP) gecer; olcum PDF'e gomulen fontla yapilir
                 st.textContent = mcvMetinFontCss() + (cjk.length ? 'html[lang] #cv-form,html[lang] #cv-form *{font-family:' + cjk.map(f => f.ad).join(',') + ',sans-serif !important}'
-                    : '#cv-form,#cv-form *{font-family:MCVNoto,MCVNotoAr,sans-serif !important}') + '.mcv-psd-b::before{content:none !important}.mcv-psd-a::after{content:none !important}';
+                    : '#cv-form,#cv-form *{font-family:MCVNoto,MCVNotoAr,sans-serif !important}') + '.mcv-psd-b::before{content:none !important}.mcv-psd-a::after{content:none !important}' + mcvMetinDuzenCss();
                 cd.head.appendChild(st);
                 await Promise.all(['400 13px MCVNoto', '700 13px MCVNoto', 'italic 400 13px MCVNoto'].map(f => cd.fonts.load(f, 'AaĞğİıŞş'))
                     .concat(mcvMetinArapcaSayfa() ? [cd.fonts.load('400 13px MCVNotoAr', 'سارة')] : [])

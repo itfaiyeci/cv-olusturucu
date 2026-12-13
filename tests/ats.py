@@ -229,7 +229,7 @@ with sync_playwright() as pw:
             check(f"G varsayılan {dil or 'tr'}", False, ex)
         ctx.close()
     # H) Arapca
-    AR = {"personalInfo": {"fullname": "سارة أحمد", "profession": "أخصائية اتصال مؤسسي", "phone": "+971 50 123 4567", "email": "sara@example.com", "address": "دبي"},
+    AR = {"personalInfo": {"fullname": "سارة أحمد", "profession": "أخصائية اتصال مؤسسي", "phone": "+971 50 123 4567", "email": "sara@example.com", "address": "دبي، الإمارات", "driving-license": "B"},
           "about": "ست سنوات من الخبرة في العلاقات الإعلامية والاتصال الداخلي.",
           "experience": [{"title": "أخصائية اتصال مؤسسي", "company": "شركة مثال للطاقة", "duration": "2021 - الآن", "description": "البيانات الصحفية والعلاقات الإعلامية."},
                          {"title": "مساعدة علاقات عامة", "company": "وكالة مثال", "duration": "2018 - 2021", "description": "محتوى وسائل التواصل الاجتماعي باستخدام Excel و Canva."}],
@@ -245,9 +245,13 @@ with sync_playwright() as pw:
         ws = d.get_text("words"); kotu = []
         for w in ws:
             if not ("971" in w[4] or "@" in w[4]): continue
-            ayni = [unicodedata.normalize("NFKC", x[4]) for x in ws if x[1] < (w[1] + w[3]) / 2 < x[3]]
-            t = " ".join(ayni)
-            if any(e in t for e in ETIKET): kotu.append(t)
+            satir = [x for x in ws if x[1] < (w[1] + w[3]) / 2 < x[3]]
+            t = " ".join(unicodedata.normalize("NFKC", x[4]) for x in satir)
+            # 13.12 (Affinda): US Resume'de Arapca adres + ehliyet telefon/e-postanin 20-89 pt yanindayken telefon "4567 123 50 +971",
+            # e-posta "com.example@sara" okundu; Ust sablonda 220 pt uzaktaki (ayri sutun) Arapca adres sorun cikarmadi.
+            # Kural: Arapca etiket ayni satirda olmamali ve 150 pt yakininda Arapca kelime olmamali.
+            yakin = [x for x in satir if ARAP.search(x[4]) and max(x[0] - w[2], w[0] - x[2]) < 150]
+            if any(e in t for e in ETIKET) or yakin: kotu.append(t)
         return kotu
     for tpl in SABLON:
         ctx, pg, err = sayfa(b, "ar", tpl, AR)
