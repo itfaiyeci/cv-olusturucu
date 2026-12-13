@@ -8525,7 +8525,9 @@ if (socialMediaSection) {
             // 13.12 (Affinda): Arapca US Resume'de telefon/e-posta Arapca adresle ayni satirdaydi; Affinda satiri sagdan sola okuyup
             // "4567 123 50 +971", "com.example@sara" yapiyordu (telefon/e-posta bulunmadi). Metin PDF'te Arapca adres alt satira iner:
             // telefon ve e-posta yalniz Latin karakterli satirda kalir. Sayfa sonu olcumu de ayni kuralla yapilir.
-            function mcvMetinDuzenCss() { return mcvMetinArapcaSayfa() ? 'html[lang="ar"] #cv-form.tpl-resume .personal-info-item[data-field="address"]{flex-basis:100% !important}html[lang="ar"] #cv-form.tpl-resume .personal-info-item[data-field="address"] .personal-info-value{flex:0 1 auto !important;width:auto !important;margin-left:auto !important;margin-right:auto !important}html[lang="ar"] #cv-form.tpl-resume .personal-info-item[data-field="address"]{justify-content:center !important}' : ''; }
+            // 13.12 (Affinda, fotografli/fotografsiz olcumu): tarih/telefon alanlarindaki 1px harf araligi metin PDF'te harf arasi bosluk olarak
+            // kaliyordu; Affinda "Present"i "P rese nt" okudu ve isin surdugunu (current) kaybetti. Metin PDF'te bu alanlarda harf araligi 0.
+            function mcvMetinDuzenCss() { return '#cv-form .date-input,#cv-form .phone-input,#cv-form .reference-phone{letter-spacing:0 !important}' + (mcvMetinArapcaSayfa() ? 'html[lang="ar"] #cv-form.tpl-resume .personal-info-item[data-field="address"]{flex-basis:100% !important}html[lang="ar"] #cv-form.tpl-resume .personal-info-item[data-field="address"] .personal-info-value{flex:0 1 auto !important;width:auto !important;margin-left:auto !important;margin-right:auto !important}html[lang="ar"] #cv-form.tpl-resume .personal-info-item[data-field="address"]{justify-content:center !important}' : ''); }
             async function mcvMetinOlcumFontu(ac) { // canli sayfada sayfa sonu olcumu icin PDF fontlarini gecici uygula
                 const eski = document.getElementById('mcv-metin-olcum-css'); if (eski) eski.remove();
                 if (!ac) return;
