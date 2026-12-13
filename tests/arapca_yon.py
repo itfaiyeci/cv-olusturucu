@@ -90,7 +90,15 @@ with sync_playwright() as pw:
         if hint.is_visible():
             hint.click(); time.sleep(1)
             if pg.evaluate(f"() => {sc}.scrollLeft") >= 0: f.append('ipucu sola kaydirmadi')
-        sonuc(f'ar telefon {tpl or "modern"}: kaydirma sagdan sola', f)
+        # Onizleme penceresi: sagdan sola, ad ekranda, kapatma dugmesi solda (13.12)
+        pg.evaluate("() => document.getElementById('preview-cv').click()"); time.sleep(1.2)
+        o = pg.evaluate("""() => { const c = document.querySelector('.preview-container'), a = document.querySelector('#preview-content .name-item .editable').getBoundingClientRect(),
+            k = document.querySelector('.preview-container .close-preview').getBoundingClientRect(), cr = c.getBoundingClientRect();
+            return [getComputedStyle(c).direction, a.right > 0 && a.right <= innerWidth + 1, k.left - cr.left < cr.right - k.right]; }""")
+        if o[0] != 'rtl': f.append('onizleme ' + o[0])
+        if not o[1]: f.append('onizlemede ad ekran disinda')
+        if not o[2]: f.append('onizleme kapatma dugmesi sagda')
+        sonuc(f'ar telefon {tpl or "modern"}: kaydirma ve onizleme sagdan sola', f)
         ctx.close()
     # Ingilizce degismez
     ctx = b.new_context(viewport={'width': 1280, 'height': 1000}); ctx.add_init_script(INIT)
