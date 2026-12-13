@@ -12028,7 +12028,7 @@ function saveCV() {
         localStorage.setItem((m && m.storageKey) || 'mobilcv_data', JSON.stringify(data));
         if (data && data.language) { try { localStorage.setItem('mobilcv_lang_chosen', '1'); } catch (e) {} }
         // 13.12: yedekteki/acilan CV'deki sablon kullanicinin secimidir; isaretlenmezse yeni cihazda Modern'e donuyordu (11 dil)
-        if (data && typeof data.template === 'string' && data.template) { try { localStorage.setItem('mobilcv_tpl_chosen', '1'); } catch (e) {} }
+        if (data && typeof data.template === 'string') { try { localStorage.setItem('mobilcv_tpl_chosen', '1'); } catch (e) {} } // Modern ('') de secimdir (ATS dalinda varsayilan Klasik)
         try { if (mesaj) sessionStorage.setItem('mcv_bildirim', mesaj); } catch (e) {}
         if (m) { if (m.saveTimeout) clearTimeout(m.saveTimeout); m.saveAllData = function () {}; }
         if (window.mcvCikisUyariKapat) window.mcvCikisUyariKapat();
