@@ -8620,7 +8620,7 @@ if (socialMediaSection) {
                         o.s += ' '.repeat(Math.max(1, Math.round(bosluk / bw))) + t.s; o.w = t.x + t.w - o.x;
                     } else satir.push(Object.assign({}, t));
                 }
-                for (const t of satir) {
+                for (const [si, t] of satir.entries()) {
                     const arapca = MCV_ARAPCA.test(t.s);
                     if (arapca && !mcvMetinArapcaSayfa()) throw new Error('Metin PDF: Arapca yazi Arapca olmayan sayfada'); // font yuklu degil -> resimli yol
                     const cjk = t.f !== undefined;
@@ -8647,6 +8647,18 @@ if (socialMediaSection) {
                         doc.text(t.s, t.x * PX, (t.y + t.h * 1160 / 1448) * PX, ops);
                     } else
                     doc.text(t.s, t.x * PX, (t.y + t.h * 1069 / 1362) * PX, ops); // Noto Sans: ust 1069, toplam 1362 (birim/em 1000)
+                    // MCV_KATMAN_BOSLUK (18.12): farkli stildeki ya da uzak ardisik parcalar (etiket/deger, saga yasli tarih) arasinda
+                    // bosluk karakteri yoktu; metni duz birlestiren araclar (pdf-parse) "AddressManchester", "Leeds2014-2018" okuyordu.
+                    // Araya bosluga sigan gorunmez bir bosluk konur (gorunum degismez). Arapcada eski davranis.
+                    const sn = satir[si + 1];
+                    if (sn && !arapca && !MCV_ARAPCA.test(sn.s) && !/\s$/.test(t.s) && !/^\s/.test(sn.s) && Math.abs(sn.y - t.y) < t.h * 0.5) {
+                        const araPx = sn.x - (t.x + t.w);
+                        if (araPx > t.boyut * 0.15) {
+                            const bw = doc.getTextWidth(' ');
+                            const bhs = bw > 0 ? Math.max(0.05, Math.min(1, (araPx * PX * 0.9) / bw)) : 1;
+                            doc.text(' ', (t.x + t.w) * PX, (t.y + t.h * (cjk ? 1160 / 1448 : 1069 / 1362)) * PX, { renderingMode: 'invisible', baseline: 'alphabetic', horizontalScale: bhs });
+                        }
+                    }
                 }
             }
             // ===== /MCV_METIN_PDF =====
@@ -8728,7 +8740,7 @@ if (socialMediaSection) {
                 const k = doc.internal.pageSize.getWidth() / (window.currentCvPaper === 'letter' ? 816 : 794); // mm / CSS px
                 pages.forEach((runs, i) => {
                     doc.setPage(i + 1);
-                    runs.forEach(r => {
+                    runs.forEach((r, j) => {
                         try {
                             const pt = r.fs * k * 72 / 25.4;
                             if (!(pt > 1)) return;
@@ -8737,6 +8749,19 @@ if (socialMediaSection) {
                             let hs = (olcu > 0 && hedef > 0) ? hedef / olcu : 1;
                             hs = Math.max(0.5, Math.min(2, hs));
                             doc.text(r.t, r.x * k, r.base * k, { renderingMode: 'invisible', horizontalScale: hs });
+                            // MCV_KATMAN_BOSLUK (18.12): ayni satirda bosluklu iki oge (etiket/deger, beceri
+                            // etiketleri, saga yasli tarih) arasinda katmanda bosluk karakteri yoktu; metni duz
+                            // birlestiren araclar (pdf-parse) "AddressManchester", "Leeds2014-2018" okuyordu.
+                            // Araya, aradaki bosluga sigan gorunmez bir bosluk konur (gorunum degismez).
+                            const s = runs[j + 1];
+                            if (s && !/\s$/.test(r.t) && !/^\s/.test(s.t) && Math.abs(s.base - r.base) < r.fs * 0.3) {
+                                const ara = s.x - r.right;
+                                if (ara > r.fs * 0.15) {
+                                    const bw = doc.getTextWidth(' ');
+                                    const bhs = bw > 0 ? Math.max(0.05, Math.min(1, (ara * k * 0.9) / bw)) : 1;
+                                    doc.text(' ', r.right * k, r.base * k, { renderingMode: 'invisible', horizontalScale: bhs });
+                                }
+                            }
                         } catch (e) {}
                     });
                 });
