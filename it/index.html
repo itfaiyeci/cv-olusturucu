@@ -3192,6 +3192,8 @@ html[lang="ar"] .preview-container .close-preview { right: auto; left: 15px; }
 #cv-form .language-name:not(:focus), #cv-form .language-level:not(:focus),
 #cv-form .social-media-value:not(:focus) { font-size: 13.333px !important; line-height: 1.3 !important; }
 #cv-form .section-title { font-size: 16px !important; }
+/* MCV_IOS_YAZI (18.12, iPhone 16 Pro Max): Safari 794 px CV'yi dar ekranda gosterirken basliklari ~1.5 kat buyutuyordu; PDF'e de oyle cikiyordu */
+#cv-form { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* 6 sablon dugmesi: bilgisayarda 3x2, dar ekranda 2x3 */
 .tpl-buttons { display: grid !important; grid-template-columns: repeat(3, 1fr); flex-shrink: 0; }
@@ -8477,7 +8479,10 @@ if (socialMediaSection) {
             // korunarak toplam 1.20 em'e indirilir (PDF'te taban cizgisi t.h * 1069/1362 hesabi ayni kalir).
             function mcvMetinFontCss() {
                 const f = [['CV_PDF_FONT_BASE64', 400, 'normal'], ['CV_PDF_FONT_BOLD_BASE64', 700, 'normal'], ['CV_PDF_FONT_ITALIC_BASE64', 400, 'italic']];
-                return f.map(([k, w, st]) => '@font-face{font-family:MCVNoto;font-weight:' + w + ';font-style:' + st + ';src:url(data:font/ttf;base64,' + window[k] + ') format("truetype");}').join('')
+                // MCV_AR_SATIR2 (18.12, iPhone): basliklarin satir yuksekligini ilk yazi tipi (Latin MCVNoto, 1.362 em) belirliyordu;
+                // Arapca sayfada MCVNoto da ayni oranla 1.20 em'e indirilir (Noto Sans ust/alt 1069/293, taban cizgisi hesabi degismez)
+                const arOlcu = mcvMetinArapcaSayfa() ? 'ascent-override:94.19%;descent-override:25.81%;line-gap-override:0%;' : '';
+                return f.map(([k, w, st]) => '@font-face{font-family:MCVNoto;font-weight:' + w + ';font-style:' + st + ';src:url(data:font/ttf;base64,' + window[k] + ') format("truetype");' + arOlcu + '}').join('')
                     + (window.CV_PDF_FONT_ARABIC_BASE64 && mcvMetinArapcaSayfa() ? '@font-face{font-family:MCVNotoAr;src:url(data:font/ttf;base64,' + window.CV_PDF_FONT_ARABIC_BASE64 + ') format("truetype");ascent-override:94.19%;descent-override:25.81%;line-gap-override:0%;}' : '')
                     + (window.__mcvCjk || []).map(f => '@font-face{font-family:' + f.ad + ';src:url(data:font/ttf;base64,' + f.b64 + ') format("truetype");}').join(''); // CSP font-src: self + data (blob yok)
             }

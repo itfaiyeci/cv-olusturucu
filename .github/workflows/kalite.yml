@@ -36,6 +36,7 @@ jobs:
           MCV_METINPDF=1 python tests/katman_bosluk.py http://localhost:8000/
           python tests/ats_ar_sayfa.py http://localhost:8000/
           python tests/ats_onyukle.py http://localhost:8000/
+          python tests/ats_ios_yazi.py http://localhost:8000/
           python tests/kalicilik.py http://localhost:8000/
           python tests/senaryo.py http://localhost:8000/
           python tests/dil_sayfasi.py http://localhost:8000/
