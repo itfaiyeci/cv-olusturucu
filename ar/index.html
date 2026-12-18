@@ -8420,6 +8420,15 @@ if (socialMediaSection) {
                 }
                 return set;
             }
+            function mcvMetinCjkDosya(kok, dil, i) { // bir kademe dosyasi; ayni dosya bir kez indirilir (onbellek)
+                const kv = window.__mcvCjkOnbellek || (window.__mcvCjkOnbellek = {}), ad = dil + '-' + i;
+                if (!kv[ad]) kv[ad] = fetch(kok + 'fonts/pdf-metin/' + ad + '.ttf').then(r => { if (!r.ok) throw new Error(ad + ' HTTP ' + r.status); return r.arrayBuffer(); }).then(buf => {
+                    const u = new Uint8Array(buf); let s = '';
+                    for (let j = 0; j < u.length; j += 0x8000) s += String.fromCharCode.apply(null, u.subarray(j, j + 0x8000));
+                    return {ad: 'MCV' + dil.toUpperCase() + i, b64: btoa(s), cmap: mcvMetinCmap(buf)};
+                }).catch(e => { delete kv[ad]; throw e; });
+                return kv[ad];
+            }
             async function mcvMetinCjkYukle(kok) {
                 window.__mcvCjk = null;
                 const dil = mcvMetinCjkDil(); if (!dil) return true;
@@ -8429,17 +8438,37 @@ if (socialMediaSection) {
                 let son = null;
                 for (let i = 1; i <= 3 && (i === 1 || kalan.size); i++) {
                     const ad = dil + '-' + i;
-                    if (!kv[ad]) kv[ad] = fetch(kok + 'fonts/pdf-metin/' + ad + '.ttf').then(r => { if (!r.ok) throw new Error(ad + ' HTTP ' + r.status); return r.arrayBuffer(); }).then(buf => {
-                        const u = new Uint8Array(buf); let s = '';
-                        for (let j = 0; j < u.length; j += 0x8000) s += String.fromCharCode.apply(null, u.subarray(j, j + 0x8000));
-                        return {ad: 'MCV' + dil.toUpperCase() + i, b64: btoa(s), cmap: mcvMetinCmap(buf)};
-                    }).catch(e => { delete kv[ad]; throw e; });
-                    son = await kv[ad];
+                    son = await mcvMetinCjkDosya(kok, dil, i);
                     for (const c of Array.from(kalan)) if (son.cmap.has(c)) kalan.delete(c);
                 }
                 window.__mcvCjk = [son];
                 return true;
             }
+            // MCV_METIN_ONYUKLE (18.12): yavas agda (3G) Japonca metin PDF 8.1 sn suruyordu; ~1 MB yazi tipi PDF dugmesine basildiktan
+            // sonra iniyordu. Kullanici CV ile ugrasirken (ya da kayitli CV varsa) tarayici bostayken onceden indirilir. Kosullar:
+            // metin yolu acik, veri tasarrufu kapali. Yalniz indirir; PDF uretimindeki durumu (window.__mcvCjk) degistirmez.
+            (function () {
+                let basladi = false;
+                function onYukle() {
+                    if (basladi) return;
+                    try { if (navigator.connection && navigator.connection.saveData) return; } catch (e) {}
+                    if (!mcvMetinModu()) return;
+                    basladi = true;
+                    const kok = window.MOBILCV_PDF_FONT_BASE || '/';
+                    const yukle = (src, ad) => { if (window[ad]) return; const s = document.createElement('script'); s.src = src; s.async = true; document.head.appendChild(s); };
+                    yukle(kok + 'pdf-font-latin.js', 'CV_PDF_FONT_BASE64'); yukle(kok + 'pdf-font-latin-bold.js', 'CV_PDF_FONT_BOLD_BASE64'); yukle(kok + 'pdf-font-latin-italic.js', 'CV_PDF_FONT_ITALIC_BASE64');
+                    if (mcvMetinArapcaSayfa()) yukle(kok + 'pdf-font-arabic.js', 'CV_PDF_FONT_ARABIC_BASE64');
+                    const dil = mcvMetinCjkDil(); if (dil) mcvMetinCjkDosya(kok, dil, 1).catch(() => {});
+                }
+                const bosta = () => (window.requestIdleCallback ? window.requestIdleCallback(onYukle, { timeout: 4000 }) : setTimeout(onYukle, 1500));
+                function bagla() {
+                    const f = document.getElementById('cv-form'); if (!f) return;
+                    f.addEventListener('input', bosta, { once: true });
+                    // kayitli CV ile donen kullanici: birkac saniye sonra
+                    setTimeout(() => { try { const d = JSON.parse(localStorage.getItem('mobilcv_data') || 'null'); if (d && d.personalInfo && JSON.stringify(d.personalInfo).replace(/[^\p{L}\p{N}]/gu, '').length > 2) bosta(); } catch (e) {} }, 3000);
+                }
+                if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bagla); else bagla();
+            })();
             // Arapca: Noto Sans Arabic (yalniz normal kalinlik var); Latin harfler MCVNoto'dan, Arapca harfler MCVNotoAr'dan gelir
             const MCV_ARAPCA = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
             function mcvMetinArapcaSayfa() { return ((document.getElementById('language-select') || {}).value || '') === 'ar' || document.documentElement.lang === 'ar'; }
