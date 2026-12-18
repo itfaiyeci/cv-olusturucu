@@ -5,6 +5,8 @@ canlida (resimli) 1 sayfa olan Arapca CV metin PDF'te 2 sayfaya tasiyordu.
 3 icerik (referanssiz, projesiz, hepsi) x 4 sablon x 2 ekran (1280 px, 390 px telefon): metin PDF sayfa sayisi <= resimli PDF sayfa sayisi.
 18.12 (iPhone 16 Pro Max, iOS 26.6.2): referanssiz Klasik CV telefonda metin PDF 2 sayfa (resimli 1). Neden: basliklarin satir
 yuksekligini Latin MCVNoto (1.362 em) belirliyordu; 1280 px'te 2.7 px pay kaliyor, 390 px'te 0.6 px tasiyordu.
+Ikinci tur (iPhone): Safari ascent-override/descent-override desteklemiyor (iOS 26.6); duzeltme orada etkisizdi, yine 2 sayfa.
+Bu yuzden 390 px ayrica 'Safari taklidi' ile denenir: sayfadaki *-override tanimlari silinerek (Chromium'da Safari gibi davranir).
 Kullanim: python3 tests/ats_ar_sayfa.py http://localhost:8000/"""
 import os, sys, time, base64
 import pymupdf
@@ -23,8 +25,14 @@ AR = {"personalInfo": {"fullname": "سارة أحمد", "profession": "أخصا�
       "references": [{"name": "خالد علي", "title": "مدير الاتصال", "company": "شركة مثال للطاقة", "phone": "+971 50 765 4321", "email": "khalid@example.com"}],
       "languages": [{"name": "العربية", "level": "اللغة الأم"}, {"name": "الإنجليزية", "level": "متقدم"}]}
 
-def sayfa(b, tpl, veri, metin, gen=1280):
+OVR = 'ascent-override:94.19%;descent-override:25.81%;line-gap-override:0%;'
+def sayfa(b, tpl, veri, metin, gen=1280, safari=False):
     ctx = b.new_context(viewport={'width': gen, 'height': 1000})
+    if safari:
+        def yol(r):
+            y = r.fetch(); g = y.text()
+            r.fulfill(response=y, body=g.replace(OVR, ''))
+        ctx.route('**/ar/', yol)
     ctx.add_init_script("try{localStorage.setItem('popupShown','true');localStorage.setItem('mcvKarsilama1','true');localStorage.setItem('mobilcv_consent','denied');localStorage.setItem('mobilcv_tpl_chosen','1');"
                         + ("localStorage.setItem('mcvMetinPdf','1');" if metin else "localStorage.removeItem('mcvMetinPdf');") + "}catch(e){}")
     pg = ctx.new_page(); pg.on('dialog', lambda x: x.accept())
@@ -41,11 +49,12 @@ with sync_playwright() as pw:
     for ad, cikar in (('referanssiz', ('references',)), ('projesiz', ('projects',)), ('hepsi', ())):
         veri = {k: v for k, v in AR.items() if k not in cikar}
         for tpl in ('tpl-classic', 'tpl-resume', 'tpl-top', 'tpl-compact'):
-            for gen in (1280, 390):
-                r, m = sayfa(b, tpl, veri, False, gen), sayfa(b, tpl, veri, True, gen)
+            for gen, saf in ((1280, False), (390, False), (390, True)):
+                r, m = sayfa(b, tpl, veri, False, gen), sayfa(b, tpl, veri, True, gen, saf)
                 ok = m <= r
-                print(f"| {'✅' if ok else '❌'} | {ad} {tpl} {gen}px | resimli {r} sayfa, metin {m} sayfa |", flush=True)
-                if not ok: HATA.append(f'{ad}/{tpl}/{gen}')
+                et = f"{gen}px" + (' safari-taklit' if saf else '')
+                print(f"| {'✅' if ok else '❌'} | {ad} {tpl} {et} | resimli {r} sayfa, metin {m} sayfa |", flush=True)
+                if not ok: HATA.append(f'{ad}/{tpl}/{et}')
     b.close()
 print(f"\n{'tum senaryolar gecti' if not HATA else 'HATALI: ' + ', '.join(HATA)} ({MOTOR})")
 sys.exit(1 if HATA else 0)
