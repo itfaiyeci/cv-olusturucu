@@ -8443,10 +8443,13 @@ if (socialMediaSection) {
             // Arapca: Noto Sans Arabic (yalniz normal kalinlik var); Latin harfler MCVNoto'dan, Arapca harfler MCVNotoAr'dan gelir
             const MCV_ARAPCA = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
             function mcvMetinArapcaSayfa() { return ((document.getElementById('language-select') || {}).value || '') === 'ar' || document.documentElement.lang === 'ar'; }
+            // MCV_AR_SATIR (18.12): Noto Sans Arabic'in varsayilan satir yuksekligi 1.362 em (ust 1069 + alt 293); line-height:normal olan
+            // bolum basliklari her biri ~14 px uzuyor, canlida 1 sayfa olan Arapca CV metin PDF'te 2 sayfaya tasiyordu. Ust/alt oran
+            // korunarak toplam 1.20 em'e indirilir (PDF'te taban cizgisi t.h * 1069/1362 hesabi ayni kalir).
             function mcvMetinFontCss() {
                 const f = [['CV_PDF_FONT_BASE64', 400, 'normal'], ['CV_PDF_FONT_BOLD_BASE64', 700, 'normal'], ['CV_PDF_FONT_ITALIC_BASE64', 400, 'italic']];
                 return f.map(([k, w, st]) => '@font-face{font-family:MCVNoto;font-weight:' + w + ';font-style:' + st + ';src:url(data:font/ttf;base64,' + window[k] + ') format("truetype");}').join('')
-                    + (window.CV_PDF_FONT_ARABIC_BASE64 && mcvMetinArapcaSayfa() ? '@font-face{font-family:MCVNotoAr;src:url(data:font/ttf;base64,' + window.CV_PDF_FONT_ARABIC_BASE64 + ') format("truetype");}' : '')
+                    + (window.CV_PDF_FONT_ARABIC_BASE64 && mcvMetinArapcaSayfa() ? '@font-face{font-family:MCVNotoAr;src:url(data:font/ttf;base64,' + window.CV_PDF_FONT_ARABIC_BASE64 + ') format("truetype");ascent-override:94.19%;descent-override:25.81%;line-gap-override:0%;}' : '')
                     + (window.__mcvCjk || []).map(f => '@font-face{font-family:' + f.ad + ';src:url(data:font/ttf;base64,' + f.b64 + ') format("truetype");}').join(''); // CSP font-src: self + data (blob yok)
             }
             // 13.12 (Affinda): Arapca US Resume'de telefon/e-posta Arapca adresle ayni satirdaydi; Affinda satiri sagdan sola okuyup
