@@ -3185,6 +3185,8 @@ html[lang="ar"] .preview-container .close-preview { right: auto; left: 15px; }
 #cv-form .language-name:not(:focus), #cv-form .language-level:not(:focus),
 #cv-form .social-media-value:not(:focus) { font-size: 13.333px !important; line-height: 1.3 !important; }
 #cv-form .section-title { font-size: 16px !important; }
+/* MCV_IOS_YAZI (18.12, iPhone 16 Pro Max): Safari 794 px CV'yi dar ekranda gosterirken basliklari ~1.5 kat buyutuyordu; PDF'e de oyle cikiyordu */
+#cv-form { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* 6 sablon dugmesi: bilgisayarda 3x2, dar ekranda 2x3 */
 .tpl-buttons { display: grid !important; grid-template-columns: repeat(3, 1fr); flex-shrink: 0; }
