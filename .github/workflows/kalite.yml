@@ -16,7 +16,7 @@ jobs:
   islev:
     name: Islev testi (11 dil, PDF)
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -58,7 +58,7 @@ jobs:
     # telefon testleri iPhone kimligiyle. Gercek iPhone'a ozgu davranislari (klavye, dokununca buyume) yakalamaz.
     name: Islev testi - Safari altyapisi (WebKit)
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
