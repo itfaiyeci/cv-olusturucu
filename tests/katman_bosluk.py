@@ -10,6 +10,7 @@ import pymupdf
 from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8000/'
 MOTOR = os.environ.get('MCV_TARAYICI', 'chromium')
+METIN = os.environ.get('MCV_METINPDF') == '1'  # ATS dali: metin PDF yolu
 HATA = []
 V = {"personalInfo": {"fullname": "Emma Carter", "profession": "Marketing Specialist", "phone": "+44 7700 900123",
                       "email": "emma.carter@example.com", "address": "Manchester"},
@@ -39,7 +40,7 @@ with sync_playwright() as pw:
     for dil in ('en', 'tr', 'de', 'ru'):
         for tpl in ('', 'tpl-classic', 'tpl-resume', 'tpl-top', 'tpl-compact'):
             ctx = b.new_context(viewport={'width': 1280, 'height': 1000})
-            ctx.add_init_script("try{localStorage.setItem('popupShown','true');localStorage.setItem('mcvKarsilama1','true');localStorage.setItem('mobilcv_consent','denied');localStorage.setItem('mobilcv_tpl_chosen','1')}catch(e){}")
+            ctx.add_init_script("try{localStorage.setItem('popupShown','true');localStorage.setItem('mcvKarsilama1','true');localStorage.setItem('mobilcv_consent','denied');localStorage.setItem('mobilcv_tpl_chosen','1');" + ("localStorage.setItem('mcvMetinPdf','1');" if METIN else "localStorage.setItem('mcvMetinPdf','0');") + "}catch(e){}")
             pg = ctx.new_page(); pg.on('dialog', lambda x: x.accept())
             pg.goto(BASE + ('' if dil == 'tr' else dil + '/')); time.sleep(1.5)
             v = dict(V); v['template'] = tpl
@@ -51,5 +52,5 @@ with sync_playwright() as pw:
             if bul: HATA.append(f'{dil}/{tpl or "modern"}')
             ctx.close()
     b.close()
-print(f"\n{'tum senaryolar gecti' if not HATA else 'HATALI: ' + ', '.join(HATA)} ({MOTOR})")
+print(f"\n{'tum senaryolar gecti' if not HATA else 'HATALI: ' + ', '.join(HATA)} ({MOTOR}{' metin PDF' if METIN else ''})")
 sys.exit(1 if HATA else 0)
