@@ -9245,10 +9245,10 @@ if (socialMediaSection) {
                                 // Metin yolu: bir sayfa bile cizilemezse karisik belge (metin + resim + gorunmez katman) uretme;
                                 // sayfa DOM'unu geri yukledikten sonra dur, butun belgeyi resimli yolla bastan uret (asagidaki catch).
                                 const __m = __metinOlcum[pageIndex];
-                                if (!__m || !__m.yazi.length) __metinBozuk = true;
+                                if (!__m || !__m.yazi.length) { __metinBozuk = true; window.__mcvMetinNeden = __m ? 'bos' : 'olcum'; }
                                 else {
                                     try { if (pageIndex === 0) mcvMetinFontKaydet(doc); mcvMetinSayfaCiz(doc, __m, canvas); }
-                                    catch (e) { console.error('Metin PDF cizimi:', e); __metinBozuk = true; }
+                                    catch (e) { console.error('Metin PDF cizimi:', e); __metinBozuk = true; window.__mcvMetinNeden = 'cizim'; }
                                 }
                             } else {
                                 const imgData = canvas.toDataURL('image/jpeg', 1.0);
@@ -9291,7 +9291,7 @@ if (socialMediaSection) {
                         if (error === MCV_METIN_BOZUK) {
                             window.__mcvMetinAktif = false; window.__mcvMetinKapali = true;
                             console.warn('Metin PDF basarisiz; resimli yolla yeniden uretiliyor.');
-                            try { if (window.mcvTrack) window.mcvTrack('pdf_metin_yedek', { cv_language: (document.getElementById('language-select') || {}).value || '', cv_template: window.currentCvTemplate || 'modern' }); } catch (e) {} // MCV_METIN_YEDEK_OLAY (19.12): yayindan sonra olcum
+                            try { if (window.mcvTrack) window.mcvTrack('pdf_metin_yedek', { cv_language: (document.getElementById('language-select') || {}).value || '', cv_template: window.currentCvTemplate || 'modern', neden: window.__mcvMetinNeden || 'bilinmiyor' }); } catch (e) {} window.__mcvMetinNeden = ''; // MCV_METIN_YEDEK_OLAY (19.12): yayindan sonra olcum
                             generateCvPdf(__fontReady).then(resolve, reject).finally(() => { window.__mcvMetinKapali = false; });
                             return;
                         }

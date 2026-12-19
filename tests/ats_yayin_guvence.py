@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """ATS canliya alma guvenceleri (19.12):
-  A) Metin PDF bozulup resimli yola dusunce olcum olayi 'pdf_metin_yedek' gider (dil, sablon; CV icerigi YOK).
+  A) Metin PDF bozulup resimli yola dusunce olcum olayi 'pdf_metin_yedek' gider (dil, sablon, neden: cizim/olcum/bos; CV icerigi YOK).
      Sorunsuz metin PDF'te bu olay GITMEZ.
   B) Eski kullanici korunur: kayitli CV'si (adi dolu) olan ve sablon secmemis kullanici, canlidaki gorunumunde (Modern) kalir.
      Yeni kullanici ve bos kayitli veri Klasik'le acilir. Kullanici kendisi Klasik secmisse Klasik kalir.
@@ -42,7 +42,7 @@ with sync_playwright() as pw:
     pg.evaluate(URET); time.sleep(0.5)
     ol = pg.evaluate("() => window.__olaylar.filter(x => x[0] === 'pdf_metin_yedek')")
     icerik_yok = all('Emma' not in json.dumps(x, ensure_ascii=False) for x in ol)
-    kontrol('A1 bozulan metin PDF -> pdf_metin_yedek', len(ol) == 1 and ol[0][1].get('cv_language') == 'en' and ol[0][1].get('cv_template') == 'tpl-classic' and icerik_yok, f'olaylar {ol}')
+    kontrol('A1 bozulan metin PDF -> pdf_metin_yedek (neden cizim)', len(ol) == 1 and ol[0][1].get('cv_language') == 'en' and ol[0][1].get('cv_template') == 'tpl-classic' and ol[0][1].get('neden') == 'cizim' and icerik_yok, f'olaylar {ol}')
     ctx.close()
     # A2: sorunsuz metin PDF -> olay yok
     ctx, pg = ac(ek="localStorage.setItem('mobilcv_tpl_chosen','1');")
@@ -51,6 +51,13 @@ with sync_playwright() as pw:
     pg.evaluate(KAYDET); pg.evaluate(URET); time.sleep(0.5)
     ol = pg.evaluate("() => window.__olaylar.filter(x => x[0] === 'pdf_metin_yedek')")
     kontrol('A2 sorunsuz metin PDF -> olay yok', len(ol) == 0, f'olaylar {ol}')
+    ctx.close()
+    # A3: bos CV (yalniz yer tutucular) -> resimli yol; olay neden 'bos' (gercek hatayla karismasin)
+    ctx, pg = ac(ek="localStorage.setItem('mobilcv_tpl_chosen','1');")
+    pg.evaluate("t=>window.applyCvTemplate(t)", 'tpl-classic'); time.sleep(0.5)
+    pg.evaluate(KAYDET); pg.evaluate(URET); time.sleep(0.5)
+    ol = pg.evaluate("() => window.__olaylar.filter(x => x[0] === 'pdf_metin_yedek')")
+    kontrol('A3 bos CV -> neden bos', len(ol) == 1 and ol[0][1].get('neden') == 'bos', f'olaylar {ol}')
     ctx.close()
     # B: sablon kararlari (tr ve en)
     for dil in ('tr', 'en'):
