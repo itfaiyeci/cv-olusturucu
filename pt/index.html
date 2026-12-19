@@ -9291,6 +9291,7 @@ if (socialMediaSection) {
                         if (error === MCV_METIN_BOZUK) {
                             window.__mcvMetinAktif = false; window.__mcvMetinKapali = true;
                             console.warn('Metin PDF basarisiz; resimli yolla yeniden uretiliyor.');
+                            try { if (window.mcvTrack) window.mcvTrack('pdf_metin_yedek', { cv_language: (document.getElementById('language-select') || {}).value || '', cv_template: window.currentCvTemplate || 'modern' }); } catch (e) {} // MCV_METIN_YEDEK_OLAY (19.12): yayindan sonra olcum
                             generateCvPdf(__fontReady).then(resolve, reject).finally(() => { window.__mcvMetinKapali = false; });
                             return;
                         }
@@ -11913,6 +11914,19 @@ function saveCV() {
     // Kullanici sablonu kendisi sectiyse dil degisiminde otomatik degistirme
     var CH = 'mobilcv_tpl_chosen';
     function chosen() { try { return localStorage.getItem(CH) === '1'; } catch (e) { return false; } }
+    // MCV_ESKI_KULLANICI (19.12): canlida varsayilan Modern idi. Kayitli CV'si (adi dolu) olup sablon secmemis kullanici
+    // gorunumunu korur (tek seferlik: mevcut sablonu onun secimi sayilir). Klasik varsayilani yalniz yeni kullanicilara.
+    try {
+        if (!chosen() && !localStorage.getItem('mcvSablonGocu')) {
+            var k0 = (window.autoSaveManager && window.autoSaveManager.storageKey) || 'mobilcv_data';
+            var s0 = JSON.parse(localStorage.getItem(k0) || 'null');
+            if (s0 && s0.personalInfo && String(s0.personalInfo.fullname || '').trim()) {
+                localStorage.setItem(CH, '1');
+                if (typeof s0.template !== 'string') { s0.template = ''; localStorage.setItem(k0, JSON.stringify(s0)); }
+            }
+            localStorage.setItem('mcvSablonGocu', '1');
+        }
+    } catch (e) {}
     select.addEventListener('change', function () {
         try { localStorage.setItem(CH, '1'); } catch (e) {}
         applyTemplate(select.value);
