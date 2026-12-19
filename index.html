@@ -8266,6 +8266,11 @@ if (socialMediaSection) {
                 sectionTitle.classList.remove('hidden-in-pdf');
             }
         }
+        // MCV_BOS_BOLUM (19.12): bos bolumun yalniz basligi gizleniyordu; bolum kalip alt boslugunu (margin) birakiyordu
+        // (iPhone: Is Deneyimi ile Diller arasinda fazla bosluk). Kurali yalniz pdf-mode/print'te gecerli; duzenleyici etkilenmez.
+        if (['about-section', 'education-section', 'experience-section', 'projects-section', 'courses-section', 'references-section'].indexOf(sectionId) !== -1) {
+            section.classList.toggle('hidden-in-pdf', !hasContent);
+        }
 		
 		// SOSYAL MEDYA BÖLÜMÜ İÇİN KONTROL
     else if (sectionId === 'social-media-section') {

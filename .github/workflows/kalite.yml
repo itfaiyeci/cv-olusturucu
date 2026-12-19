@@ -39,6 +39,7 @@ jobs:
           python tests/ats_varsayilan.py http://localhost:8000/
           python tests/ats_yayin_guvence.py http://localhost:8000/
           python tests/ats_ios_yazi.py http://localhost:8000/
+          python tests/bos_bolum_boslugu.py http://localhost:8000/
           python tests/kalicilik.py http://localhost:8000/
           python tests/senaryo.py http://localhost:8000/
           python tests/dil_sayfasi.py http://localhost:8000/
@@ -80,6 +81,7 @@ jobs:
           python tests/ats_onyukle.py http://localhost:8000/
           python tests/ats_varsayilan.py http://localhost:8000/
           python tests/ats_yayin_guvence.py http://localhost:8000/
+          python tests/bos_bolum_boslugu.py http://localhost:8000/
           python tests/kalicilik.py http://localhost:8000/
           python tests/senaryo.py http://localhost:8000/
           python tests/dil_sayfasi.py http://localhost:8000/
