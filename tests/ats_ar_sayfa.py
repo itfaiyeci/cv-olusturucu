@@ -34,7 +34,7 @@ def sayfa(b, tpl, veri, metin, gen=1280, safari=False):
             r.fulfill(response=y, body=g.replace(OVR, ''))
         ctx.route('**/ar/', yol)
     ctx.add_init_script("try{localStorage.setItem('popupShown','true');localStorage.setItem('mcvKarsilama1','true');localStorage.setItem('mobilcv_consent','denied');localStorage.setItem('mobilcv_tpl_chosen','1');"
-                        + ("localStorage.setItem('mcvMetinPdf','1');" if metin else "localStorage.removeItem('mcvMetinPdf');") + "}catch(e){}")
+                        + ("localStorage.setItem('mcvMetinPdf','1');" if metin else "localStorage.setItem('mcvMetinPdf','0');") + "}catch(e){}")
     pg = ctx.new_page(); pg.on('dialog', lambda x: x.accept())
     pg.goto(BASE + 'ar/'); time.sleep(1.5)
     v = dict(veri); v['template'] = tpl

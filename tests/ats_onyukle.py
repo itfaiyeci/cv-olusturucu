@@ -20,7 +20,7 @@ INDI = "() => performance.getEntriesByType('resource').map(e => e.name).filter(n
 def dene(ad, metin, tasarruf, kayitli, yaz, bekle):
     ctx = b.new_context(viewport={'width': 412, 'height': 900})
     s = "try{localStorage.setItem('popupShown','true');localStorage.setItem('mcvKarsilama1','true');localStorage.setItem('mobilcv_consent','denied');localStorage.setItem('mobilcv_tpl_chosen','1');"
-    s += ("localStorage.setItem('mcvMetinPdf','1');" if metin else "localStorage.removeItem('mcvMetinPdf');")
+    s += ("localStorage.setItem('mcvMetinPdf','1');" if metin else "localStorage.setItem('mcvMetinPdf','0');")  # 19.12: metin yolu varsayilan, kapatma '0'
     if kayitli: s += "localStorage.setItem('mobilcv_data', " + json.dumps(json.dumps(dict(V, language='ja'), ensure_ascii=False)) + ");"
     s += "}catch(e){}"
     if tasarruf: s += "try{Object.defineProperty(navigator,'connection',{get:()=>({saveData:true})})}catch(e){}"

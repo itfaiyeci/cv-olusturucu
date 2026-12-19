@@ -40,7 +40,7 @@ with sync_playwright() as pw:
     for dil in ('en', 'tr', 'de', 'ru'):
         for tpl in ('', 'tpl-classic', 'tpl-resume', 'tpl-top', 'tpl-compact'):
             ctx = b.new_context(viewport={'width': 1280, 'height': 1000})
-            ctx.add_init_script("try{localStorage.setItem('popupShown','true');localStorage.setItem('mcvKarsilama1','true');localStorage.setItem('mobilcv_consent','denied');localStorage.setItem('mobilcv_tpl_chosen','1');" + ("localStorage.setItem('mcvMetinPdf','1');" if METIN else '') + "}catch(e){}")
+            ctx.add_init_script("try{localStorage.setItem('popupShown','true');localStorage.setItem('mcvKarsilama1','true');localStorage.setItem('mobilcv_consent','denied');localStorage.setItem('mobilcv_tpl_chosen','1');" + ("localStorage.setItem('mcvMetinPdf','1');" if METIN else "localStorage.setItem('mcvMetinPdf','0');") + "}catch(e){}")
             pg = ctx.new_page(); pg.on('dialog', lambda x: x.accept())
             pg.goto(BASE + ('' if dil == 'tr' else dil + '/')); time.sleep(1.5)
             v = dict(V); v['template'] = tpl
