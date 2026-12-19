@@ -46,6 +46,7 @@ jobs:
           python tests/mobil_yazi.py http://localhost:8000/
           python tests/yedek_sablon.py http://localhost:8000/
           python tests/sosyal_pdf.py http://localhost:8000/
+          python tests/ios_yazi.py http://localhost:8000/
           python tests/arapca_yon.py http://localhost:8000/
           python tests/ceviri.py
 
