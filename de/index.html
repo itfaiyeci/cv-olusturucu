@@ -8393,13 +8393,13 @@ if (socialMediaSection) {
             // ATS-taranabilir metin de içerir (taranmış belgelere OCR metin katmanı
             // eklemekle aynı teknik).
             // ===== MCV_METIN_PDF (ATS C, deneme): PDF'i resim yerine gercek metin + sekil olarak cizer =====
-            // Yalniz bayrakla acilir (?metinpdf=1 ya da localStorage mcvMetinPdf=1) ve yalniz tek sutunlu sablonlarda.
+            // Varsayilan ACIK (19.12); kapatma: ?metinpdf=0 ya da localStorage mcvMetinPdf=0. Yalniz tek sutunlu sablonlarda.
             // Olcum, html2canvas'in kopya belgesinde Noto Sans ile yapilir; hata olursa resimli yol kullanilir.
             const MCV_METIN_BOZUK = new Error('MCV_METIN_BOZUK');
             const MCV_METIN_SABLON = ['tpl-resume', 'tpl-classic', 'tpl-top', 'tpl-compact'];
             function mcvMetinModu() {
-                let acik = false;
-                try { acik = new URLSearchParams(location.search).get('metinpdf') === '1' || localStorage.getItem('mcvMetinPdf') === '1'; } catch (e) {}
+                let acik = true; // MCV_ATS_VARSAYILAN (19.12): metin PDF varsayilan; kapatma anahtari ?metinpdf=0 ya da localStorage mcvMetinPdf=0
+                try { acik = !(new URLSearchParams(location.search).get('metinpdf') === '0' || localStorage.getItem('mcvMetinPdf') === '0'); } catch (e) {}
                 const lg = (document.getElementById('language-select') || {}).value || 'tr';
                 if (window.__mcvMetinKapali) return false; // bu uretimde metin yolu bozuldu: resimli yolla yeniden uretiliyor
                 return acik && MCV_METIN_SABLON.indexOf(window.currentCvTemplate || '') !== -1 && !!lg; // ar: 12.12 (jsPDF Arapca islemesi); ja/zh: 12.12 (kademeli Noto fontlari)
