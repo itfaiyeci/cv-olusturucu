@@ -7629,6 +7629,9 @@ function hideHintBubble(hintBubble) {
                         if (window.isJapaneseMode && window.isJapaneseMode() && /^[\/\.\-]$/.test(e.key)) return;
                         if (!(window.isJapaneseMode && window.isJapaneseMode()) && e.key && e.key.length === 1 && /[\p{L} ]/u.test(e.key)
                             && /^\d{4}/.test(e.target.textContent.trim())) return; // "2019 - Halen"
+                        // MCV_TARIH_NOKTA (19.12, #53): yildan sonraki kelimede nokta ve kesme isareti ("н. в.", "aujourd'hui")
+                        if (!(window.isJapaneseMode && window.isJapaneseMode()) && /^['\u2019.]$/.test(e.key || '')
+                            && /^\d{4}\s*[-\u2013\u2014]?\s*\p{L}/u.test(e.target.textContent.trim())) return;
                         // Sadece rakam, backspace, delete, ok tuşlarına izin ver
                         const allowedKeys = [
                             'Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 
@@ -7705,7 +7708,7 @@ function hideHintBubble(hintBubble) {
                 if (value !== '' && value !== __dph && !(window.isJapaneseMode && window.isJapaneseMode())) {
                     const __pm = value.match(/^(\d{4})\s*[-\u2013\u2014]?\s*([^\d\s\-\u2013\u2014][^\d]{0,24})$/);
                     if (__pm) {
-                        const __v = __pm[1] + ' - ' + __pm[2].replace(/\s+/g, ' ').replace(/^\s+/, '');
+                        const __v = __pm[1] + ' - ' + __pm[2].replace(/\s+/g, ' ').replace(/^\s+/, '') + ((document.activeElement === input && /\s$/.test(input.textContent)) ? '\u00A0' : ''); // bolunmez bosluk: sondaki normal bosluk tarayicida gorunmez kalip sonraki harfte silinir // MCV_TARIH_NOKTA: yazarken kelime arasi bosluk silinmesin ("en cours", "حتى الآن"); alandan cikinca kirpilir
                         if (input.textContent !== __v) {
                             input.textContent = __v;
                             const r = document.createRange(), sel = window.getSelection();
