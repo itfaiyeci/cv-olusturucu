@@ -8513,6 +8513,26 @@ if (socialMediaSection) {
                         .concat(cjk.map(f => document.fonts.load('400 13px ' + f.ad, 'A'))));
                 } catch (e) {}
             }
+            // MCV_EPOSTA_SIGDIR (20.12, #55): dar sutunda uzun e-posta harf ortasindan bolunuyordu ("example.co" / "m").
+            // Bosluksuz e-posta tek satira sigmazsa yazi boyutu kuculur (en az %70); yine sigmazsa eski davranis (satir kirilir).
+            // Metne karakter eklenmez (kopyalanan / ATS'nin okudugu e-posta ayni kalir). PDF kopyasinda PDF yazi tipiyle olculur.
+            window.mcvEpostaSigdir = function (doc) {
+                doc = doc || document;
+                doc.querySelectorAll('.personal-info-item[data-field="email"] .personal-info-value').forEach(function (el) {
+                    el.style.removeProperty('font-size'); el.style.removeProperty('white-space'); el.style.removeProperty('transition');
+                    if (!el.offsetParent || el === doc.activeElement || el.classList.contains('empty-field')) return;
+                    var t = (el.textContent || '').trim(); if (!t || /\s/.test(t)) return;
+                    el.style.setProperty('white-space', 'nowrap', 'important'); el.style.setProperty('transition', 'none', 'important'); // 0.2 sn font-size gecisi olcumu bozuyordu
+                    var w = el.clientWidth, s = el.scrollWidth; if (s <= w + 0.5) return;
+                    var fs = parseFloat((doc.defaultView || window).getComputedStyle(el).fontSize);
+                    el.style.setProperty('font-size', Math.max(fs * w / s * 0.98, fs * 0.7).toFixed(2) + 'px', 'important');
+                    if (el.scrollWidth > el.clientWidth + 0.5) { el.style.removeProperty('font-size'); el.style.removeProperty('white-space'); el.style.removeProperty('transition'); }
+                });
+            };
+            document.addEventListener('focusout', function (e) { if (e.target && e.target.closest && e.target.closest('.personal-info-item[data-field="email"]')) setTimeout(function () { window.mcvEpostaSigdir(); }, 0); });
+            document.addEventListener('focusin', function (e) { var el = e.target && e.target.closest && e.target.closest('.personal-info-item[data-field="email"] .personal-info-value'); if (el) { el.style.removeProperty('font-size'); el.style.removeProperty('white-space'); el.style.removeProperty('transition'); } }); // yazarken 16 px (iOS yakinlastirma, #51) ve normal satir
+            window.addEventListener('load', function () { setTimeout(function () { window.mcvEpostaSigdir(); }, 300); });
+            window.addEventListener('resize', function () { window.mcvEpostaSigdir(); });
             async function mcvMetinKopyaHazirla(cd) {
                 // CSS ::before/::after yazilari (resume yetenek ayiricisi) metin olcumunde gorunmez: kopyada gercek <span>'a cevrilir
                 const w = cd.defaultView;
@@ -8535,6 +8555,7 @@ if (socialMediaSection) {
                 await Promise.all(['400 13px MCVNoto', '700 13px MCVNoto', 'italic 400 13px MCVNoto'].map(f => cd.fonts.load(f, 'AaĞğİıŞş'))
                     .concat(mcvMetinArapcaSayfa() ? [cd.fonts.load('400 13px MCVNotoAr', 'سارة')] : [])
                     .concat(cjk.map(f => cd.fonts.load('400 13px ' + f.ad, 'A'))));
+                if (window.mcvEpostaSigdir) window.mcvEpostaSigdir(cd); // MCV_EPOSTA_SIGDIR: PDF yazi tipiyle yeniden olc
             }
             function mcvMetinOlc(root) {
                 const d = root.ownerDocument, w = d.defaultView, R0 = root.getBoundingClientRect();
@@ -9071,6 +9092,7 @@ if (socialMediaSection) {
 
                         const clonedCV = clonedDoc.getElementById('cv-form');
                         if (clonedCV) clonedCV.classList.add('pdf-mode');
+                        if (window.mcvEpostaSigdir) window.mcvEpostaSigdir(clonedDoc); // MCV_EPOSTA_SIGDIR (#55)
                         hasFallbackSync(clonedDoc);
 
                         const clonedEditables = clonedDoc.querySelectorAll('.editable');
