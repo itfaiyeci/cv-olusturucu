@@ -7,6 +7,7 @@ import os, sys, time, re, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright
 import gorunum_veri as G
+import kisa_veri as KV
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8000/'
 MOTOR = os.environ.get('MCV_TARAYICI', 'chromium')
 HATA = []
@@ -47,7 +48,7 @@ kontrol('11 dil', len(G.DILLER) == 11 and set(G.DILLER) == {'tr', 'en', 'de', 'f
 with sync_playwright() as pw:
     b = getattr(pw, MOTOR).launch()
     for d in G.DILLER:
-        for ad, veri in (('tam+foto', G.tam(d, foto_ile=True)), ('zorunlu', G.zorunlu(d)), ('zorunlu-deneyimsiz', G.zorunlu(d, deneyimli=False))):
+        for ad, veri in (('tam+foto', G.tam(d, foto_ile=True)), ('zorunlu', G.zorunlu(d)), ('zorunlu-deneyimsiz', G.zorunlu(d, deneyimli=False)), ('kisa', KV.kisa(d))):
             ctx = b.new_context(viewport={'width': 1280, 'height': 900})
             ctx.add_init_script("try{localStorage.setItem('popupShown','true');localStorage.setItem('mcvKarsilama1','true');localStorage.setItem('mobilcv_consent','denied');localStorage.setItem('mobilcv_tpl_chosen','1')}catch(e){}")
             pg = ctx.new_page(); pg.on('dialog', lambda x: x.accept())
