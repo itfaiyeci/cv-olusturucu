@@ -8907,7 +8907,7 @@ if (socialMediaSection) {
                 return true;
             }
 
-            function addInvisibleTextLayer(doc, lines, cjkFontB64) {
+            function addInvisibleTextLayer(doc, lines, cjkFontB64, sayfalar) {
                 if (!lines || !lines.length) return;
 
                 const currentLang = document.getElementById('language-select').value;
@@ -8966,6 +8966,66 @@ if (socialMediaSection) {
                 // Ad ve basliklar daha buyuk punto: ATS ayristiricilari bunlari boyuttan tanir.
                 const items = lines.map(l => (typeof l === 'string') ? { t: l, k: '' } : l);
                 const kat = k => (k === 'n' ? 1.8 : (k === 'h' ? 1.3 : 1));
+                // MCV_KATMAN_SAYFA (20.12, #54): cok sayfali resimli PDF'te (Modern, Arapca) akan katman once 1. sayfayi
+                // dolduruyordu: son sayfa metinsiz kaliyor, metin goruntudekinden baska sayfada duruyordu.
+                // Simdi her satir, goruntude metninin gectigi sayfaya yazilir (sayfa icinde sira ayni). Her sayfada
+                // tekrarlanan kenar cubugu (ad, iletisim, diller) bir kez, 1. sayfaya yazilir. Bulunamayan satir onceki satirin sayfasina.
+                const __harfler = s => (String(s).normalize('NFKC').toLocaleLowerCase().match(/[\p{L}\p{N}]/gu) || []).join('');
+                let __sayfaNo = null;
+                if (Array.isArray(sayfalar) && sayfalar.length === totalPages && totalPages > 1) {
+                    const metinler = sayfalar.map(p => __harfler((p || []).map(r => r.t).join(' ')));
+                    const tamlar = sayfalar.map(p => new Set((p || []).map(r => __harfler(r.t))));
+                    let onceki = 1, bulunan = 0;
+                    __sayfaNo = items.map(it => {
+                        const tam = __harfler(it.t), anahtar = tam.slice(0, 40);
+                        if (!anahtar) return onceki;
+                        // Once birebir ayni yazi parcasi (kisa basliklar baska metnin icinde gecmesin: "Projeler" / "projelerinde")
+                        let uyan = [];
+                        tamlar.forEach((m, i) => { if (m.has(tam)) uyan.push(i + 1); });
+                        if (!uyan.length) metinler.forEach((m, i) => { if (m.includes(anahtar)) uyan.push(i + 1); });
+                        if (!uyan.length) return onceki;
+                        bulunan++;
+                        if (uyan.length === totalPages) return 1; // her sayfada tekrar eden kenar cubugu
+                        const p = uyan.find(v => v >= onceki) || uyan[0];
+                        onceki = p;
+                        return p;
+                    });
+                    if (bulunan < items.length / 2) __sayfaNo = null; // eslesme zayifsa eski akisa don
+                }
+                if (__sayfaNo) {
+                    const yerlestir = (ciz) => {
+                        for (let sayfa = 1; sayfa <= totalPages; sayfa++) {
+                            let yy = 10;
+                            if (ciz) doc.setPage(sayfa);
+                            for (let i = 0; i < items.length; i++) {
+                                if (__sayfaNo[i] !== sayfa) continue;
+                                const it = items[i], k = kat(it.k);
+                                doc.setFontSize(fontSize * k);
+                                const wrapped = doc.splitTextToSize(it.t, maxWidth);
+                                if (k > 1 && yy > 10) yy += lineHeight * (k - 1);
+                                for (const part of wrapped) {
+                                    if (yy > pageBottom) return false;
+                                    if (ciz) doc.text(part, marginX, yy, { renderingMode: 'invisible' });
+                                    yy += lineHeight * k;
+                                }
+                            }
+                        }
+                        return true;
+                    };
+                    for (let attempt = 0; attempt < 10 && !yerlestir(false); attempt++) {
+                        fontSize = Math.max(2, fontSize * 0.8); lineHeight = Math.max(1, lineHeight * 0.8);
+                    }
+                    doc.setFontSize(fontSize);
+                    if (!yerlestir(true)) {
+                        // Son care: sigmayan sayfadan kalan satirlar yine de yazilsin diye sayfa altini asarak devam et
+                        for (let sayfa = 1; sayfa <= totalPages; sayfa++) {
+                            let yy = 10; doc.setPage(sayfa);
+                            for (let i = 0; i < items.length; i++) { if (__sayfaNo[i] !== sayfa) continue;
+                                for (const part of doc.splitTextToSize(items[i].t, maxWidth)) { doc.text(part, marginX, Math.min(yy, pageBottom), { renderingMode: 'invisible' }); yy += lineHeight; } }
+                        }
+                    }
+                    return;
+                }
                 const usable = (pageBottom - 10) * totalPages;
                 for (let attempt = 0; attempt < 6; attempt++) {
                     let toplam = 0;
@@ -9399,7 +9459,7 @@ if (socialMediaSection) {
                             var n = 0; (function w() { if (window[key] || ++n > 100) res(); else setTimeout(w, 100); })();
                         });
                         if (window.__mcvMetinAktif) { window.__mcvMetinAktif = false; resolve(doc); return; } // gercek metin: gorunmez katmana gerek yok
-                        if (!mcvHizaliKatman(doc, __sayfaKonum, pdfTextLines, cjkB64)) addInvisibleTextLayer(doc, pdfTextLines, cjkB64);
+                        if (!mcvHizaliKatman(doc, __sayfaKonum, pdfTextLines, cjkB64)) addInvisibleTextLayer(doc, pdfTextLines, cjkB64, __sayfaKonum);
                         resolve(doc);
                     }).catch(error => {
                         restoreDom();
