@@ -50,6 +50,7 @@ jobs:
           python tests/tarih_yazim.py http://localhost:8000/
           python tests/eposta_bolunme.py http://localhost:8000/
           python tests/yapistir.py http://localhost:8000/
+          python tests/modern_katman.py http://localhost:8000/
           python tests/yedek_sablon.py http://localhost:8000/
           python tests/sosyal_pdf.py http://localhost:8000/
           python tests/ios_yazi.py http://localhost:8000/
@@ -95,6 +96,7 @@ jobs:
           python tests/tarih_yazim.py http://localhost:8000/
           python tests/eposta_bolunme.py http://localhost:8000/
           python tests/yapistir.py http://localhost:8000/
+          python tests/modern_katman.py http://localhost:8000/
           python tests/yedek_sablon.py http://localhost:8000/
           python tests/sosyal_pdf.py http://localhost:8000/
           python tests/arapca_yon.py http://localhost:8000/
