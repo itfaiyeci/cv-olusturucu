@@ -3849,9 +3849,9 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                                 <div class="section-description" data-key="experienceDescription">En son çalıştığınız işten başlayarak iş deneyimlerinizi ekleyin (Maksimum 5)</div>
                                 <div id="experience-container">
                                     <div class="experience-item">
-                                        <div class="item-title editable empty-field required-field" contenteditable="true" data-placeholder-key="experienceTitlePlaceholder" data-hint-key="experienceTitleHint" data-required="true"></div>
+                                        <div class="item-title editable empty-field" contenteditable="true" data-placeholder-key="experienceTitlePlaceholder" data-hint-key="experienceTitleHint" data-required="true"></div>
                                         <div class="experience-subtitle-container">
-                                            <div class="experience-company editable empty-field required-field" contenteditable="true" data-placeholder-key="experienceCompanyPlaceholder" data-hint-key="experienceCompanyHint" data-required="true"></div>
+                                            <div class="experience-company editable empty-field" contenteditable="true" data-placeholder-key="experienceCompanyPlaceholder" data-hint-key="experienceCompanyHint" data-required="true"></div>
                                             <div class="experience-duration editable date-input" contenteditable="true" data-placeholder-key="experienceDatePlaceholder" data-hint-key="experienceDateHint"></div>
                                         </div>
                                         <div class="item-description editable empty-field" contenteditable="true" data-placeholder-key="experienceDescriptionPlaceholder" data-hint-key="experienceDescriptionHint"></div>
@@ -6772,7 +6772,7 @@ class SocialMediaManager {
                         <span data-key="limitationsText">${translation.limitationsText}</span>
                         <br><strong data-key="phoneFormat">${translation.phoneFormat}</strong> 
                         <span data-key="phoneFormatText">${translation.phoneFormatText}</span>
-                        <br><strong>Zorunlu Alanlar:</strong> <span>Ad Soyad, Telefon, E-posta, Hakkımda, Eğitim ve İş Deneyimi bölümleri zorunludur.</span>
+                        <br><strong>Zorunlu Alanlar:</strong> <span>Ad Soyad, Telefon, E-posta, Hakkımda ve Eğitim bölümleri zorunludur.</span>
                     `;
                 }
             }
@@ -7177,9 +7177,9 @@ updateCalendarLanguage(); // İlk yükleme
                         const newItem = document.createElement('div');
                         newItem.className = 'experience-item';
                         newItem.innerHTML = `
-                            <div class="item-title editable empty-field required-field" contenteditable="true" data-placeholder-key="experienceTitlePlaceholder" data-hint-key="experienceTitleHint" data-required="true"></div>
+                            <div class="item-title editable empty-field" contenteditable="true" data-placeholder-key="experienceTitlePlaceholder" data-hint-key="experienceTitleHint" data-required="true"></div>
                             <div class="experience-subtitle-container">
-                                <div class="experience-company editable empty-field required-field" contenteditable="true" data-placeholder-key="experienceCompanyPlaceholder" data-hint-key="experienceCompanyHint" data-required="true"></div>
+                                <div class="experience-company editable empty-field" contenteditable="true" data-placeholder-key="experienceCompanyPlaceholder" data-hint-key="experienceCompanyHint" data-required="true"></div>
                                 <div class="experience-duration editable date-input" contenteditable="true" data-placeholder-key="experienceDatePlaceholder" data-hint-key="experienceDateHint"></div>
                             </div>
                             <div class="item-description editable empty-field" contenteditable="true" data-placeholder-key="experienceDescriptionPlaceholder" data-hint-key="experienceDescriptionHint"></div>
