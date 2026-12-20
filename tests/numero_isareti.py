@@ -11,6 +11,7 @@ import pymupdf
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8000/'
 MOTOR = os.environ.get('MCV_TARAYICI', 'chromium')
 HATA = []
+SABLON = [('tpl-classic', 'Klasik'), ('tpl-top', 'Standart'), ('tpl-compact', 'Kompakt'), ('tpl-resume', 'ABD'), ('', 'Modern')]
 
 def kontrol(ad, kosul, ayrinti):
     print(f"| {'✅' if kosul else '❌'} | {ad} | {ayrinti} |", flush=True)
@@ -27,7 +28,7 @@ def veri(dil, sablon):
 
 with sync_playwright() as pw:
     b = getattr(pw, MOTOR).launch()
-    for dil, sablon, ad in [('ru', 'tpl-classic', 'Klasik'), ('ru', '', 'Modern'), ('ru', 'tpl-top', 'Standart'), ('tr', 'tpl-classic', 'Klasik'), ('tr', '', 'Modern')]:
+    for dil, sablon, ad in [('ru', s, a) for s, a in SABLON] + [('tr', s, a) for s, a in SABLON]:
         ctx = b.new_context(viewport={'width': 1280, 'height': 900})
         ctx.add_init_script("try{localStorage.setItem('popupShown','true');localStorage.setItem('mcvKarsilama1','true');localStorage.setItem('mobilcv_consent','denied');localStorage.setItem('mobilcv_tpl_chosen','1')}catch(e){}")
         pg = ctx.new_page(); uyari = []
