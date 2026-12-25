@@ -3581,7 +3581,7 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
             
             <section aria-labelledby="cv-creator-title" class="language-selector">
                 <h2 id="cv-creator-title" class="sr-only">履歴書作成ツール</h2>
-                <label for="language-select" class="sr-only">Dil Seçin / Select Language:</label>
+                <label for="language-select" class="sr-only">言語を選択 / Select Language:</label>
                 <div class="language-select-container">
                     <select id="language-select" class="flag-select">
                         <option value="tr">Türkçe</option>
@@ -3607,26 +3607,26 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                     <button type="button" class="mp-chip" id="mp-chip-theme" aria-haspopup="dialog" aria-expanded="false" aria-controls="theme-options"><span class="mp-cap">カラーテーマ</span><span class="mp-val"><span class="mp-dot" style="background:#3498db"></span><span>クラシックブルー</span></span></button>
                 </div>
                 <div class="template-picker" id="template-picker">
-                    <span id="template-label">Şablon</span>
+                    <span id="template-label">テンプレート</span>
                     <div class="tpl-buttons" id="tpl-buttons" role="radiogroup" aria-labelledby="template-label">
-                        <button type="button" class="tpl-btn" data-tpl="" aria-checked="false" role="radio" id="tpl-btn-modern">Modern</button>
-                        <button type="button" class="tpl-btn active" data-tpl="tpl-classic" aria-checked="true" role="radio" id="tpl-btn-classic">Klasik</button>
-                        <button type="button" class="tpl-btn" data-tpl="tpl-top" aria-checked="false" role="radio" id="tpl-btn-top">Standart</button>
-                        <button type="button" class="tpl-btn" data-tpl="tpl-resume" aria-checked="false" role="radio" id="tpl-btn-resume">US Resume</button>
-                        <button type="button" class="tpl-btn" data-tpl="tpl-compact" aria-checked="false" role="radio" id="tpl-btn-compact">Compact</button>
-                        <button type="button" class="tpl-btn" data-tpl="tpl-rirekisho" aria-checked="false" role="radio" id="tpl-btn-rirekisho">Rirekisho (履歴書)</button>
+                        <button type="button" class="tpl-btn" data-tpl="" aria-checked="false" role="radio" id="tpl-btn-modern">モダン</button>
+                        <button type="button" class="tpl-btn active" data-tpl="tpl-classic" aria-checked="true" role="radio" id="tpl-btn-classic">クラシック</button>
+                        <button type="button" class="tpl-btn" data-tpl="tpl-top" aria-checked="false" role="radio" id="tpl-btn-top">スタンダード</button>
+                        <button type="button" class="tpl-btn" data-tpl="tpl-resume" aria-checked="false" role="radio" id="tpl-btn-resume">米国式</button>
+                        <button type="button" class="tpl-btn" data-tpl="tpl-compact" aria-checked="false" role="radio" id="tpl-btn-compact">コンパクト</button>
+                        <button type="button" class="tpl-btn" data-tpl="tpl-rirekisho" aria-checked="false" role="radio" id="tpl-btn-rirekisho">履歴書</button>
                     </div>
                     <p class="paper-note" id="tpl-note" hidden></p>
                     <select id="template-select" hidden aria-hidden="true" tabindex="-1">
                         <option value="" id="tpl-opt-modern">モダン</option>
                         <option value="tpl-classic" id="tpl-opt-classic">クラシック（1カラム）</option>
-                        <option value="tpl-top" id="tpl-opt-top">Üst başlık (fotoğraf solda)</option>
-                        <option value="tpl-resume" id="tpl-opt-resume">US style (no photo)</option>
-                        <option value="tpl-compact" id="tpl-opt-compact">Compact (dense layout)</option>
+                        <option value="tpl-top" id="tpl-opt-top">ヘッダー型（写真は左）</option>
+                        <option value="tpl-resume" id="tpl-opt-resume">米国式（写真なし）</option>
+                        <option value="tpl-compact" id="tpl-opt-compact">コンパクト（詰めたレイアウト）</option>
                         <option value="tpl-rirekisho" id="tpl-opt-rirekisho">履歴書</option>
                     </select>
                     <div class="paper-picker" id="paper-picker">
-                        <span id="paper-label">Kağıt boyutu</span>
+                        <span id="paper-label">用紙サイズ</span>
                         <div class="paper-buttons" id="paper-buttons" role="radiogroup" aria-labelledby="paper-label">
                             <button type="button" class="paper-btn active" data-paper="a4" role="radio" aria-checked="true" id="paper-btn-a4">A4</button>
                             <button type="button" class="paper-btn" data-paper="letter" role="radio" aria-checked="false" id="paper-btn-letter">US Letter</button>
@@ -3642,27 +3642,27 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                 </div>
                 <button id="clear-all" class="btn-danger">
                     <span>🗑️</span>
-                    <span class="button-text" data-key="clearAll">Tümünü Temizle</span>
+                    <span class="button-text" data-key="clearAll">すべてクリア</span>
                 </button>
                 <button id="preview-cv" class="btn-warning">
                     <span>👁️</span>
-                    <span class="button-text" data-key="preview">Önizleme</span>
+                    <span class="button-text" data-key="preview">プレビュー</span>
                 </button>
                 <button id="save-pdf" class="btn-success">
                     <span>📄</span>
-                    <span class="button-text" data-key="savePDF">PDF İndir</span>
+                    <span class="button-text" data-key="savePDF">PDFをダウンロード</span>
                 </button>
                 <button id="export-data" class="btn-secondary" type="button">
                     <span>💾</span>
-                    <span class="button-text" data-key="exportData">Yedekle</span>
+                    <span class="button-text" data-key="exportData">バックアップを保存</span>
                 </button>
                 <button id="import-data" class="btn-secondary" type="button">
                     <span>📂</span>
-                    <span class="button-text" data-key="importData">Yedeği Yükle</span>
+                    <span class="button-text" data-key="importData">バックアップを読み込む</span>
                 </button>
                 <button id="share-cv" class="btn-secondary" type="button">
                     <span>🔗</span>
-                    <span class="button-text" data-key="shareCV">Paylaş</span>
+                    <span class="button-text" data-key="shareCV">共有</span>
                 </button>
                 <input type="file" id="import-data-input" accept="application/json" style="display:none;">
             </section>
@@ -3670,7 +3670,7 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
             <!-- ANA CV FORMU -->
             <section aria-labelledby="cv-form-title">
                 <h2 id="cv-form-title" class="sr-only">履歴書フォーム</h2>
-                <button type="button" id="swipe-hint" class="swipe-hint no-print" hidden>Diğer bölümler sağda — kaydırın →</button>
+                <button type="button" id="swipe-hint" class="swipe-hint no-print" hidden>右側に他の項目があります。スワイプ →</button>
                 <div class="a4-container notranslate" id="cv-form" translate="no">
                     <div class="cv-layout">
                         <!-- SOL SÜTUN - Kişisel Bilgiler -->
@@ -3680,8 +3680,8 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                                 <div id="avatarBox" data-hint="履歴書用の写真を追加してください">
                                     <img id="avatar" alt="写真" />
                                     <span id="avatarText">
-                                        <span data-key="addPhoto">Fotoğraf eklemek için tıklayın</span>
-                                        <span id="avatarSizeHint" class="avatar-size-hint" data-key="avatarBiometricSize">(Biyometrik ölçü: 50×60mm)</span>
+                                        <span data-key="addPhoto">タップして写真を追加</span>
+                                        <span id="avatarSizeHint" class="avatar-size-hint" data-key="avatarBiometricSize">（縦40mm×横30mm）</span>
                                     </span>
                                     <span id="delAvatar" class="no-print">X</span>
                                     <input type="file" id="photoInput" accept="image/*" style="display:none;" />
@@ -3701,7 +3701,7 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                             <div class="personal-info" id="personal-info-section">
                                 <!-- Ad Soyad - Özel stil - ZORUNLU -->
                                 <div class="personal-info-item name-item" data-field="fullname">
-                                    <div class="personal-info-label" style="display:none;" data-key="fullName">Ad Soyad</div>
+                                    <div class="personal-info-label" style="display:none;" data-key="fullName">氏名</div>
                                     <div class="personal-info-value editable required-field" contenteditable="true" data-placeholder-key="fullNamePlaceholder" data-hint-key="fullNameHint" data-required="true"></div>
                                 </div>
                                 <div class="personal-info-item jp-only" data-field="furigana">
@@ -3711,19 +3711,19 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                                 
                                 <!-- Meslek/Unvan - Özel stil -->
                                 <div class="personal-info-item title-item" data-field="profession">
-                                    <div class="personal-info-label" style="display:none;" data-key="profession">Mesleğiniz / Unvanınız</div>
+                                    <div class="personal-info-label" style="display:none;" data-key="profession">職種・肩書き</div>
                                     <div class="personal-info-value editable" contenteditable="true" data-placeholder-key="professionPlaceholder" data-hint-key="professionHint"></div>
                                 </div>
                                 
                                 <!-- TELEFON - YENİ FORMAT: xxx xxx xxxx - ZORUNLU -->
                                 <div class="personal-info-item" data-field="phone">
-                                    <div class="personal-info-label required-field" data-key="phone">Telefon</div>
+                                    <div class="personal-info-label required-field" data-key="phone">電話番号</div>
                                     <div class="personal-info-value editable phone-input required-field" contenteditable="true" data-placeholder-key="phonePlaceholder" data-hint-key="phoneHint" data-required="true"></div>
                                 </div>
                                 
                                 <!-- E-posta - Alt satır - ZORUNLU -->
                                 <div class="personal-info-item full-width" data-field="email" style="position:relative;">
-                                    <div class="personal-info-label required-field" data-key="email">E-posta</div>
+                                    <div class="personal-info-label required-field" data-key="email">メールアドレス</div>
                                     <div class="personal-info-value editable required-field email-input" 
                                          contenteditable="true" 
                                          data-placeholder-key="emailPlaceholder" 
@@ -3735,7 +3735,7 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                                 
                                 <!-- Adres - Alt satır -->
                                 <div class="personal-info-item full-width" data-field="address">
-                                    <div class="personal-info-label" data-key="address">Adres</div>
+                                    <div class="personal-info-label" data-key="address">住所</div>
                                     <div class="personal-info-value editable" contenteditable="true" data-placeholder-key="addressPlaceholder" data-hint-key="addressHint"></div>
                                 </div>
                                 <div class="personal-info-item jp-only" data-field="address-kana">
@@ -3746,26 +3746,26 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                                 <!-- Doğum Tarihi - Takvim butonu eklendi -->
                                 <div class="personal-info-item" data-field="birth-date">
                                     <div class="personal-info-label">
-                                        <span data-key="birthDate">Doğum Tarihi</span>
+                                        <span data-key="birthDate">生年月日</span>
                                         <button type="button" class="date-picker-button" title="カレンダーから選択">📅</button>
                                     </div>
                                     <div class="personal-info-value editable birth-date-input" contenteditable="true" data-placeholder-key="birthDatePlaceholder" data-hint-key="birthDateHint"></div>
                                 </div>
                                 
                                 <div class="personal-info-item" data-field="driving-license">
-                                    <div class="personal-info-label" data-key="drivingLicense">Ehliyet Sınıfı</div>
+                                    <div class="personal-info-label" data-key="drivingLicense">運転免許</div>
                                     <div class="personal-info-value editable" contenteditable="true" data-placeholder-key="drivingLicensePlaceholder" data-hint-key="drivingLicenseHint"></div>
                                 </div>
                                 
                                 <!-- SOSYAL MEDYA BÖLÜMÜ -->
                                 <div class="personal-info-item" data-field="social-media">
-                                    <div class="personal-info-label" data-key="socialMedia">Sosyal Medya</div>
+                                    <div class="personal-info-label" data-key="socialMedia">SNS</div>
                                     <div class="social-media-container">
                                         <!-- LinkedIn -->
                                         <div class="social-media-item">
                                             <span class="social-icon linkedin">in</span>
                                             <div class="social-media-value editable" contenteditable="true" 
-                                                 data-placeholder="LinkedIn kullanıcı adı veya linki" 
+                                                 data-placeholder="LinkedInのユーザー名またはリンク" 
                                                  data-hint="LinkedIn profil URL'nizi ekleyin"
                                                  data-hint-key="linkedinHint" data-type="linkedin"></div>
                                         </div>
@@ -3774,7 +3774,7 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                                         <div class="social-media-item">
                                             <span class="social-icon github">gh</span>
                                             <div class="social-media-value editable" contenteditable="true" 
-                                                 data-placeholder="GitHub kullanıcı adı veya linki" 
+                                                 data-placeholder="GitHubのユーザー名またはリンク" 
                                                  data-hint="GitHub profil URL'nizi ekleyin"
                                                  data-hint-key="githubHint" data-type="github"></div>
                                         </div>
@@ -3783,7 +3783,7 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                                         <div class="social-media-item">
                                             <span class="social-icon twitter">x</span>
                                             <div class="social-media-value editable" contenteditable="true" 
-                                                 data-placeholder="Twitter/X kullanıcı adı veya linki" 
+                                                 data-placeholder="X（旧Twitter）のユーザー名またはリンク" 
                                                  data-hint="Twitter/X profil URL'nizi ekleyin"
                                                  data-hint-key="twitterHint" data-type="twitter"></div>
                                         </div>
@@ -3793,8 +3793,8 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                             
                             <!-- Diller bölümü -->
                             <div class="languages-section" id="languages-section">
-                                <div class="section-title" style="color: #000000; border-color: #3498db; text-align: left;" data-key="languages">Diller</div>
-                                <div class="section-description" style="color: #7f8c8d;" data-key="languagesDescription">Bildiğiniz dilleri ve seviyelerini ekleyin</div>
+                                <div class="section-title" style="color: #000000; border-color: #3498db; text-align: left;" data-key="languages">語学</div>
+                                <div class="section-description" style="color: #7f8c8d;" data-key="languagesDescription">話せる言語とそのレベルを追加してください</div>
                                 <div id="languages-container">
                                     <div class="language-item">
                                         <span class="language-name editable" contenteditable="true" data-placeholder-key="languageNamePlaceholder" data-hint-key="languageNameHint"></span>
@@ -3806,8 +3806,8 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                                     </div>
                                 </div>
                                 <div class="buttons-inline">
-                                    <button class="add-btn" id="add-language-btn" data-key="addLanguage">+ Dil Ekle</button>
-                                    <button class="remove-btn" id="remove-language-btn" data-key="removeLanguage">Son Dili Kaldır</button>
+                                    <button class="add-btn" id="add-language-btn" data-key="addLanguage">+ 言語を追加</button>
+                                    <button class="remove-btn" id="remove-language-btn" data-key="removeLanguage">最後の言語を削除</button>
                                 </div>
                             </div>
                         </div>
@@ -3817,15 +3817,15 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                             <div class="jp-notice jp-only">PDFは日本の履歴書の様式で出力されます。「プレビュー」で確認してください。<br><span style="color:#64748b">The PDF is produced as a Japanese rirekisho form – use Preview to check it.</span></div>
                             <!-- Hakkımda - ZORUNLU -->
                             <div class="section" id="about-section">
-                                <div class="section-title" data-key="about">Hakkımda</div>
-                                <div class="section-description" data-key="aboutDescription">Kendinizi kısaca tanıtın. Deneyimleriniz, hedefleriniz ve uzmanlık alanlarınız hakkında bilgi verin.</div>
+                                <div class="section-title" data-key="about">自己PR</div>
+                                <div class="section-description" data-key="aboutDescription">簡単に自己紹介をしてください。経験、目標、得意分野などを記入します。</div>
                                 <div class="about-text editable empty-field required-field" contenteditable="true" id="about-text" data-placeholder-key="aboutPlaceholder" data-hint-key="aboutHint" data-required="true"></div>
                             </div>
                             
                             <!-- Eğitim - ZORUNLU -->
                             <div class="section" id="education-section">
-                                <div class="section-title" data-key="education">Eğitim</div>
-                                <div class="section-description" data-key="educationDescription">En yüksek seviyeden başlayarak eğitim geçmişinizi ekleyin</div>
+                                <div class="section-title" data-key="education">学歴</div>
+                                <div class="section-description" data-key="educationDescription">学歴を追加してください（履歴書PDFでは自動的に古い順に並べ替えられます）</div>
                                 <div id="education-container">
                                     <div class="education-item">
                                         <div class="education-subtitle-container">
@@ -3835,15 +3835,15 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                                     </div>
                                 </div>
                                 <div class="buttons-inline">
-                                    <button class="add-btn" id="add-education-btn" data-key="addEducation">+ Eğitim Ekle</button>
-                                    <button class="remove-btn" id="remove-education-btn" data-key="removeEducation">Son Eğitimi Kaldır</button>
+                                    <button class="add-btn" id="add-education-btn" data-key="addEducation">+ 学歴を追加</button>
+                                    <button class="remove-btn" id="remove-education-btn" data-key="removeEducation">最後の学歴を削除</button>
                                 </div>
                             </div>
                             
                             <!-- İş Deneyimi - ZORUNLU -->
                             <div class="section" id="experience-section">
-                                <div class="section-title" data-key="experience">İş Deneyimi</div>
-                                <div class="section-description" data-key="experienceDescription">En son çalıştığınız işten başlayarak iş deneyimlerinizi ekleyin (Maksimum 5)</div>
+                                <div class="section-title" data-key="experience">職歴</div>
+                                <div class="section-description" data-key="experienceDescription">職歴を追加してください（最大5件。履歴書PDFでは自動的に古い順に並べ替えられます）</div>
                                 <div id="experience-container">
                                     <div class="experience-item">
                                         <div class="item-title editable empty-field" contenteditable="true" data-placeholder-key="experienceTitlePlaceholder" data-hint-key="experienceTitleHint"></div>
@@ -3855,15 +3855,15 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                                     </div>
                                 </div>
                                 <div class="buttons-inline">
-                                    <button class="add-btn" id="add-experience-btn" data-key="addExperience">+ Deneyim Ekle</button>
-                                    <button class="remove-btn" id="remove-experience-btn" data-key="removeExperience">Son Deneyimi Kaldır</button>
+                                    <button class="add-btn" id="add-experience-btn" data-key="addExperience">+ 職歴を追加</button>
+                                    <button class="remove-btn" id="remove-experience-btn" data-key="removeExperience">最後の職歴を削除</button>
                                 </div>
                             </div>
                             
                             <!-- Projeler -->
                             <div class="section" id="projects-section">
-                                <div class="section-title" data-key="projects">Projeler</div>
-                                <div class="section-description" data-key="projectsDescription">Geliştirdiğiniz projeleri ekleyin (Maksimum 5)</div>
+                                <div class="section-title" data-key="projects">プロジェクト</div>
+                                <div class="section-description" data-key="projectsDescription">担当したプロジェクトを追加してください（最大5件）</div>
                                 <div id="projects-container">
                                     <div class="project-item">
                                         <div class="item-title editable empty-field" contenteditable="true" data-placeholder-key="projectTitlePlaceholder" data-hint-key="projectTitleHint"></div>
@@ -3876,15 +3876,15 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                                     </div>
                                 </div>
                                 <div class="buttons-inline">
-                                    <button class="add-btn" id="add-project-btn" data-key="addProject">+ Proje Ekle</button>
-                                    <button class="remove-btn" id="remove-project-btn" data-key="removeProject">Son Projeyi Kaldır</button>
+                                    <button class="add-btn" id="add-project-btn" data-key="addProject">+ プロジェクトを追加</button>
+                                    <button class="remove-btn" id="remove-project-btn" data-key="removeProject">最後のプロジェクトを削除</button>
                                 </div>
                             </div>
                             
                             <!-- Kurslar & Sertifikalar -->
                             <div class="section" id="courses-section">
                                 <div class="section-title" data-key="courses">Kurslar & Sertifikalar</div>
-                                <div class="section-description" data-key="coursesDescription">Aldığınız kurslar, sertifikalar ve eğitimler (Maksimum 5)</div>
+                                <div class="section-description" data-key="coursesDescription">取得した免許・資格や受講した研修（最大5件）</div>
                                 <div id="courses-container">
                                     <div class="course-item">
                                         <div class="item-title editable" contenteditable="true" data-placeholder-key="courseTitlePlaceholder" data-hint-key="courseTitleHint"></div>
@@ -3895,21 +3895,21 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                                     </div>
                                 </div>
                                 <div class="buttons-inline">
-                                    <button class="add-btn" id="add-course-btn" data-key="addCourse">+ Kurs Ekle</button>
-                                    <button class="remove-btn" id="remove-course-btn" data-key="removeCourse">Son Kursu Kaldır</button>
+                                    <button class="add-btn" id="add-course-btn" data-key="addCourse">+ 免許・資格を追加</button>
+                                    <button class="remove-btn" id="remove-course-btn" data-key="removeCourse">最後の免許・資格を削除</button>
                                 </div>
                             </div>
                             
                             <!-- Yetenekler -->
                             <div class="section" id="skills-section">
-                                <div class="section-title" data-key="skills">Yetenekler</div>
-                                <div class="section-description" data-key="skillsDescription">Teknik, dil veya kişisel yetenekleriniz</div>
+                                <div class="section-title" data-key="skills">スキル</div>
+                                <div class="section-description" data-key="skillsDescription">技術、語学、その他のスキル</div>
                                 <div id="skills-container" class="skills-list">
                                     <div class="skill-item editable" contenteditable="true" data-placeholder-key="skillPlaceholder" data-hint-key="skillHint"></div>
                                 </div>
                                 <div class="buttons-inline">
-                                    <button class="add-btn" id="add-skill-btn" data-key="addSkill">+ Yetenek Ekle</button>
-                                    <button class="remove-btn" id="remove-skill-btn" data-key="removeSkill">Son Yeteneği Kaldır</button>
+                                    <button class="add-btn" id="add-skill-btn" data-key="addSkill">+ スキルを追加</button>
+                                    <button class="remove-btn" id="remove-skill-btn" data-key="removeSkill">最後のスキルを削除</button>
                                 </div>
                             </div>
                             
@@ -3924,8 +3924,8 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
 
                             <!-- Referanslar -->
                             <div class="section" id="references-section">
-                                <div class="section-title" data-key="references">Referanslar</div>
-                                <div class="section-description" data-key="referencesDescription">İşverenlerin iletişim kurabileceği referanslarınız</div>
+                                <div class="section-title" data-key="references">推薦者</div>
+                                <div class="section-description" data-key="referencesDescription">採用担当者が連絡できる推薦者</div>
                                 <div id="references-container" class="references-list">
                                     <div class="reference-item">
                                         <div class="reference-name editable" contenteditable="true" data-placeholder-key="referenceNamePlaceholder" data-hint-key="referenceNameHint"></div>
@@ -3936,8 +3936,8 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                                     </div>
                                 </div>
                                 <div class="buttons-inline">
-                                    <button class="add-btn" id="add-reference-btn" data-key="addReference">+ Referans Ekle</button>
-                                    <button class="remove-btn" id="remove-reference-btn" data-key="removeReference">Son Referansı Kaldır</button>
+                                    <button class="add-btn" id="add-reference-btn" data-key="addReference">+ 推薦者を追加</button>
+                                    <button class="remove-btn" id="remove-reference-btn" data-key="removeReference">最後の推薦者を削除</button>
                                 </div>
                             </div>
                         </div>
@@ -3971,7 +3971,7 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
 
         <footer class="site-footer-link">
             <a href="https://mobilcv.net/en/" target="_blank" rel="noopener">
-                <span data-key="visitBlogText">📝 Kariyer ipuçları, mülakat rehberleri ve CV tavsiyeleri için blogumuzu ziyaret edin</span>
+                <span data-key="visitBlogText">📝 キャリアのヒント、面接ガイド、履歴書のアドバイスはブログへ</span>
             </a>
             <br><span data-guides style="display:inline-block;margin-top:8px;font-size:13px;">📘 ガイド（英語）： <a href="https://mobilcv.net/en/cv-rules-by-country.html" target="_blank" rel="noopener">国別の履歴書・CVのルール</a> · <a href="https://mobilcv.net/en/how-to-write-a-motivation-letter.html" target="_blank" rel="noopener">モチベーションレターの書き方</a> · <a href="https://mobilcv.net/en/google-xyz-formula-resume.html" target="_blank" rel="noopener">職務経歴の書き方：Google XYZフォーミュラ</a></span>
             <br><a href="https://mobilcv.net/ja/about.html" data-about-link target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;font-size:12px;">MobilCVについて</a> · <a href="https://mobilcv.net/ja/terms.html" data-terms-link target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;font-size:12px;">利用規約</a> · <a href="https://mobilcv.net/ja/privacy-policy.html" data-privacy-link target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;font-size:12px;">プライバシーポリシー</a> · <a href="https://www.instagram.com/mobilcvcom/" data-social-link target="_blank" rel="noopener me" style="font-size:12px;">Instagram</a> · <a href="https://www.threads.com/@mobilcvcom" target="_blank" rel="noopener me" style="font-size:12px;">Threads</a> · <a href="https://www.tiktok.com/@mobilcv.com" target="_blank" rel="noopener me" style="font-size:12px;">TikTok</a> · <a href="https://www.youtube.com/@mobilcvjp" data-yt target="_blank" rel="noopener me" style="font-size:12px;">YouTube</a> · <a href="#" data-cookie-settings style="font-size:12px;">Cookie設定</a>
@@ -3982,8 +3982,8 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
             <div class="preview-container">
                 <button class="close-preview" id="close-preview">×</button>
                 <div class="preview-header">
-                    <h2 data-key="previewTitle">CV ÖNİZLEME</h2>
-                    <p data-key="previewDescription">ESC tuşuna basarak veya dışarı tıklayarak kapatabilirsiniz</p>
+                    <h2 data-key="previewTitle">履歴書プレビュー</h2>
+                    <p data-key="previewDescription">ESCキーを押すか外側をクリックすると閉じます</p>
                 </div>
                 <div id="preview-content" class="notranslate" translate="no">
                     <!-- Önizleme içeriği buraya gelecek -->
@@ -3995,7 +3995,7 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
         <div class="date-picker-modal" id="date-picker-modal">
             <div class="date-picker-content">
                 <div class="date-picker-header">
-                    <div class="date-picker-title" data-key="selectBirthDate">Doğum Tarihi Seçin</div>
+                    <div class="date-picker-title" data-key="selectBirthDate">生年月日を選択</div>
                     <button class="date-picker-close" id="date-picker-close">×</button>
                 </div>
                 <div class="date-picker-navigation">
@@ -4040,22 +4040,22 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
         <div class="feedback-popup-overlay" id="feedback-popup">
             <div class="feedback-popup-content">
                 <div class="feedback-popup-header">
-                    <h3 data-key="feedbackPopupTitle">Geri Bildirim Gönder</h3>
+                    <h3 data-key="feedbackPopupTitle">フィードバックを送る</h3>
                     <button class="feedback-popup-close" id="feedback-close-btn">×</button>
                 </div>
                 <div class="feedback-popup-body">
                     <form id="feedback-form" action="https://formspree.io/f/movkoozp" method="POST">
                         <div class="form-group">
-                            <label for="feedback-name" data-key="feedbackNameLabel">Adınız (İsteğe bağlı)</label>
-                            <input type="text" id="feedback-name" name="name" data-key="feedbackNamePlaceholder" placeholder="İsminiz">
+                            <label for="feedback-name" data-key="feedbackNameLabel">お名前（任意）</label>
+                            <input type="text" id="feedback-name" name="name" data-key="feedbackNamePlaceholder" placeholder="お名前">
                         </div>
                         <div class="form-group">
-                            <label for="feedback-email" data-key="feedbackEmailLabel">E-posta (İsteğe bağlı)</label>
-                            <input type="email" id="feedback-email" name="email" data-key="feedbackEmailPlaceholder" placeholder="cevap@almak.isterseniz">
+                            <label for="feedback-email" data-key="feedbackEmailLabel">メール（任意）</label>
+                            <input type="email" id="feedback-email" name="email" data-key="feedbackEmailPlaceholder" placeholder="返信をご希望の場合">
                         </div>
                         <div class="form-group">
-                            <label for="feedback-message" data-key="feedbackMessageLabel">Mesajınız *</label>
-                            <textarea id="feedback-message" name="message" data-key="feedbackMessagePlaceholder" placeholder="Görüş ve önerilerinizi buraya yazın..." required rows="5"></textarea>
+                            <label for="feedback-message" data-key="feedbackMessageLabel">メッセージ *</label>
+                            <textarea id="feedback-message" name="message" data-key="feedbackMessagePlaceholder" placeholder="ご意見・ご要望をご記入ください…" required rows="5"></textarea>
                         </div>
                         
                         <!-- Formspree için gerekli hidden alanlar -->
@@ -4064,8 +4064,8 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                         <input type="text" name="_gotcha" style="display:none">
                         
                         <div class="form-actions">
-                            <button type="button" class="btn-cancel" id="feedback-cancel-btn" data-key="cancelButton">İptal</button>
-                            <button type="submit" class="btn-send" data-key="sendButton">Gönder</button>
+                            <button type="button" class="btn-cancel" id="feedback-cancel-btn" data-key="cancelButton">キャンセル</button>
+                            <button type="submit" class="btn-send" data-key="sendButton">送信</button>
                         </div>
                     </form>
                 </div>
@@ -4075,12 +4075,12 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
         <!-- FEEDBACK SECTION -->
         <div class="feedback-section">
             <div class="feedback-container">
-                <p class="feedback-text" data-key="feedbackText">Görüş ve önerileriniz için bize ulaşın:</p>
+                <p class="feedback-text" data-key="feedbackText">ご意見・ご要望はこちらからお寄せください：</p>
                 <a href="#" class="feedback-email-link" id="feedback-email-link">
                    <span class="email-icon">✉️</span>
                    <span class="email-text">info@mobilcv.com</span>
                 </a>
-                <p class="feedback-note" data-key="feedbackNote">Geliştirmemize yardımcı olun!</p>
+                <p class="feedback-note" data-key="feedbackNote">改善にご協力ください！</p>
             </div>
         </div>
     </div>

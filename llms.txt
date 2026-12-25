@@ -1,0 +1,37 @@
+# MobilCV
+
+> MobilCV is a free CV / resume builder that works in the browser, made for phones. No account, no email, no payment, no watermark. The CV is stored only in the user's own browser and is not sent to a server. CVs can be downloaded as PDF or Word (.docx). The interface and CV section titles are available in 11 languages.
+
+Key facts:
+- Price: completely free. No subscription, no trial period, no paid PDF download.
+- Account: none. No sign-up, email or password.
+- Privacy: CV data stays in the browser (localStorage). Use "Save Backup" / "Load Backup" to move a CV to another device.
+- Languages (11): Turkish, English, German, French, Spanish, Italian, Portuguese, Russian, Arabic (right-to-left), Chinese, Japanese.
+- Templates: Modern (two columns), Classic, Standard, Compact, US Resume (no photo), Japanese Rirekisho (履歴書).
+- Paper size: A4 or US Letter.
+- PDF: real text PDF in the Modern, Classic, Standard, Compact and US Resume templates (selectable, searchable, readable by applicant tracking systems).
+- Other tools: up to 5 CVs saved on the device, job-ad keyword check, cover letter draft built from fixed sentence templates (no AI writes the CV).
+- Not for: using one CV across several devices without a backup file, AI-written CVs, highly graphic creative designs.
+
+## Builder (one page per language)
+
+- [Türkçe](https://www.mobilcv.com/): Ücretsiz CV hazırla – üyeliksiz, telefondan PDF
+- [English](https://www.mobilcv.com/en/)
+- [Deutsch](https://www.mobilcv.com/de/)
+- [Français](https://www.mobilcv.com/fr/)
+- [Español](https://www.mobilcv.com/es/)
+- [Italiano](https://www.mobilcv.com/it/)
+- [Português](https://www.mobilcv.com/pt/)
+- [Русский](https://www.mobilcv.com/ru/)
+- [العربية](https://www.mobilcv.com/ar/)
+- [中文](https://www.mobilcv.com/zh/)
+- [日本語](https://www.mobilcv.com/ja/)
+
+## Guides and CV examples
+
+- [MobilCV guides](https://mobilcv.net/): career guides, CV writing advice and CV examples by profession (several languages)
+
+## Optional
+
+- [Sitemap](https://www.mobilcv.com/sitemap.xml)
+- [Contact](mailto:info@mobilcv.com)

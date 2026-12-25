@@ -56,6 +56,7 @@ jobs:
           python tests/modern_boyut.py http://localhost:8000/
           python tests/bolum_boslugu.py http://localhost:8000/
           python tests/modern_sayfa_sonu.py http://localhost:8000/
+          python tests/ham_dil.py
           python tests/yedek_sablon.py http://localhost:8000/
           python tests/sosyal_pdf.py http://localhost:8000/
           python tests/ios_yazi.py http://localhost:8000/
@@ -107,6 +108,7 @@ jobs:
           python tests/modern_boyut.py http://localhost:8000/
           python tests/bolum_boslugu.py http://localhost:8000/
           python tests/modern_sayfa_sonu.py http://localhost:8000/
+          python tests/ham_dil.py
           python tests/yedek_sablon.py http://localhost:8000/
           python tests/sosyal_pdf.py http://localhost:8000/
           python tests/arapca_yon.py http://localhost:8000/
