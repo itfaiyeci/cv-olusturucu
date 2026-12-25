@@ -8414,10 +8414,10 @@ if (socialMediaSection) {
             // ATS-taranabilir metin de içerir (taranmış belgelere OCR metin katmanı
             // eklemekle aynı teknik).
             // ===== MCV_METIN_PDF (ATS C, deneme): PDF'i resim yerine gercek metin + sekil olarak cizer =====
-            // Varsayilan ACIK (19.12); kapatma: ?metinpdf=0 ya da localStorage mcvMetinPdf=0. Yalniz tek sutunlu sablonlarda.
+            // Varsayilan ACIK (19.12); kapatma: ?metinpdf=0 ya da localStorage mcvMetinPdf=0. 25.12: Modern (iki sutun) de dahil.
             // Olcum, html2canvas'in kopya belgesinde Noto Sans ile yapilir; hata olursa resimli yol kullanilir.
             const MCV_METIN_BOZUK = new Error('MCV_METIN_BOZUK');
-            const MCV_METIN_SABLON = ['tpl-resume', 'tpl-classic', 'tpl-top', 'tpl-compact'];
+            const MCV_METIN_SABLON = ['tpl-resume', 'tpl-classic', 'tpl-top', 'tpl-compact', '']; // '' = Modern: MCV_MODERN_METIN (25.12, #48) okuyucu karsilastirmasi sonrasi
             function mcvMetinModu() {
                 let acik = true; // MCV_ATS_VARSAYILAN (19.12): metin PDF varsayilan; kapatma anahtari ?metinpdf=0 ya da localStorage mcvMetinPdf=0
                 try { acik = !(new URLSearchParams(location.search).get('metinpdf') === '0' || localStorage.getItem('mcvMetinPdf') === '0'); } catch (e) {}
@@ -8653,7 +8653,11 @@ if (socialMediaSection) {
                             egik: cs.fontStyle !== 'normal', renk: cs.color, ara: cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing)}));
                     }
                 }
-                return {en: R0.width, boy: R0.height, yazi: yazi, kutu: kutu, resim: resim};
+                // MCV_MODERN_YAN (25.12, #48): Modern'de kenar cubugu her sayfada tekrar eder; 2. sayfadan sonra metin olarak
+                // yazilmaz, resim olarak kesilir (ATS ad/iletisim/dilleri bir kez okusun). Konum kaydedilir.
+                const __yan = root.querySelector('.left-column');
+                const yan = __yan && w.getComputedStyle(__yan).display !== 'none' ? rel(__yan.getBoundingClientRect()) : null;
+                return {en: R0.width, boy: R0.height, yazi: yazi, kutu: kutu, resim: resim, yan: yan};
             }
             const MCV_METIN_FONT = {normal: 'MCVNoto-Regular', bold: 'MCVNoto-Bold', italic: 'MCVNoto-Italic'};
             function mcvMetinFontKaydet(doc) {
@@ -8670,7 +8674,7 @@ if (socialMediaSection) {
                 if (MCV_ARAPCA.test(t.s)) return 'MCVNotoAr-Regular';
                 return MCV_METIN_FONT[t.kal >= 600 ? 'bold' : (t.egik ? 'italic' : 'normal')];
             }
-            function mcvMetinSayfaCiz(doc, m, tuval) {
+            function mcvMetinSayfaCiz(doc, m, tuval, yanResim) {
                 const PX = doc.internal.pageSize.getWidth() / m.en; // CSS px -> belge birimi (mm)
                 const rgb = c => (String(c).match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
                 for (const k of m.kutu) {
@@ -8692,8 +8696,20 @@ if (socialMediaSection) {
                     }
                     doc.setLineDashPattern([], 0);
                 }
+                const Y = (yanResim && m.yan) ? m.yan : null;
+                const yanda = e => Y && (e.x + e.w / 2) >= Y.x && (e.x + e.w / 2) <= Y.x + Y.w && (e.y + e.h / 2) >= Y.y && (e.y + e.h / 2) <= Y.y + Y.h;
+                if (Y) { // MCV_MODERN_YAN: kenar cubugu bu sayfada resim
+                    if (!tuval) throw new Error('Metin PDF: kenar cubugu icin sayfa resmi yok');
+                    const o = tuval.width / m.en, x0 = Math.max(0, Y.x), y0 = Math.max(0, Y.y), x1 = Math.min(m.en, Y.x + Y.w), y1 = Math.min(m.boy, Y.y + Y.h);
+                    if (x1 - x0 >= 1 && y1 - y0 >= 1) {
+                        const kes = document.createElement('canvas'); kes.width = Math.round((x1 - x0) * o); kes.height = Math.round((y1 - y0) * o);
+                        kes.getContext('2d').drawImage(tuval, Math.round(x0 * o), Math.round(y0 * o), kes.width, kes.height, 0, 0, kes.width, kes.height);
+                        doc.addImage(kes.toDataURL('image/jpeg', 0.92), 'JPEG', x0 * PX, y0 * PX, (x1 - x0) * PX, (y1 - y0) * PX, '', 'FAST');
+                    }
+                }
                 // Fotograf: html2canvas'in ayni sayfa icin cizdigi resimden kesilir (kirpma, kaydirma, kose ekrandakiyle ayni)
                 for (const g of (m.resim || [])) {
+                    if (yanda(g)) continue;
                     if (!tuval) throw new Error('Metin PDF: fotograf icin sayfa resmi yok');
                     const o = tuval.width / m.en;
                     const x0 = Math.max(0, g.x), y0 = Math.max(0, g.y), x1 = Math.min(m.en, g.x + g.w), y1 = Math.min(m.boy, g.y + g.h);
@@ -8708,6 +8724,7 @@ if (socialMediaSection) {
                 // bolumun sonuna atiyor (11.12 olcumu: resume'da yetenek 3-4 Diller'den sonra). Gorunum degismez.
                 const satir = [];
                 for (const t of m.yazi) {
+                    if (yanda(t)) continue;
                     const o = satir[satir.length - 1];
                     const ayni = o && !MCV_ARAPCA.test(o.s + t.s) && o.f === t.f && Math.abs(o.y - t.y) < 0.5 && Math.abs(o.h - t.h) < 0.5 && o.boyut === t.boyut && o.kal === t.kal && o.egik === t.egik && o.renk === t.renk && o.ara === t.ara;
                     const bosluk = o ? t.x - (o.x + o.w) : -1;
@@ -9368,7 +9385,7 @@ if (socialMediaSection) {
                                 const __m = __metinOlcum[pageIndex];
                                 if (!__m || !__m.yazi.length) { __metinBozuk = true; window.__mcvMetinNeden = __m ? 'bos' : 'olcum'; }
                                 else {
-                                    try { if (pageIndex === 0) mcvMetinFontKaydet(doc); mcvMetinSayfaCiz(doc, __m, canvas); }
+                                    try { if (pageIndex === 0) mcvMetinFontKaydet(doc); mcvMetinSayfaCiz(doc, __m, canvas, pageIndex > 0 && (window.currentCvTemplate || '') === ''); }
                                     catch (e) { console.error('Metin PDF cizimi:', e); __metinBozuk = true; window.__mcvMetinNeden = 'cizim'; }
                                 }
                             } else {

@@ -38,7 +38,7 @@ with sync_playwright() as pw:
                 if tas: bulgu.append((etk,'ekranda tasma',tas))
                 raw=base64.b64decode(pg.evaluate("()=>generateCvPdf().then(x=>x.output('datauristring').split(',')[1])"))
                 doc=pymupdf.open(stream=raw,filetype='pdf')
-                if s=='' : continue  # Modern resimli: PDF konum denetimi yok
+                # 25.12: Modern de metin PDF (#48); konum denetimi butun sablonlarda
                 for i,p in enumerate(doc):
                     W,H=p.rect.width,p.rect.height; spans=[]
                     for bl in p.get_text('dict')['blocks']:
