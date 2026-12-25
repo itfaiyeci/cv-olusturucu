@@ -8564,6 +8564,47 @@ if (socialMediaSection) {
             document.addEventListener('focusin', function (e) { var el = e.target && e.target.closest && e.target.closest('.personal-info-item[data-field="email"] .personal-info-value'); if (el) { el.style.removeProperty('font-size'); el.style.removeProperty('white-space'); el.style.removeProperty('transition'); } }); // yazarken 16 px (iOS yakinlastirma, #51) ve normal satir
             window.addEventListener('load', function () { setTimeout(function () { window.mcvEpostaSigdir(); }, 300); });
             window.addEventListener('resize', function () { window.mcvEpostaSigdir(); });
+            // MCV_SOSYAL_ADRES (26.12, #59): Modern'in dar kenar cubugunda LinkedIn/GitHub/X adresi kelime ortasindan kiriliyordu
+            // ("https://linkedin.com/in/ornek-a" / "yse"); PDF goruntuleyici de yarim adresi baglanti yapiyordu.
+            // Yalniz PDF kopyasinda: sigiyorsa dokunulmaz; en cok %10 kucultmeyle (9 pt) sigiyorsa kuculur; yoksa kullanici adi butun
+            // olarak alt satira iner. Metne karakter eklenmez. Iki kez cagrilabilir (ikincisi PDF yazi tipiyle yeniden olcer).
+            window.mcvSosyalSigdir = function (cd) {
+                if (!cd || cd === document) return; // canli duzenleyicideki alana <br> konmaz
+                cd.querySelectorAll('.social-media-value').forEach(function (el) {
+                    if (el.classList.contains('empty-field') || !el.offsetParent) return;
+                    var t = (el.textContent || '').trim(); if (!/^https?:\/\/\S+$/i.test(t)) return;
+                    var yaz = function (k, v) { el.style.setProperty(k, v, 'important'); };
+                    ['font-size', 'white-space', 'max-width', 'word-break', 'overflow-wrap'].forEach(function (k) { el.style.removeProperty(k); });
+                    el.textContent = t; yaz('transition', 'none');
+                    var w = el.clientWidth, rg = cd.createRange(); if (!w) return;
+                    var olc = function () { rg.selectNodeContents(el); return rg.getBoundingClientRect().width; };
+                    yaz('max-width', w + 'px'); yaz('white-space', 'nowrap'); // max-width: uzun adres sutunu genisletip tasmasin
+                    var g = olc(); if (g <= w + 0.5) return;
+                    if (w / g * 0.99 >= 0.9) {
+                        yaz('font-size', (parseFloat(cd.defaultView.getComputedStyle(el).fontSize) * w / g * 0.99).toFixed(2) + 'px');
+                        if (olc() <= w + 0.5) return;
+                        el.style.removeProperty('font-size');
+                    }
+                    yaz('white-space', 'normal'); yaz('word-break', 'normal'); yaz('overflow-wrap', 'anywhere');
+                    var i = t.replace(/\/$/, '').lastIndexOf('/') + 1; if (i < 9 || i >= t.length) return; // "https://" bolunmez
+                    el.textContent = ''; el.appendChild(cd.createTextNode(t.slice(0, i))); el.appendChild(cd.createElement('br')); el.appendChild(cd.createTextNode(t.slice(i)));
+                });
+            };
+            // Adresin PDF'teki yeri: satir bolunse de tiklayinca tam adres acilsin diye gercek baglanti konur (yalniz http/https)
+            function mcvSosyalBaglar(cd) {
+                var kok = cd.getElementById('cv-form'), r0 = kok && kok.getBoundingClientRect(), out = [];
+                if (r0) cd.querySelectorAll('#cv-form .social-media-value').forEach(function (el) {
+                    if (el.classList.contains('empty-field') || !el.offsetParent) return;
+                    var t = (el.textContent || '').trim(); if (!/^https?:\/\/\S+$/i.test(t)) return;
+                    var rg = cd.createRange(); rg.selectNodeContents(el); var r = rg.getBoundingClientRect();
+                    if (r.width > 0.5 && r.top >= r0.top && r.bottom <= r0.bottom) out.push({u: t, x: (r.left - r0.left) / r0.width, y: r.top - r0.top, w: r.width / r0.width, h: r.height, en: r0.width});
+                });
+                return out;
+            }
+            function mcvSosyalBagla(doc, baglar) {
+                var W = doc.internal.pageSize.getWidth();
+                baglar.forEach(function (b) { try { doc.link(b.x * W, b.y * W / b.en, b.w * W, b.h * W / b.en, {url: b.u}); } catch (e) { console.error('PDF baglantisi:', e); } });
+            }
             async function mcvMetinKopyaHazirla(cd) {
                 // CSS ::before/::after yazilari (resume yetenek ayiricisi) metin olcumunde gorunmez: kopyada gercek <span>'a cevrilir
                 const w = cd.defaultView;
@@ -8587,6 +8628,7 @@ if (socialMediaSection) {
                     .concat(mcvMetinArapcaSayfa() ? [cd.fonts.load('400 13px MCVNotoAr', 'سارة')] : [])
                     .concat(cjk.map(f => cd.fonts.load('400 13px ' + f.ad, 'A'))));
                 if (window.mcvEpostaSigdir) window.mcvEpostaSigdir(cd); // MCV_EPOSTA_SIGDIR: PDF yazi tipiyle yeniden olc
+                if (window.mcvSosyalSigdir) window.mcvSosyalSigdir(cd); // MCV_SOSYAL_ADRES
             }
             function mcvMetinOlc(root) {
                 const d = root.ownerDocument, w = d.defaultView, R0 = root.getBoundingClientRect();
@@ -9201,6 +9243,7 @@ if (socialMediaSection) {
                         const clonedCV = clonedDoc.getElementById('cv-form');
                         if (clonedCV) clonedCV.classList.add('pdf-mode');
                         if (window.mcvEpostaSigdir) window.mcvEpostaSigdir(clonedDoc); // MCV_EPOSTA_SIGDIR (#55)
+                        if (window.mcvSosyalSigdir) window.mcvSosyalSigdir(clonedDoc); // MCV_SOSYAL_ADRES (#59)
                         hasFallbackSync(clonedDoc);
 
                         const clonedEditables = clonedDoc.querySelectorAll('.editable');
@@ -9374,8 +9417,8 @@ if (socialMediaSection) {
                                 }
                             }
 
-                            const __runs = [];
-                            const canvas = await captureCvForm(cvForm, function (c) { Array.prototype.push.apply(__runs, mcvMetinKonumlari(c)); if (window.__mcvMetinAktif) { try { __metinOlcum[pageIndex] = mcvMetinOlc(c); } catch (e) { console.error('Metin PDF olcumu:', e); __metinOlcum[pageIndex] = null; } } });
+                            const __runs = [], __baglar = [];
+                            const canvas = await captureCvForm(cvForm, function (c) { try { Array.prototype.push.apply(__baglar, mcvSosyalBaglar(c.ownerDocument || c)); } catch (e) { console.error('PDF baglantisi:', e); } Array.prototype.push.apply(__runs, mcvMetinKonumlari(c)); if (window.__mcvMetinAktif) { try { __metinOlcum[pageIndex] = mcvMetinOlc(c); } catch (e) { console.error('Metin PDF olcumu:', e); __metinOlcum[pageIndex] = null; } } });
                             __sayfaKonum.push(__runs);
                             if (pageIndex > 0) doc.addPage();
                             let __metinBozuk = false;
@@ -9392,6 +9435,9 @@ if (socialMediaSection) {
                                 const imgData = canvas.toDataURL('image/jpeg', 0.92); // MCV_JPEG_KALITE (25.12, #48): 1.0 -> 0.92 dosyayi yariya indirir (2 sayfa ~0,9 MB -> ~0,47 MB; 1 MB yukleme sinirlari), PSNR 47-51 dB, OCR ayni
                                 doc.addImage(imgData, 'JPEG', 0, 0, doc.internal.pageSize.getWidth(), doc.internal.pageSize.getHeight(), '', 'FAST');
                             }
+
+                            // MCV_SOSYAL_ADRES: Modern'de kenar cubugu sonraki sayfalarda tekrardir; baglanti bir kez konur
+                            if (!__metinBozuk && !(pageIndex > 0 && (window.currentCvTemplate || '') === '')) mcvSosyalBagla(doc, __baglar);
 
                             hiddenOverflow.forEach(el => {
                                 el.style.display = el.dataset.__pdfPagOverflow || '';
