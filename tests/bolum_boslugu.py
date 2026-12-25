@@ -2,8 +2,8 @@
 """Bolum basliklari arasi bosluk tutarli (25.12, mobilcv-veri #57).
 Sorun: bolumun son maddesinin alt boslugu + kesik cizgisi bolum araligina ekleniyordu; Klasik'te
 maddeli bolumden sonraki baslik 32 pt, paragraftan sonraki 14 pt uzaktaydi.
-Kontrol (Klasik ve Standart; tr, en, ru, ar; zorunlu+deneyim ve tam 2 kayit; metin PDF 1. sayfa):
-ilk baslik ve Diller haric, baslik ustu bosluklarin farki <= 5 pt (oncesinde 18 pt; Arapca sayfa daha sik, 25.12'de gozle bakildi).
+Kontrol (Klasik, Standart, Kompakt; tr, en, ru, ar; zorunlu+deneyim ve tam 2 kayit; metin PDF 1. sayfa):
+ilk baslik haric (Diller dahil, 25.12 ikinci duzeltme), baslik ustu bosluklarin farki <= 5 pt (oncesinde 18 pt; Arapca sayfa daha sik, 25.12'de gozle bakildi).
 Kullanim: python3 tests/bolum_boslugu.py http://localhost:8000/"""
 import os, sys, time, base64, re, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -24,10 +24,10 @@ with sync_playwright() as pw:
         ctx.add_init_script("try{localStorage.setItem('popupShown','true');localStorage.setItem('mcvKarsilama1','true');localStorage.setItem('mobilcv_consent','denied');localStorage.setItem('mobilcv_tpl_chosen','1')}catch(e){}")
         pg = ctx.new_page(); pg.goto(BASE + ('' if dil == 'tr' else dil + '/')); time.sleep(1.3)
         for sen, fn in [('zorunlu', lambda: G.zorunlu(dil, True)), ('tam2', lambda: G.tam(dil, 2))]:
-            for s, ad in [('tpl-classic', 'Klasik'), ('tpl-top', 'Standart')]:
+            for s, ad in [('tpl-classic', 'Klasik'), ('tpl-top', 'Standart'), ('tpl-compact', 'Kompakt')]:
                 v = fn(); v['template'] = s
                 pg.evaluate('v=>autoSaveManager.applyData(v)', v); time.sleep(0.4); pg.evaluate('t=>window.applyCvTemplate(t)', s); time.sleep(0.5)
-                bas = pg.evaluate("()=>[...document.querySelectorAll('.section-title')].filter(e=>e.offsetParent&&(e.innerText||'').trim()&&!e.closest('.languages-section')).map(e=>e.innerText.trim())")
+                bas = pg.evaluate("()=>[...document.querySelectorAll('.section-title')].filter(e=>e.offsetParent&&(e.innerText||'').trim()).map(e=>e.innerText.trim())")
                 d = pymupdf.open(stream=base64.b64decode(pg.evaluate("()=>generateCvPdf().then(x=>x.output('datauristring').split(',')[1])")), filetype='pdf')
                 p = d[0]; spans = [(sp['bbox'], sp['text']) for bl in p.get_text('dict')['blocks'] for l in bl.get('lines', []) for sp in l['spans'] if sp['text'].strip()]
                 g = []
