@@ -2,7 +2,7 @@
 """ATS metin PDF varsayilan (19.12, kurucu "hazirla"): bayrak olmadan tek sutunlu sablonlar gercek metin PDF uretir.
 Senaryolar:
   1) Bayraksiz, Klasik, 5 dil (tr/en/de/ar/ja): PDF'te resim YOK, ad metin olarak okunur.
-  2) Bayraksiz, Modern (iki sutun): resimli yol (en az 1 resim) - bilerek resimde kalir.
+  2) Bayraksiz, Modern (iki sutun): 25.12'den beri metin PDF (#48); tek sayfada resim yok, ad metinde.
   3) Kapatma anahtari ?metinpdf=0: Klasik resimli yola doner (sorun cikarsa tek satirla geri alma yolu).
   4) Kapatma anahtari localStorage mcvMetinPdf=0: ayni.
 Kullanim: python3 tests/ats_varsayilan.py http://localhost:8000/"""
@@ -44,7 +44,9 @@ with sync_playwright() as pw:
         ad_var = AD[dil] in unicodedata.normalize('NFKC', m)  # Arapca PDF'te sunum bicimleriyle yazilir: NFKC
         kontrol(f'bayraksiz Klasik {dil}: metin PDF', r == 0 and ad_var, f'resim {r}, ad metinde {ad_var}')
     r, m = uret('en', '')
-    kontrol('bayraksiz Modern en: resimli yol', r >= 1, f'resim {r}')
+    kontrol('bayraksiz Modern en: metin PDF', r == 0 and AD['en'] in m, f'resim {r}')
+    r, m = uret('en', '', '?metinpdf=0')
+    kontrol('?metinpdf=0 Modern en: resimli yol', r >= 1, f'resim {r}')
     r, m = uret('en', 'tpl-classic', '?metinpdf=0')
     kontrol('?metinpdf=0 Klasik en: resimli yol', r >= 1, f'resim {r}')
     r, m = uret('en', 'tpl-classic', ls='0')
