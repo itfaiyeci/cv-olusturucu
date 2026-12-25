@@ -864,6 +864,13 @@
             border-bottom: 1px dashed #ecf0f1;
             text-align: left;
         }
+        /* MCV_BOLUM_BOSLUGU (25.12, mobilcv-veri #57): bolumun son maddesinin alt boslugu + kesik cizgisi bolum araligina
+           ekleniyordu; maddeli bolumden sonraki baslik paragraftan sonrakinin 2-3 kati uzaktaydi. Son maddede kaldirildi. */
+        .experience-item:last-child, .education-item:last-child, .course-item:last-child, .project-item:last-child {
+            margin-bottom: 0 !important;
+            padding-bottom: 0 !important;
+            border-bottom: 0 !important;
+        }
         
         .course-item {
             margin-bottom: 1px !important;
