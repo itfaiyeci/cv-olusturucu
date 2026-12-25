@@ -53,6 +53,7 @@ jobs:
           python tests/modern_katman.py http://localhost:8000/
           python tests/numero_isareti.py http://localhost:8000/
           python tests/deneyimsiz.py http://localhost:8000/
+          python tests/modern_boyut.py http://localhost:8000/
           python tests/yedek_sablon.py http://localhost:8000/
           python tests/sosyal_pdf.py http://localhost:8000/
           python tests/ios_yazi.py http://localhost:8000/
@@ -101,6 +102,7 @@ jobs:
           python tests/modern_katman.py http://localhost:8000/
           python tests/numero_isareti.py http://localhost:8000/
           python tests/deneyimsiz.py http://localhost:8000/
+          python tests/modern_boyut.py http://localhost:8000/
           python tests/yedek_sablon.py http://localhost:8000/
           python tests/sosyal_pdf.py http://localhost:8000/
           python tests/arapca_yon.py http://localhost:8000/

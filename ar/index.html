@@ -9341,7 +9341,7 @@ if (socialMediaSection) {
                                     catch (e) { console.error('Metin PDF cizimi:', e); __metinBozuk = true; window.__mcvMetinNeden = 'cizim'; }
                                 }
                             } else {
-                                const imgData = canvas.toDataURL('image/jpeg', 1.0);
+                                const imgData = canvas.toDataURL('image/jpeg', 0.92); // MCV_JPEG_KALITE (25.12, #48): 1.0 -> 0.92 dosyayi yariya indirir (2 sayfa ~0,9 MB -> ~0,47 MB; 1 MB yukleme sinirlari), PSNR 47-51 dB, OCR ayni
                                 doc.addImage(imgData, 'JPEG', 0, 0, doc.internal.pageSize.getWidth(), doc.internal.pageSize.getHeight(), '', 'FAST');
                             }
 
