@@ -8550,11 +8550,13 @@ if (socialMediaSection) {
             // ("https://linkedin.com/in/ornek-a" / "yse"); PDF goruntuleyici de yarim adresi baglanti yapiyordu.
             // Yalniz PDF kopyasinda: sigiyorsa dokunulmaz; en cok %10 kucultmeyle (9 pt) sigiyorsa kuculur; yoksa kullanici adi butun
             // olarak alt satira iner. Metne karakter eklenmez. Iki kez cagrilabilir (ikincisi PDF yazi tipiyle yeniden olcer).
+            // Alandan cikilmadan kaydedilen adres "https://" tasimaz (sayfa yenilenince oyle doner): bilinen sitelerde o da adres sayilir
+            var MCV_SOSYAL_RE = /^(?:https?:\/\/\S+|(?:[a-z0-9-]+\.)*(?:linkedin|github|twitter|x)\.com\/\S+)$/i;
             window.mcvSosyalSigdir = function (cd) {
                 if (!cd || cd === document) return; // canli duzenleyicideki alana <br> konmaz
                 cd.querySelectorAll('.social-media-value').forEach(function (el) {
                     if (el.classList.contains('empty-field') || !el.offsetParent) return;
-                    var t = (el.textContent || '').trim(); if (!/^https?:\/\/\S+$/i.test(t)) return;
+                    var t = (el.textContent || '').trim(); if (!MCV_SOSYAL_RE.test(t)) return;
                     var yaz = function (k, v) { el.style.setProperty(k, v, 'important'); };
                     ['font-size', 'white-space', 'max-width', 'word-break', 'overflow-wrap'].forEach(function (k) { el.style.removeProperty(k); });
                     el.textContent = t; yaz('transition', 'none');
@@ -8568,7 +8570,7 @@ if (socialMediaSection) {
                         el.style.removeProperty('font-size');
                     }
                     yaz('white-space', 'normal'); yaz('word-break', 'normal'); yaz('overflow-wrap', 'anywhere');
-                    var i = t.replace(/\/$/, '').lastIndexOf('/') + 1; if (i < 9 || i >= t.length) return; // "https://" bolunmez
+                    var i = t.replace(/\/$/, '').lastIndexOf('/') + 1; if (i < 1 || i >= t.length || t.slice(0, i).indexOf('.') < 0) return; // "https://" bolunmez
                     el.textContent = ''; el.appendChild(cd.createTextNode(t.slice(0, i))); el.appendChild(cd.createElement('br')); el.appendChild(cd.createTextNode(t.slice(i)));
                 });
             };
@@ -8577,9 +8579,9 @@ if (socialMediaSection) {
                 var kok = cd.getElementById('cv-form'), r0 = kok && kok.getBoundingClientRect(), out = [];
                 if (r0) cd.querySelectorAll('#cv-form .social-media-value').forEach(function (el) {
                     if (el.classList.contains('empty-field') || !el.offsetParent) return;
-                    var t = (el.textContent || '').trim(); if (!/^https?:\/\/\S+$/i.test(t)) return;
+                    var t = (el.textContent || '').trim(); if (!MCV_SOSYAL_RE.test(t)) return;
                     var rg = cd.createRange(); rg.selectNodeContents(el); var r = rg.getBoundingClientRect();
-                    if (r.width > 0.5 && r.top >= r0.top && r.bottom <= r0.bottom) out.push({u: t, x: (r.left - r0.left) / r0.width, y: r.top - r0.top, w: r.width / r0.width, h: r.height, en: r0.width});
+                    if (r.width > 0.5 && r.top >= r0.top && r.bottom <= r0.bottom) out.push({u: /^https?:/i.test(t) ? t : 'https://' + t, x: (r.left - r0.left) / r0.width, y: r.top - r0.top, w: r.width / r0.width, h: r.height, en: r0.width});
                 });
                 return out;
             }
