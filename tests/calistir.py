@@ -18,7 +18,7 @@ LISTE = [
     ('modern_boyut', {}, IKI, 13), ('bolum_boslugu', {}, IKI, 47), ('modern_sayfa_sonu', {}, IKI, 131), ('ham_dil', {}, IKI, 1),
     ('yedek_sablon', {}, IKI, 134), ('sosyal_pdf', {}, IKI, 46), ('ios_yazi', {}, CR, 35), ('arapca_yon', {}, IKI, 37), ('ceviri', {}, CR, 1),
 ]
-CI_DISI = {'calistir': 'bu dosya', 'gorunum_veri': 'veri', 'kisa_veri': 'veri', 'gorunum_denetim': '~9 dk, elle / haftalik (PR #28)',
+CI_DISI = {'calistir': 'bu dosya', 'gorunum_veri': 'veri', 'kisa_veri': 'veri', 'gorunum_denetim': '443 PDF, iki parcada ~8 dk, elle (MCV_DIL ile bolunur)',
            'gorunum_veri_kontrol': 'elle', 'guvenlik_kontrol': 'ayri is (guvenlik, butunluk) ve yayin kapisi'}
 ADRESSIZ = {'ham_dil', 'ceviri'}  # sunucu adresi almayanlar
 
