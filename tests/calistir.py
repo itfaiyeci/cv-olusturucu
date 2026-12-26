@@ -8,7 +8,7 @@ import os, subprocess, sys, time
 IKI, CR = ('chromium', 'webkit'), ('chromium',)
 # (dosya, ek ortam, tarayicilar, yaklasik saniye: 26.12 WebKit olcumu; yalniz dengeleme icin)
 LISTE = [
-    ('smoke', {}, IKI, 189), ('guvenlik_test', {}, CR, 160), ('ats', {}, IKI, 262), ('ats_sayfa_sonu', {}, IKI, 137),
+    ('tek_sayfa', {}, IKI, 60), ('smoke', {}, IKI, 189), ('guvenlik_test', {}, CR, 160), ('ats', {}, IKI, 262), ('ats_sayfa_sonu', {}, IKI, 137),
     ('ats_harf_araligi', {}, IKI, 136), ('katman_bosluk', {}, IKI, 85), ('katman_bosluk', {'MCV_METINPDF': '1'}, IKI, 87),
     ('ats_ar_sayfa', {}, IKI, 313), ('ats_onyukle', {}, IKI, 50), ('ats_varsayilan', {}, IKI, 46), ('ats_yayin_guvence', {}, IKI, 48),
     ('ats_ios_yazi', {}, CR, 45), ('bos_bolum_boslugu', {}, IKI, 61), ('kalicilik', {}, IKI, 77), ('senaryo', {}, IKI, 209),
