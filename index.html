@@ -9414,6 +9414,7 @@ if (socialMediaSection) {
                         const lcRestore = cvForm.querySelector('.left-column');
                         if (lcRestore) lcRestore.style.removeProperty('display');
                         mcvMetinOlcumFontu(false);
+                        if (window.__mcvSikGeri) { window.__mcvSikGeri(); window.__mcvSikGeri = null; }
                     }
 
                     const __metinOlcum = [];
@@ -9423,6 +9424,28 @@ if (socialMediaSection) {
                         // 13.12: sayfa sonu, PDF'e gomulen fontla (kopyadaki gibi) olculmeli; yoksa Arapca'da son bolum sayfadan tasip kayboluyordu
                         if (window.__mcvMetinAktif) await mcvMetinOlcumFontu(true);
                         const blocks = getFlattenedRightColumnBlocks();
+                        // MCV_TEK_SAYFA (26.12, #52): cok az tasan CV'de son bolum tek basina 2. sayfaya kaliyordu (Klasik; tr, de, ar).
+                        // Yalniz bolumler arasi bosluk daralir (en cok %40); yazi boyutu degismez. Yine sigmiyorsa hicbir seye dokunulmaz.
+                        const __sikBolum = [...rightColumn.querySelectorAll('.section')].filter(el => getComputedStyle(el).display !== 'none');
+                        const __sikEski = __sikBolum.map(el => [el.style.getPropertyValue('margin-bottom'), el.style.getPropertyPriority('margin-bottom')]);
+                        const __sikGeri = () => __sikBolum.forEach((el, i) => { if (__sikEski[i][0]) el.style.setProperty('margin-bottom', __sikEski[i][0], __sikEski[i][1]); else el.style.removeProperty('margin-bottom'); });
+                        window.__mcvSikGeri = __sikGeri; // restoreDom her durumda geri alir
+                        const __tasma = () => {
+                            let alt = 0;
+                            blocks.forEach(b => b.elements.forEach(el => { if (getComputedStyle(el).display !== 'none') alt = Math.max(alt, el.getBoundingClientRect().bottom); }));
+                            return alt - (rightColumn.getBoundingClientRect().top + rightColumn.clientHeight);
+                        };
+                        try {
+                            if (__tasma() > 0) {
+                                const __ara = __sikBolum.map(el => parseFloat(getComputedStyle(el).marginBottom) || 0);
+                                let __oldu = false;
+                                for (const k of [0.9, 0.8, 0.7, 0.6]) {
+                                    __sikBolum.forEach((el, i) => el.style.setProperty('margin-bottom', (__ara[i] * k).toFixed(2) + 'px', 'important'));
+                                    if (__tasma() <= 0) { __oldu = true; break; }
+                                }
+                                if (!__oldu) __sikGeri();
+                            }
+                        } catch (e) { __sikGeri(); console.error('Tek sayfa ayari:', e); }
                         let startIndex = 0;
                         let pageIndex = 0;
 
