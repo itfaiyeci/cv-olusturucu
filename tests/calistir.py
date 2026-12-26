@@ -16,7 +16,7 @@ LISTE = [
     ('mobil_yazi', {}, IKI, 59), ('tarih_yazim', {}, IKI, 104), ('eposta_bolunme', {}, IKI, 136), ('sosyal_adres', {}, IKI, 176),
     ('yapistir', {}, IKI, 20), ('modern_katman', {}, IKI, 16), ('numero_isareti', {}, IKI, 35), ('deneyimsiz', {}, IKI, 19),
     ('modern_boyut', {}, IKI, 13), ('bolum_boslugu', {}, IKI, 47), ('modern_sayfa_sonu', {}, IKI, 131), ('ham_dil', {}, IKI, 1),
-    ('yedek_sablon', {}, IKI, 134), ('sosyal_pdf', {}, IKI, 46), ('ios_yazi', {}, CR, 35), ('arapca_yon', {}, IKI, 37), ('ceviri', {}, CR, 1), ('ikincil_metin_kontrast', {}, CR, 12), ('dil_baglanti', {}, IKI, 25),
+    ('yedek_sablon', {}, IKI, 134), ('sosyal_pdf', {}, IKI, 46), ('ios_yazi', {}, CR, 35), ('arapca_yon', {}, IKI, 37), ('ceviri', {}, CR, 1), ('ikincil_metin_kontrast', {}, CR, 12), ('dil_baglanti', {}, IKI, 25), ('ekran_okuyucu', {}, IKI, 90),
 ]
 CI_DISI = {'calistir': 'bu dosya', 'gorunum_veri': 'veri', 'kisa_veri': 'veri', 'gorunum_denetim': '443 PDF, iki parcada ~8 dk, elle (MCV_DIL ile bolunur)',
            'gorunum_veri_kontrol': 'elle', 'guvenlik_kontrol': 'ayri is (guvenlik, butunluk) ve yayin kapisi'}
