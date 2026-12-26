@@ -5,6 +5,7 @@ Kontrol: 11 dil Modern (telefon) + tr/en/ar 5 sablon x telefon/masaustu; kisa, o
  1) adres tek satirda ya da yalniz son '/' sonrasinda bolunur (kullanici adi butun; tek basina sigmayan cok uzun ad '-' sonrasinda bolunebilir)
  2) satir kenar cubugundan tasmaz  3) yazi 9 pt altina inmez  4) PDF'te tam adrese giden baglanti var
  5) PDF sonrasi alandaki metin ve kayit degismez
+ 6) "https://" olmadan kayitli adres (alandan cikmadan yenilenen sayfa) ayni kurallara uyar, baglantisi https:// ile tam olur
 Kullanim: python3 tests/sosyal_adres.py http://localhost:8000/"""
 import os, sys, time, base64
 from playwright.sync_api import sync_playwright
@@ -14,6 +15,7 @@ MOTOR = os.environ.get('MCV_TARAYICI', 'chromium')
 KOK = ('https://linkedin.com/in/', 'https://github.com/', 'https://x.com/')
 ADLAR = {'kisa': ('ayse', 'ayse', 'ayse'), 'orta': ('ornek-ayse', 'ornek-ayse', 'ornek_ayse'),
          'linkedin-turu': ('ayse-yilmaz-1a2b3c4d5', 'ayseyilmazmuhendis', 'ayseyilmaz_1990'),
+         'semasiz': ('ayse-yilmaz-1a2b3c4d5', 'ayseyilmazmuhendis', 'ayseyilmaz_1990'),
          'cok-uzun': ('ayse-yilmaz-karadeniz-insaat-muhendisi', 'ayse-yilmaz-muhendis-1990-ankara-tr', 'ayseyilmaz_1990')}
 HATA = []
 def satirlar(doc):  # parca parca: ust baslikli sablonda simge ("in") ile adres ayni satirda okunur
@@ -40,6 +42,8 @@ with sync_playwright() as pw:
                 pg.evaluate('t=>window.applyCvTemplate(t)', tpl); time.sleep(0.4)
                 for tur, adlar in ADLAR.items():
                     urls = [k + a for k, a in zip(KOK, adlar)]
+                    tam = list(urls)
+                    if tur == 'semasiz': urls = [u.replace('https://', '') for u in urls]
                     pg.evaluate("u=>[...document.querySelectorAll('.social-media-value')].forEach((e,i)=>{e.textContent=u[i];e.dispatchEvent(new Event('input',{bubbles:true}))})", urls)
                     doc = pymupdf.open(stream=base64.b64decode(pg.evaluate("()=>generateCvPdf().then(x=>x.output('datauristring').split(',')[1])")), filetype='pdf')
                     L = satirlar(doc); bag = [l.get('uri') for l in doc[0].get_links()]; f = []
@@ -49,15 +53,15 @@ with sync_playwright() as pw:
                         if kutu: yan = max(kutu, key=lambda r: r.height * r.width)
                         else: f.append('kenar cubugu bulunamadi'); yan = doc[0].rect
                     else: yan = doc[0].rect
-                    for u in urls:
+                    for u, tu in zip(urls, tam):
                         p = parcala(L, u)
                         if not p: f.append('adres okunamadi: ' + u); continue
                         ad = u.rsplit('/', 1)[1]; metin = [t for t, _, _ in p]
                         if len(p) > 1 and not (metin[0].endswith('/') and u == metin[0] + ''.join(metin[1:]) and '/' not in ''.join(metin[1:]) and (len(p) == 2 or (len(ad) > 28 and all(t.endswith('-') for t in metin[1:-1])))): f.append(f'bolunme {metin}')
                         if any(bb[0] < yan.x0 - 0.5 or bb[2] > yan.x1 + 0.5 for _, bb, _ in p): f.append(f'tasma {metin}')
                         if min(pt for _, _, pt in p) < 8.95: f.append(f'punto {min(pt for _, _, pt in p):.1f}')
-                        if u not in bag: f.append('baglanti yok: ' + u)
-                    if [x for x in bag if x and x.startswith('http') and x not in urls]: f.append(f'yanlis baglanti {bag}')
+                        if tu not in bag: f.append('baglanti yok: ' + tu)
+                    if [x for x in bag if x and x.startswith('http') and x not in tam]: f.append(f'yanlis baglanti {bag}')
                     son = pg.evaluate("()=>[[...document.querySelectorAll('.social-media-value')].map(e=>e.innerHTML), JSON.stringify(autoSaveManager.collectData())]")
                     if son[0] != urls or not all(u in son[1] for u in urls): f.append(f'alan degisti {son[0]}')
                     print(f"| {'✅' if not f else '❌'} | {dil} {tpl or 'modern'} {cihaz} {tur} | {f[:3] if f else ''} |", flush=True)
