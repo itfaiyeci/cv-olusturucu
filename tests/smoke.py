@@ -221,7 +221,7 @@ with sync_playwright() as pw:
         for t in ("", "tpl-classic", "tpl-top", "tpl-resume", "tpl-compact"):
             pg.evaluate("t => applyCvTemplate(t)", t); time.sleep(0.3)
             # PDF dugmesine basinca odak alandan cikar; olcum de odaksiz yapilir
-            pg.evaluate("() => document.activeElement && document.activeElement.blur()"); time.sleep(0.2)
+            pg.evaluate("() => document.activeElement && document.activeElement.blur()"); time.sleep(0.6)  # 0.2 sn gecis efekti bitsin (26.12 gece: 13,27 px olculdu)
             r = pg.evaluate("""() => { const f = document.getElementById('cv-form'); f.classList.add('pdf-mode');
                 const o = {}; ['.item-description', '.item-title', '.experience-company', '.skill-item', '.education-institution',
                   '.personal-info-item[data-field=phone] .personal-info-value'].forEach(s => { const e = f.querySelector(s); if (e) o[s] = parseFloat(getComputedStyle(e).fontSize); });
