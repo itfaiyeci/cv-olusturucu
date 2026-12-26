@@ -14,9 +14,14 @@ permissions:
 
 jobs:
   islev:
-    name: Islev testi (11 dil, PDF)
+    # 26.12: test listesi tests/calistir.py icinde; 3 paralel parca (tek iste 52 dk suruyordu, sinir 55 dk)
+    name: Islev testi (11 dil, PDF) ${{ matrix.parca }}/3
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        parca: [1, 2, 3]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -24,96 +29,36 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright pymupdf pypdf pdfminer.six pillow && python -m playwright install --with-deps chromium && sudo apt-get install -y poppler-utils
       - name: Testleri calistir
+        env:
+          MCV_TARAYICI: chromium
         run: |
           python -m http.server 8000 >/dev/null 2>&1 &
           sleep 2
-          python tests/smoke.py http://localhost:8000/
-          python tests/guvenlik_test.py http://localhost:8000/
-          python tests/ats.py http://localhost:8000/
-          python tests/ats_sayfa_sonu.py http://localhost:8000/
-          python tests/ats_harf_araligi.py http://localhost:8000/
-          python tests/katman_bosluk.py http://localhost:8000/
-          MCV_METINPDF=1 python tests/katman_bosluk.py http://localhost:8000/
-          python tests/ats_ar_sayfa.py http://localhost:8000/
-          python tests/ats_onyukle.py http://localhost:8000/
-          python tests/ats_varsayilan.py http://localhost:8000/
-          python tests/ats_yayin_guvence.py http://localhost:8000/
-          python tests/ats_ios_yazi.py http://localhost:8000/
-          python tests/bos_bolum_boslugu.py http://localhost:8000/
-          python tests/kalicilik.py http://localhost:8000/
-          python tests/senaryo.py http://localhost:8000/
-          python tests/dil_sayfasi.py http://localhost:8000/
-          python tests/araclar.py http://localhost:8000/
-          python tests/mesajlar.py http://localhost:8000/
-          python tests/kullanici.py http://localhost:8000/
-          python tests/mobil_yazi.py http://localhost:8000/
-          python tests/tarih_yazim.py http://localhost:8000/
-          python tests/eposta_bolunme.py http://localhost:8000/
-          python tests/sosyal_adres.py http://localhost:8000/
-          python tests/yapistir.py http://localhost:8000/
-          python tests/modern_katman.py http://localhost:8000/
-          python tests/numero_isareti.py http://localhost:8000/
-          python tests/deneyimsiz.py http://localhost:8000/
-          python tests/modern_boyut.py http://localhost:8000/
-          python tests/bolum_boslugu.py http://localhost:8000/
-          python tests/modern_sayfa_sonu.py http://localhost:8000/
-          python tests/ham_dil.py
-          python tests/yedek_sablon.py http://localhost:8000/
-          python tests/sosyal_pdf.py http://localhost:8000/
-          python tests/ios_yazi.py http://localhost:8000/
-          python tests/arapca_yon.py http://localhost:8000/
-          python tests/ceviri.py
+          python tests/calistir.py ${{ matrix.parca }}/3 http://localhost:8000/
 
   islev-safari:
     # 17.11: ChatGPT'den gelenlerin yarisi iPhone; PDF'lerin en cogu iPhone Safari'den. Ayni test Safari altyapisiyla (WebKit),
     # telefon testleri iPhone kimligiyle. Gercek iPhone'a ozgu davranislari (klavye, dokununca buyume) yakalamaz.
-    name: Islev testi - Safari altyapisi (WebKit)
+    name: Islev testi - Safari altyapisi (WebKit) ${{ matrix.parca }}/3
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        parca: [1, 2, 3]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: pip install playwright pymupdf pypdf pdfminer.six pillow && python -m playwright install --with-deps webkit && sudo apt-get install -y poppler-utils
-      - name: Testleri calistir (WebKit)
+      - name: Testleri calistir
         env:
           MCV_TARAYICI: webkit
         run: |
           python -m http.server 8000 >/dev/null 2>&1 &
           sleep 2
-          python tests/smoke.py http://localhost:8000/
-          python tests/ats.py http://localhost:8000/
-          python tests/ats_sayfa_sonu.py http://localhost:8000/
-          python tests/ats_harf_araligi.py http://localhost:8000/
-          python tests/katman_bosluk.py http://localhost:8000/
-          MCV_METINPDF=1 python tests/katman_bosluk.py http://localhost:8000/
-          python tests/ats_ar_sayfa.py http://localhost:8000/
-          python tests/ats_onyukle.py http://localhost:8000/
-          python tests/ats_varsayilan.py http://localhost:8000/
-          python tests/ats_yayin_guvence.py http://localhost:8000/
-          python tests/bos_bolum_boslugu.py http://localhost:8000/
-          python tests/kalicilik.py http://localhost:8000/
-          python tests/senaryo.py http://localhost:8000/
-          python tests/dil_sayfasi.py http://localhost:8000/
-          python tests/araclar.py http://localhost:8000/
-          python tests/mesajlar.py http://localhost:8000/
-          python tests/kullanici.py http://localhost:8000/
-          python tests/mobil_yazi.py http://localhost:8000/
-          python tests/tarih_yazim.py http://localhost:8000/
-          python tests/eposta_bolunme.py http://localhost:8000/
-          python tests/sosyal_adres.py http://localhost:8000/
-          python tests/yapistir.py http://localhost:8000/
-          python tests/modern_katman.py http://localhost:8000/
-          python tests/numero_isareti.py http://localhost:8000/
-          python tests/deneyimsiz.py http://localhost:8000/
-          python tests/modern_boyut.py http://localhost:8000/
-          python tests/bolum_boslugu.py http://localhost:8000/
-          python tests/modern_sayfa_sonu.py http://localhost:8000/
-          python tests/ham_dil.py
-          python tests/yedek_sablon.py http://localhost:8000/
-          python tests/sosyal_pdf.py http://localhost:8000/
-          python tests/arapca_yon.py http://localhost:8000/
+          python tests/calistir.py ${{ matrix.parca }}/3 http://localhost:8000/
 
   icerik:
     name: Icerik ve dogruluk kontrolu (iki site)
