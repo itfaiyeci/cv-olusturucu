@@ -10807,7 +10807,7 @@ function saveCV() {
     <button type="button" id="sticky-preview-btn"></button>
     <button type="button" id="sticky-pdf-btn"></button>
 </div>
-<div id="missing-field-toast"></div>
+<div id="missing-field-toast" role="alert"></div>
 
 <style>
 /* ============================================================
@@ -11191,6 +11191,7 @@ function saveCV() {
 
         var lang = (document.getElementById('language-select') || {}).value || 'tr';
         showMissingToast(missingFieldMsgs[lang] || missingFieldMsgs.tr);
+        missing.setAttribute('data-mcv-eksik', missingFieldMsgs[lang] || missingFieldMsgs.tr); // ekran okuyucu: MCV_ARIA alanın adına ekler
 
         setTimeout(function () {
             try { missing.focus(); } catch (err) {}
@@ -11544,19 +11545,31 @@ function saveCV() {
             box.setAttribute('dir', lang() === 'ar' ? 'rtl' : 'ltr');
             var tx = document.createElement('span'); tx.textContent = h(k); box.appendChild(tx);
             var x = document.createElement('button'); x.type = 'button'; x.className = 'mcv-help-x'; x.textContent = '×'; x.setAttribute('aria-label', h('close'));
-            x.addEventListener('pointerdown', function (ev) { ev.preventDefault(); });
+            var dokundu = false;
+            x.addEventListener('pointerdown', function (ev) { dokundu = true; ev.preventDefault(); });
             x.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
             x.addEventListener('click', function () {
                 // 1. kapatma: yalnızca şimdilik gizle (alana yeniden dokununca geri gelir). 2. kapatma: kalıcı kapat, küçük "aç" düğmesi kalsın.
                 var n = kapatSay(k) + 1; kapatYaz(k, n);
                 if (n >= 2) { setOff(k); yardimGoster(el, k); } else { removeHelp(); }
+                if (!dokundu) odagiGeriVer(el);
             });
             box.appendChild(x);
             yerlestir(box, k, el);
             oneriEkle(box, k, el);
         }
+        // #30: ekran okuyucu/klavye ile × basılınca silinen düğmedeki odak sayfadan çıkıyordu; alana geri ver (dokunmada değişmez)
+        var odakSessiz = false;
+        function odagiGeriVer(el) {
+            var r = null; try { var s = window.getSelection(); if (s.rangeCount && el.contains(s.getRangeAt(0).startContainer)) r = s.getRangeAt(0).cloneRange(); } catch (e) {}
+            el.blur();
+            setTimeout(function () {
+                odakSessiz = true; try { el.focus({ preventScroll: true }); } catch (e) {} odakSessiz = false;
+                try { if (r && el.contains(r.startContainer)) { var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } } catch (e) {}
+            }, 60);
+        }
         document.addEventListener('focusin', function (e) {
-            var el = e.target; if (!el || !el.matches) return;
+            var el = e.target; if (!el || !el.matches || odakSessiz) return;
             var k = kindOf(el); if (!k) return;
             yardimGoster(el, k);
         });
@@ -14494,10 +14507,26 @@ body.mcv-klavye #sticky-action-bar { display: none !important; }
 })();
 </script>
 <script id="mcv-aria">
-/* MCV_ARIA (14.11): ekran okuyucu için düzenlenebilir CV alanlarına rol, ad, açıklama. Görünüm ve PDF değişmez. */
+/* MCV_ARIA (14.11): ekran okuyucu için düzenlenebilir CV alanlarına rol, ad, açıklama. Görünüm ve PDF değişmez.
+   26.12 (#30, telefonda TalkBack): bölüm adları başlık, tarih alanlarına ad, fotoğraf düğmesi, eksik alan ve satır ekle/sil duyurusu. */
 (function(){
   var ML=/(^|\s)(about-text|item-description|project-description)(\s|$)/;
+  // [tarih, fotoğrafı sil, satır eklendi, satır silindi]
+  var M={tr:['Tarih','Fotoğrafı sil','Satır eklendi. Toplam','Satır silindi. Kalan'],en:['Dates','Remove photo','Row added. Total','Row removed. Remaining'],
+    de:['Zeitraum','Foto entfernen','Zeile hinzugefügt. Gesamt','Zeile entfernt. Verbleibend'],fr:['Dates','Supprimer la photo','Ligne ajoutée. Total\u00a0','Ligne supprimée. Restantes\u00a0'],
+    es:['Fechas','Eliminar foto','Fila añadida. Total','Fila eliminada. Quedan'],it:['Date','Rimuovi foto','Riga aggiunta. Totale','Riga rimossa. Rimaste'],
+    pt:['Datas','Remover fotografia','Linha adicionada. Total','Linha removida. Restantes'],ru:['Даты','Удалить фото','Строка добавлена. Всего','Строка удалена. Осталось'],
+    ar:['التواريخ','حذف الصورة','تمت إضافة سطر. المجموع','تم حذف سطر. المتبقي'],zh:['日期','删除照片','已添加一行。总数','已删除一行。剩余'],
+    ja:['期間','写真を削除','行を追加しました。合計','行を削除しました。残り']};
+  function m(i){ var s=document.getElementById('language-select'); return (M[(s&&s.value)||window.MOBILCV_PAGE_LANG||'tr']||M.en)[i]; }
+  function duz(e){ return e?e.textContent.replace(/[*:]/g,'').replace(/\s+/g,' ').trim():''; }
+  function yaz(el,k,v){ if(el&&el.getAttribute(k)!==v) el.setAttribute(k,v); }
   function ad(el){
+    if(el.matches('.date-input,.reference-phone')){
+      var bol=el.closest('.section'), bas=duz(bol&&bol.querySelector('.section-title'));
+      var ne=el.matches('.reference-phone')?duz(document.querySelector('.personal-info-item[data-field="phone"] .personal-info-label')):m(0);
+      if(bas&&ne) return bas+': '+ne;
+    }
     var row=el.closest('.personal-info-item');
     var lab=row&&row.querySelector('.personal-info-label');
     var t=lab?lab.textContent:'';
@@ -14508,22 +14537,46 @@ body.mcv-klavye #sticky-action-bar { display: none !important; }
     return ph||(el.getAttribute('data-hint')||'').trim();
   }
   function uygula(){
+    sabit();
     var els=document.querySelectorAll('[contenteditable="true"]');
     for(var i=0;i<els.length;i++){
       var el=els[i];
       if(el.getAttribute('role')!=='textbox') el.setAttribute('role','textbox');
-      var a=ad(el); if(a&&el.getAttribute('aria-label')!==a) el.setAttribute('aria-label',a);
+      var a=ad(el), ek=el.getAttribute('data-mcv-eksik');
+      if(ek){ a=ek+'. '+a; yaz(el,'aria-invalid','true'); }
+      if(a&&el.getAttribute('aria-label')!==a) el.setAttribute('aria-label',a);
       var h=(el.getAttribute('data-hint')||'').trim();
       if(h&&el.getAttribute('aria-description')!==h) el.setAttribute('aria-description',h);
       if(el.getAttribute('data-required')==='true'&&el.getAttribute('aria-required')!=='true') el.setAttribute('aria-required','true');
       if(ML.test(el.className)&&el.getAttribute('aria-multiline')!=='true') el.setAttribute('aria-multiline','true');
     }
   }
+  function sabit(){
+    var b=document.querySelectorAll('#cv-form .section-title');
+    for(var i=0;i<b.length;i++){ yaz(b[i],'role','heading'); yaz(b[i],'aria-level','3'); }
+    ['avatarText','delAvatar'].forEach(function(id){ var e=document.getElementById(id); yaz(e,'role','button'); yaz(e,'tabindex','0'); });
+    yaz(document.getElementById('delAvatar'),'aria-label',m(1));
+  }
+  document.addEventListener('keydown',function(e){
+    var t=e.target; if(!t||(t.id!=='avatarText'&&t.id!=='delAvatar')||(e.key!=='Enter'&&e.key!==' ')) return;
+    e.preventDefault(); t.click(); if(t.id==='delAvatar') document.getElementById('avatarText').focus();
+  });
+  document.addEventListener('input',function(e){
+    var t=e.target; if(!t||!t.hasAttribute||!t.hasAttribute('data-mcv-eksik')) return;
+    t.removeAttribute('data-mcv-eksik'); t.removeAttribute('aria-invalid');
+  });
+  // Satır ekle/sil: sonucu sesli bildir (silme onayı reddedilirse sayı değişmez, duyuru da olmaz)
+  document.addEventListener('click',function(e){
+    var d=e.target&&e.target.closest&&e.target.closest('#cv-form .buttons-inline button'), k=d&&d.parentNode.parentNode.querySelector('[id$="-container"]'), c=document.getElementById('mcv-duyuru');
+    if(!k||!c) return; var once=k.children.length;
+    setTimeout(function(){ var n=k.children.length; if(n===once) return; c.textContent=''; setTimeout(function(){ c.textContent=m(n>once?2:3)+': '+n; },50); },0);
+  },true);
   var bekle=0;
   function planla(){ if(bekle) return; bekle=setTimeout(function(){bekle=0;uygula();},150); }
   function basla(){
+    var c=document.createElement('div'); c.id='mcv-duyuru'; c.className='sr-only no-print'; c.setAttribute('role','status'); document.body.appendChild(c);
     uygula();
-    try{ new MutationObserver(planla).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-placeholder','data-hint','contenteditable']}); }catch(e){}
+    try{ new MutationObserver(planla).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-placeholder','data-hint','contenteditable','data-mcv-eksik']}); }catch(e){}
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',basla); else basla();
 })();
