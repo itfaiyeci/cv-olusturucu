@@ -3164,6 +3164,23 @@ body.mcv-modal-acik { overflow: hidden; }
 #cv-form.tpl-compact .reference-item { margin-bottom: 4px !important; padding-bottom: 3px !important; }
 #cv-form.tpl-compact .right-column .languages-section { margin-top: 6px !important; }
 #cv-form.tpl-compact .skill-item { padding: 1px 6px !important; }
+/* MCV_OKUYUCU_BOSLUK (27.12, mobilcv-veri #64): Textkernel (SAP'nin CV okuyucusu) Almanca CV'de "Referenzen" ile ilk isim arasindaki
+   boslugu bos satir sanip aday adini referanstan aliyor, unvan-sirket araligi genis olunca isi kaciriyordu. Yalniz PDF/onizleme; ogeler arasi bosluk ayni. */
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .item-title,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .experience-company,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .experience-duration,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .item-description,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .project-tech,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .project-date,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .course-institution,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .course-date,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .reference-name,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .reference-position,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .reference-phone { --mcv-lh: 1.25; line-height: 1.25 !important; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 1px !important; padding-bottom: 1px !important; }
+/* bolumun son satiri ile sonraki baslik arasi daralmasin */
+#cv-form.pdf-mode:not(.tpl-compact) .experience-item:last-child > :last-child, #cv-form.pdf-mode:not(.tpl-compact) .course-item:last-child > :last-child, #cv-form.pdf-mode:not(.tpl-compact) .reference-item:last-child > :last-child { padding-bottom: 4px !important; }
+#cv-form.pdf-mode:not(.tpl-compact) #references-section .section-title { margin-bottom: 5px !important; }
+#cv-form.pdf-mode:not(.tpl-compact) .reference-item { padding-top: 0 !important; padding-bottom: 2px !important; margin-top: 0 !important; }
 /* MCV_BOLUM_BOSLUGU_2 (25.12, mobilcv-veri #57): Diller ust boslugu (25-28 pt) ve Kompakt'ta sikisik aralik (5,9 pt) digerleriyle esitlendi */
 #cv-form.tpl-classic .right-column .languages-section, #cv-form.tpl-top .right-column .languages-section,
 #cv-form.tpl-compact .right-column .languages-section, #cv-form.tpl-resume .right-column .languages-section { margin-top: 0 !important; padding-top: 0 !important; border-top: 0 !important; }
