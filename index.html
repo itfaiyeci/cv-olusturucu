@@ -3248,6 +3248,9 @@ html[lang="ar"] #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout
 #cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .personal-info > .personal-info-item:not(.name-item):not(.title-item) > .personal-info-label { flex: 0 0 auto !important; width: auto !important; min-width: 20mm !important; margin: 0 !important; }
 #cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .personal-info > .personal-info-item:not(.name-item):not(.title-item) > .personal-info-value { flex: 1 1 auto !important; width: auto !important; min-width: 0; margin: 0 !important; text-align: start !important; overflow-wrap: anywhere; }
 #cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .personal-info .social-icon { min-width: 20mm; }
+/* Arapca: etiket BILEREK degerin ustunde. Ayni satirda Affinda telefonu ters okuyor ("4567 123 50 +971"; 12.12 ve 27.12) */
+html[lang="ar"] #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > .personal-info-item.personal-info-item:not(.name-item):not(.title-item):not([data-field="social-media"]):not(.hidden-in-pdf):not(.jp-only), html[lang="ar"] #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > [data-field="social-media"] .social-media-item.social-media-item, html[lang="ar"] #cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .personal-info > .personal-info-item:not(.name-item):not(.title-item):not([data-field="social-media"]):not(.jp-only) { flex-direction: column !important; align-items: stretch !important; gap: 0 !important; }
+html[lang="ar"] #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > .personal-info-item:not(.name-item):not(.title-item) > .personal-info-label.personal-info-label, html[lang="ar"] #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > [data-field="social-media"] .social-icon.social-icon, html[lang="ar"] #cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .personal-info > .personal-info-item:not(.name-item):not(.title-item) > .personal-info-label, html[lang="ar"] #cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .personal-info > .personal-info-item:not(.name-item):not(.title-item) > .personal-info-value { min-width: 0 !important; text-align: right !important; }
 /* v2: yapay zeka karsilastirmasindan (27.12): kalin unvan, daha az cizgi, tarihler sag kenarda, dar yan sutun, koyu metin */
 #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column.left-column.left-column { width: 62mm !important; flex: 0 0 62mm !important; min-width: 0 !important; max-width: 62mm !important; }
 #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .right-column.right-column.right-column { flex: 1 1 auto !important; width: auto !important; max-width: none !important; }
@@ -9383,6 +9386,7 @@ if (socialMediaSection) {
                             sol.querySelectorAll('.social-media-item').forEach(e => { if (bosMu(e.querySelector('.social-media-value'))) { const o = e.style.display; e.style.setProperty('display', 'none', 'important'); __yfGeri.push(() => { e.style.display = o; }); } });
                             const ep = cvForm.querySelector('#email-input'); if (ep) { const o = ep.style.fontSize; ep.style.setProperty('font-size', 'inherit', 'important'); ep.style.setProperty('white-space', 'nowrap', 'important'); __yfGeri.push(() => { ep.style.removeProperty('white-space'); ep.style.removeProperty('font-size'); ep.style.fontSize = o; }); }
                             // Iletisim: iki hizali sutun. Etiket ve deger genislikleri olculur; sigmazsa en genis oge tam satira gecer.
+                            const ustte = document.documentElement.lang === 'ar'; // etiket ustte: genislik = etiket ile degerin buyugu
                             const gen = n => { if (!n) return 0; olc.selectNodeContents(n); return olc.getClientRects().length ? olc.getBoundingClientRect().width : 0; };
                             cvForm.classList.add('mcv-olc');
                             const sosyal = [...pi.querySelectorAll('.social-media-item')].filter(e => getComputedStyle(e).display !== 'none' && !e.closest('.personal-info-item.hidden-in-pdf'));
@@ -9392,7 +9396,7 @@ if (socialMediaSection) {
                             let s1, s2, g1, g2;
                             for (;;) {
                                 const cift = il.filter(o => !o.tam); s1 = cift.filter((o, i) => i % 2 === 0); s2 = cift.filter((o, i) => i % 2);
-                                g1 = mx(il.filter(o => !s2.includes(o)), 'l') + ara + mx(s1, 'd'); g2 = s2.length ? mx(s2, 'l') + ara + mx(s2, 'd') : 0;
+                                g1 = ustte ? Math.max(mx(il.filter(o => !s2.includes(o)), 'l'), mx(s1, 'd')) : mx(il.filter(o => !s2.includes(o)), 'l') + ara + mx(s1, 'd'); g2 = !s2.length ? 0 : ustte ? Math.max(mx(s2, 'l'), mx(s2, 'd')) : mx(s2, 'l') + ara + mx(s2, 'd');
                                 if (!s2.length || g1 + g2 + bosluk <= W) break;
                                 cift.reduce((a, o) => o.l + o.d > a.l + a.d ? o : a).tam = true;
                             }
