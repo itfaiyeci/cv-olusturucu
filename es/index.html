@@ -8809,7 +8809,7 @@ if (socialMediaSection) {
                     const parcalar = [];
                     for (const l of sat) {
                         const dl = l.h.filter(g => /\S/.test(g.c)), sl = dl[dl.length - 1]; // Arapca harfsiz satirda sondaki isaret solda mi ("Excel." -> ".Excel")
-                        if (l.h.length < 2 || (!MCV_ARAPCA.test(l.s) && !(dl.length > 1 && /[^\p{L}\p{M}\p{N}\s]/u.test(sl.c) && sl.r <= dl[0].l + 0.5))) { parcalar.push(l); continue; }
+                        if (l.h.length < 2 || (!MCV_ARAPCA.test(l.s) && !(dl.length > 1 && /[^\p{L}\p{M}\p{N}\s]/u.test(sl.c) && sl.l + sl.r < dl[0].l + dl[0].r))) { parcalar.push(l); continue; }
                         let p = null, onceki = null;
                         for (const g of l.h) {
                             const bitisik = onceki && (Math.abs(g.l - onceki.r) < 1.5 || Math.abs(g.r - onceki.l) < 1.5 || (g.l < onceki.r - 0.5 && g.r > onceki.l + 0.5));
