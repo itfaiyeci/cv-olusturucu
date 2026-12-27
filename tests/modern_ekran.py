@@ -23,6 +23,15 @@ with sync_playwright() as pw:
             r = g.evaluate(OLC); ok = r is None or (not r['tasan'] and r['sayfada'] and r['genis'] <= r['ekran'] - 30)
             print(f"| {'✅' if ok else '❌'} | {dil} {bol} | {r or 'kutu acilmiyor'} |", flush=True)
             if not ok: HATA.append((dil, bol))
+        # PDF indikten sonra duzenleme ekrani degismemeli (27.12, gercek telefonda goruldu: e-posta buyuyup zorunlu yildizi alt satira kaydi)
+        STIL = "()=>[...document.querySelectorAll('#cv-form .personal-info, #cv-form .personal-info *')].filter(e=>e.getClientRects().length).map(e=>(e.id||e.className||e.tagName)+'|'+getComputedStyle(e).fontSize+'|'+getComputedStyle(e).whiteSpace+'|'+Math.round(e.getBoundingClientRect().height))"
+        g.evaluate("()=>{const e=document.querySelector('#email-input');e.textContent='ayse.yilmaz@example.com';e.dispatchEvent(new Event('input',{bubbles:true}))}")
+        time.sleep(2.5); g.reload(); time.sleep(3)  # sigdirma yalniz kayitli CV acilirken calisir
+        g.keyboard.press('Escape'); g.evaluate("document.activeElement&&document.activeElement.blur()"); time.sleep(.5)
+        once = g.evaluate(STIL); g.evaluate("async()=>{await generateCvPdf()}"); time.sleep(1); sonra = g.evaluate(STIL)
+        fark = [(x, y) for x, y in zip(once, sonra) if x != y]; ok = once and not fark and len(once) == len(sonra)
+        print(f"| {'✅' if ok else '❌'} | {dil} PDF sonrasi ekran | {len(once)} oge, fark {fark[:4]} |", flush=True)
+        if not ok: HATA.append((dil, 'pdf sonrasi'))
         c.close()
     b.close()
 print(f"\nSONUC: {'GECTI' if not HATA else f'{len(HATA)} HATA'} ({MOTOR})"); sys.exit(1 if HATA else 0)
