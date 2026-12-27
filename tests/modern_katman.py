@@ -48,10 +48,10 @@ with sync_playwright() as pw:
             son = f'Referans{min(n, 3) - 1}'
             # Modern: referanslar en sonda; kenar cubugu (ad, diller) her sayfada tekrar eder, katmanda bir kez 1. sayfada.
             kontrol(f'n={n} son referans son sayfanin metninde', son in metin[-1], f'sayfalar={sayfa(son)}')
-            kontrol(f'n={n} kenar cubugu 1. sayfada', sayfa('Almanca') == [1] and sayfa('Ayşe Yılmaz') == [1], f"Almanca={sayfa('Almanca')} ad={sayfa('Ayşe Yılmaz')}")
+            kontrol(f'n={n} diller 1. sayfada, sonraki sayfalarda yalniz "ad · sayfa"', sayfa('Almanca') == [1] and sayfa('Ayşe Yılmaz') == list(range(1, len(doc) + 1)) and all(f'Ayşe Yılmaz · {i + 1}' in metin[i] for i in range(1, len(doc))), f"Almanca={sayfa('Almanca')} ad={sayfa('Ayşe Yılmaz')}")
         if n == 5:
-            # Goruntu (27.12 elle bakildi, satir araligi daraldi, mobilcv-veri #64): 1. sayfa Egitim + Is Deneyimi, 2. sayfa Projeler..Referans1, 3. sayfa Referans2
-            bek = {'Unvan4': [1], 'Okul4': [1], 'Proje0': [2], 'Kurs4': [2], 'Yetenek0': [2], 'Referans0': [2], 'Referans1': [2], 'Referans2': [3]}
+            # Goruntu (27.12 elle bakildi, yan foto): 1. sayfa Egitim + Is (Proje0 sinirda: Chromium'da 1., WebKit'te 2. sayfa), yan sutunda Yetenek + Kurs; 2. sayfa Proje1.. ve Referanslar
+            bek = {'Unvan4': [1], 'Okul4': [1], 'Kurs4': [1], 'Yetenek0': [1], 'Proje1': [2], 'Referans0': [2], 'Referans2': [2]}
             gercek = {k: [i + 1 for i, t in enumerate(metin) if k in t] for k in bek}
             kontrol('n=5 bolumler goruntudeki sayfada', gercek == bek, f'{gercek}')
     b.close()
