@@ -3198,6 +3198,14 @@ body.mcv-modal-acik { overflow: hidden; }
 #cv-form#cv-form.tpl-resume.pdf-mode .social-media-item.social-media-item { width: auto !important; }
 #cv-form#cv-form.tpl-resume.pdf-mode .social-media-value.social-media-value { width: auto !important; flex: 0 1 auto !important; }
 
+/* MCV_AR_HIZA (27.12, mobilcv-veri #64): Arapcada etiket BILEREK degerin ustunde (12.12: ayni satirda Affinda telefon ve e-postayi ters okuyor).
+   Etiket 23 mm'lik kutuda sola yaslaniyordu, deger sagda: hiza bozuktu. Ikisi de ayni sag kenarda; satirlar arasi ayrim icin kucuk bosluk. */
+html[lang="ar"] #cv-form#cv-form.tpl-classic:not(.tpl-resume) .personal-info-item:not(.name-item):not(.title-item):not([data-field="social-media"]) { gap: 0 !important; margin-bottom: 4px !important; }
+html[lang="ar"] #cv-form#cv-form.tpl-classic:not(.tpl-resume) .personal-info-item:not(.name-item):not(.title-item) > .personal-info-label.personal-info-label, html[lang="ar"] #cv-form#cv-form.tpl-classic:not(.tpl-top) .personal-info > .personal-info-item:not(.name-item):not(.title-item) > .personal-info-value.personal-info-value { text-align: right !important; }
+html[lang="ar"] #cv-form#cv-form.tpl-classic:not(.tpl-resume):not(.tpl-top) .social-media-item .social-icon.social-icon { text-align: right !important; }
+html[lang="ar"] #cv-form#cv-form.tpl-resume .personal-info-item[data-field="social-media"]:not(.hidden-in-pdf) { align-items: center !important; }
+html[lang="ar"] #cv-form#cv-form.tpl-resume.pdf-mode .personal-info-item[data-field="driving-license"] { align-items: center !important; }
+
 /* MCV_OKUYUCU_BOSLUK (27.12, mobilcv-veri #64): Textkernel (SAP'nin CV okuyucusu) Almanca CV'de "Referenzen" ile ilk isim arasindaki
    boslugu bos satir sanip aday adini referanstan aliyor, unvan-sirket araligi genis olunca isi kaciriyordu. Yalniz PDF/onizleme; ogeler arasi bosluk ayni. */
 #cv-form.pdf-mode:not(.tpl-compact) .right-column .item-title,
