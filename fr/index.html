@@ -3180,6 +3180,24 @@ body.mcv-modal-acik { overflow: hidden; }
 #cv-form.tpl-compact .reference-item { margin-bottom: 4px !important; padding-bottom: 3px !important; }
 #cv-form.tpl-compact .right-column .languages-section { margin-top: 6px !important; }
 #cv-form.tpl-compact .skill-item { padding: 1px 6px !important; }
+/* MCV_SOSYAL_ETIKET (27.12, mobilcv-veri #64): kutudaki "in" / "gh" / "x" harfleri gercek metindi, CV okuyucularin metnine karisiyordu.
+   Klasik, Standart, ABD ve Kompakt'ta yerine adi yazilir (LinkedIn, GitHub, X); boyut govdeyle ayni, 10 pt. */
+#cv-form#cv-form.tpl-classic .social-icon.social-icon { background: none !important; width: auto !important; height: auto !important; border-radius: 0 !important; display: block !important; flex: 0 0 auto !important; color: var(--cv-sidebar-label) !important; font-size: 13.333px !important; font-weight: 500 !important; line-height: 1.4 !important; white-space: nowrap; }
+#cv-form#cv-form.tpl-classic .social-media-item { align-items: baseline !important; }
+#cv-form#cv-form.tpl-classic .social-media-item .social-icon { min-width: 17mm !important; }
+/* PDF / onizleme: Klasik ve Kompakt'ta her adres, telefon ve e-posta gibi kendi etiketiyle hizali bir satir */
+#cv-form#cv-form.tpl-classic.pdf-mode:not(.tpl-top):not(.tpl-resume) .personal-info > .personal-info-item[data-field="social-media"]:not(.hidden-in-pdf) { display: block !important; margin: 0 !important; }
+#cv-form#cv-form.tpl-classic.pdf-mode:not(.tpl-top) .personal-info > .personal-info-item[data-field="social-media"] > .personal-info-label { display: none !important; }
+#cv-form#cv-form.tpl-classic.pdf-mode:not(.tpl-top):not(.tpl-resume) .social-media-container { display: grid !important; grid-template-columns: 1fr; gap: 1px !important; }
+#cv-form#cv-form.tpl-classic.pdf-mode .social-media-item.social-media-item { border: 0 !important; margin: 0 !important; padding: 0 !important; gap: 4px !important; }
+#cv-form#cv-form.tpl-classic.pdf-mode:not(.tpl-top):not(.tpl-resume) .social-media-item .social-icon { min-width: 23mm !important; }
+#cv-form#cv-form.tpl-classic.pdf-mode:not(.tpl-top) .social-media-item .social-media-value.social-media-value { min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; line-height: 1.4 !important; }
+/* ABD: telefon ve e-posta gibi etiketsiz; her adres ortada kendi satirinda (yan yana olunca okuyucu tek satir goruyor) */
+#cv-form#cv-form.tpl-resume.pdf-mode .social-media-item .social-icon { display: none !important; }
+#cv-form#cv-form.tpl-resume.pdf-mode .social-media-container.social-media-container { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; align-items: center !important; gap: 1px !important; }
+#cv-form#cv-form.tpl-resume.pdf-mode .social-media-item.social-media-item { width: auto !important; }
+#cv-form#cv-form.tpl-resume.pdf-mode .social-media-value.social-media-value { width: auto !important; flex: 0 1 auto !important; }
+
 /* MCV_MODERN_YAN_FOTO (DENEME, mobilcv-veri #64): Modern PDF'te foto yan sutunda; ad + meslek + iletisim ana sutunun ustunde. Olculer JS'ten: --yw yan sutun, --bh baslik */
 #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout { position: relative !important; }
 #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout * { transition: none !important; }
@@ -12265,6 +12283,8 @@ function saveCV() {
         form.classList.toggle('tpl-resume', name === 'tpl-resume');
         form.classList.toggle('tpl-compact', name === 'tpl-compact');
         notYaz(name);
+        // MCV_SOSYAL_ETIKET: simge harfi yerine ad yazilir (butun sablonlar)
+        [['linkedin', 'LinkedIn', 'in'], ['github', 'GitHub', 'gh'], ['twitter', 'X', 'x']].forEach(function (a) { var e = form.querySelector('.social-icon.' + a[0]); if (e) e.textContent = a[1]; });
         // Diller bolumu: klasikte govdenin sonuna, modernde kenar cubuguna
         if (lang && left && right) {
             if (classicLayout) { if (lang.parentNode !== right) right.appendChild(lang); }
@@ -12274,7 +12294,6 @@ function saveCV() {
         (function (on) {
             var pi = document.getElementById('personal-info-section'), yet = document.getElementById('skills-section'), kurs = document.getElementById('courses-section'), son = document.getElementById('jp-wishes-section') || document.getElementById('references-section');
             form.classList.toggle('mcv-ek', on);
-            [['linkedin', 'LinkedIn', 'in'], ['github', 'GitHub', 'gh'], ['twitter', 'X', 'x']].forEach(function (a) { var e = form.querySelector('.social-icon.' + a[0]); if (e) e.textContent = on ? a[1] : a[2]; });
             if (!left || !right || !pi || !yet || !kurs) return;
             if (on) {
                 if (pi.parentNode !== right.parentNode) right.parentNode.insertBefore(pi, right);
