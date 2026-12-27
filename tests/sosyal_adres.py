@@ -48,11 +48,8 @@ with sync_playwright() as pw:
                     doc = pymupdf.open(stream=base64.b64decode(pg.evaluate("()=>generateCvPdf().then(x=>x.output('datauristring').split(',')[1])")), filetype='pdf')
                     L = satirlar(doc); bag = [l.get('uri') for l in doc[0].get_links()]; f = []
                     sinir = doc[0].rect.width
-                    if not tpl:  # kenar cubugunun kutusu: sayfadaki en buyuk gri dolgu
-                        kutu = [d['rect'] for d in doc[0].get_drawings() if d.get('fill') and d['rect'].height > 500 and d['rect'].width < 300]
-                        if kutu: yan = max(kutu, key=lambda r: r.height * r.width)
-                        else: f.append('kenar cubugu bulunamadi'); yan = doc[0].rect
-                    else: yan = doc[0].rect
+                    yan = doc[0].rect + (0, 0, -10, 0)  # Modern'de adresler artik sag sutunun ustunde (yan foto); sayfa kenarina 10 pt'den cok yaklasmaz
+                    if tpl: yan = doc[0].rect
                     for u, tu in zip(urls, tam):
                         p = parcala(L, u)
                         if not p: f.append('adres okunamadi: ' + u); continue
