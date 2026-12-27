@@ -3305,7 +3305,7 @@ html[lang="ar"] #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout
 #cv-form.pdf-mode:not(.tpl-compact) .right-column .reference-position,
 #cv-form.pdf-mode:not(.tpl-compact) .right-column .reference-phone { --mcv-lh: 1.25; line-height: 1.25 !important; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 1px !important; padding-bottom: 1px !important; }
 /* bolumun son satiri ile sonraki baslik arasi daralmasin */
-#cv-form.pdf-mode:not(.tpl-compact) .experience-item:last-child > :last-child, #cv-form.pdf-mode:not(.tpl-compact) .course-item:last-child > :last-child, #cv-form.pdf-mode:not(.tpl-compact) .reference-item:last-child > :last-child { padding-bottom: 4px !important; }
+#cv-form.pdf-mode:not(.tpl-compact) .experience-item:last-child > :last-child, #cv-form.pdf-mode:not(.tpl-compact) .reference-item:last-child > :last-child { padding-bottom: 4px !important; }
 #cv-form.pdf-mode:not(.tpl-compact) #references-section .section-title { margin-bottom: 5px !important; }
 #cv-form.pdf-mode:not(.tpl-compact) .reference-item { padding-top: 0 !important; padding-bottom: 2px !important; margin-top: 0 !important; }
 /* MCV_BOLUM_BOSLUGU_2 (25.12, mobilcv-veri #57): Diller ust boslugu (25-28 pt) ve Kompakt'ta sikisik aralik (5,9 pt) digerleriyle esitlendi */
@@ -9526,6 +9526,13 @@ if (socialMediaSection) {
                     const { jsPDF } = window.jspdf;
                     const doc = new jsPDF('p', 'mm', window.currentCvPaper === 'letter' ? 'letter' : 'a4');
 
+                    // MCV_GECISSIZ (28.12, mobilcv-veri #67): pdf-mode'a gecerken 0,2-0,4 sn'lik CSS gecisleri surerken olculuyordu;
+                    // ayni CV'nin sayfa sonu her seferinde baska yere denk gelebiliyordu. PDF hazirlanirken gecisler kapali.
+                    const __eskiGecis = document.getElementById('mcv-gecissiz'); if (__eskiGecis) __eskiGecis.remove();
+                    const __gecissiz = document.createElement('style'); __gecissiz.id = 'mcv-gecissiz';
+                    __gecissiz.textContent = '#cv-form, #cv-form *, #cv-form *::before, #cv-form *::after { transition: none !important; animation: none !important; }';
+                    document.head.appendChild(__gecissiz);
+
                     const originalButtons = document.querySelectorAll('.buttons-inline, .add-btn, .remove-btn, #delAvatar, #avatarPanControls');
                     const originalDisplay = [];
                     originalButtons.forEach(button => {
@@ -9570,6 +9577,7 @@ if (socialMediaSection) {
                         if (lcRestore) lcRestore.style.removeProperty('display');
                         mcvMetinOlcumFontu(false);
                         if (window.__mcvSikGeri) { window.__mcvSikGeri(); window.__mcvSikGeri = null; }
+                        void cvForm.offsetHeight; __gecissiz.remove(); // once yerlesim, sonra gecisler geri
                     }
 
                     const __metinOlcum = [];
