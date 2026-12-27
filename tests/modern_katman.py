@@ -50,8 +50,8 @@ with sync_playwright() as pw:
             kontrol(f'n={n} son referans son sayfanin metninde', son in metin[-1], f'sayfalar={sayfa(son)}')
             kontrol(f'n={n} kenar cubugu 1. sayfada', sayfa('Almanca') == [1] and sayfa('Ayşe Yılmaz') == [1], f"Almanca={sayfa('Almanca')} ad={sayfa('Ayşe Yılmaz')}")
         if n == 5:
-            # Goruntu (20.12 elle bakildi): 1. sayfa Egitim + Is Deneyimi, 2. sayfa Projeler..Yetenekler, 3. sayfa Referanslar
-            bek = {'Unvan4': [1], 'Okul4': [1], 'Proje0': [2], 'Kurs4': [2], 'Yetenek0': [2], 'Referans0': [3]}
+            # Goruntu (27.12 elle bakildi, satir araligi daraldi, mobilcv-veri #64): 1. sayfa Egitim + Is Deneyimi, 2. sayfa Projeler..Referans1, 3. sayfa Referans2
+            bek = {'Unvan4': [1], 'Okul4': [1], 'Proje0': [2], 'Kurs4': [2], 'Yetenek0': [2], 'Referans0': [2], 'Referans1': [2], 'Referans2': [3]}
             gercek = {k: [i + 1 for i, t in enumerate(metin) if k in t] for k in bek}
             kontrol('n=5 bolumler goruntudeki sayfada', gercek == bek, f'{gercek}')
     b.close()
