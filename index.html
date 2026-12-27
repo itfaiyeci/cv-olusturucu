@@ -8863,7 +8863,8 @@ if (socialMediaSection) {
                     // jsPDF karisik satirda Latin kelimeleri ve noktalamayi yanlis uca koyuyordu, 12.12)
                     const parcalar = [];
                     for (const l of sat) {
-                        if (!MCV_ARAPCA.test(l.s) || l.h.length < 2) { parcalar.push(l); continue; }
+                        const dl = l.h.filter(g => /\S/.test(g.c)), sl = dl[dl.length - 1]; // Arapca harfsiz satirda sondaki isaret solda mi ("Excel." -> ".Excel")
+                        if (l.h.length < 2 || (!MCV_ARAPCA.test(l.s) && !(dl.length > 1 && /[^\p{L}\p{M}\p{N}\s]/u.test(sl.c) && sl.l + sl.r < dl[0].l + dl[0].r))) { parcalar.push(l); continue; }
                         let p = null, onceki = null;
                         for (const g of l.h) {
                             const bitisik = onceki && (Math.abs(g.l - onceki.r) < 1.5 || Math.abs(g.r - onceki.l) < 1.5 || (g.l < onceki.r - 0.5 && g.r > onceki.l + 0.5));
@@ -8872,16 +8873,22 @@ if (socialMediaSection) {
                             if (/\S/.test(g.c)) { p.left = Math.min(p.left, g.l); p.right = Math.max(p.right, g.r); } // bosluk kutuya katilmaz (metin kirpilinca olcek bozulmasin)
                         }
                         // Arapca parcanin basindaki/sonundaki noktalama ayri cizilir: jsPDF cumle sonu noktasini yanlis uca koyuyordu (12.12)
+                        // MCV_AR_SAYI (27.12, mobilcv-veri #66): Arapca harf ve bosluk disindaki her karakter (isaret, tek rakam, tek Latin harf)
+                        // ekrandaki yerinde tek tek cizilir, parantez aynali. Onceden "18.%", ")5 سنوات(" cikiyor, Latin harfli satirin tamami ters diziliyordu.
+                        const noktalama = c => /[^\p{L}\p{M}\p{N}\s]/u.test(c), aynali = {'(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{', '<': '>', '>': '<', '«': '»', '»': '«'};
+                        const kutu = gl => { const d = gl.filter(g => /\S/.test(g.c)); return {s: gl.map(g => g.c).join(''), top: l.top, bottom: l.bottom, left: d.length ? Math.min(...d.map(g => g.l)) : Infinity, right: d.length ? Math.max(...d.map(g => g.r)) : -Infinity}; };
                         for (let k = parcalar.length - 1; k >= 0; k--) {
-                            const q = parcalar[k]; if (!q.g || !MCV_ARAPCA.test(q.s)) continue;
-                            const noktalama = c => /[^\p{L}\p{N}\s]/u.test(c);
-                            const bas = [], son = [];
-                            while (q.g.length > 1 && (noktalama(q.g[0].c) || /\s/.test(q.g[0].c))) bas.push(q.g.shift());
-                            while (q.g.length > 1 && (noktalama(q.g[q.g.length - 1].c) || /\s/.test(q.g[q.g.length - 1].c))) son.unshift(q.g.pop());
-                            if (!bas.length && !son.length) continue;
-                            const kutu = gl => { const d = gl.filter(g => /\S/.test(g.c)); return {s: gl.map(g => g.c).join(''), top: q.top, bottom: q.bottom, left: d.length ? Math.min(...d.map(g => g.l)) : Infinity, right: d.length ? Math.max(...d.map(g => g.r)) : -Infinity}; };
-                            const orta = kutu(q.g);
-                            parcalar.splice(k, 1, ...[bas.length ? kutu(bas) : null, orta, son.length ? kutu(son) : null].filter(Boolean));
+                            const q = parcalar[k]; if (!q.g) continue;
+                            const yalnizIsaret = q.g.every(g => noktalama(g.c) || /\s/.test(g.c));
+                            if (!MCV_ARAPCA.test(q.s) && !yalnizIsaret) continue;
+                            const yeni = []; let kume = [];
+                            for (const g of q.g) {
+                                if (/\s/.test(g.c) || (MCV_ARAPCA.test(g.c) && /[\p{L}\p{M}]/u.test(g.c))) { kume.push(g); continue; }
+                                if (kume.length) { yeni.push(kutu(kume)); kume = []; }
+                                const t1 = kutu([g]); t1.s = aynali[g.c] || g.c; yeni.push(t1);
+                            }
+                            if (kume.length) yeni.push(kutu(kume));
+                            parcalar.splice(k, 1, ...yeni);
                         }
                     }
                     for (const l of parcalar) {
