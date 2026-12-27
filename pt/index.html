@@ -9508,6 +9508,13 @@ if (socialMediaSection) {
                     const { jsPDF } = window.jspdf;
                     const doc = new jsPDF('p', 'mm', window.currentCvPaper === 'letter' ? 'letter' : 'a4');
 
+                    // MCV_GECISSIZ (28.12, mobilcv-veri #67): pdf-mode'a gecerken 0,2-0,4 sn'lik CSS gecisleri surerken olculuyordu;
+                    // ayni CV'nin sayfa sonu her seferinde baska yere denk gelebiliyordu. PDF hazirlanirken gecisler kapali.
+                    const __eskiGecis = document.getElementById('mcv-gecissiz'); if (__eskiGecis) __eskiGecis.remove();
+                    const __gecissiz = document.createElement('style'); __gecissiz.id = 'mcv-gecissiz';
+                    __gecissiz.textContent = '#cv-form, #cv-form *, #cv-form *::before, #cv-form *::after { transition: none !important; animation: none !important; }';
+                    document.head.appendChild(__gecissiz);
+
                     const originalButtons = document.querySelectorAll('.buttons-inline, .add-btn, .remove-btn, #delAvatar, #avatarPanControls');
                     const originalDisplay = [];
                     originalButtons.forEach(button => {
@@ -9552,6 +9559,7 @@ if (socialMediaSection) {
                         if (lcRestore) lcRestore.style.removeProperty('display');
                         mcvMetinOlcumFontu(false);
                         if (window.__mcvSikGeri) { window.__mcvSikGeri(); window.__mcvSikGeri = null; }
+                        void cvForm.offsetHeight; __gecissiz.remove(); // once yerlesim, sonra gecisler geri
                     }
 
                     const __metinOlcum = [];
