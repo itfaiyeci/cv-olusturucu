@@ -3164,6 +3164,17 @@ body.mcv-modal-acik { overflow: hidden; }
 #cv-form.tpl-compact .reference-item { margin-bottom: 4px !important; padding-bottom: 3px !important; }
 #cv-form.tpl-compact .right-column .languages-section { margin-top: 6px !important; }
 #cv-form.tpl-compact .skill-item { padding: 1px 6px !important; }
+/* MCV_MODERN_AD_ONCE (27.12, mobilcv-veri #64): Modern'de ad, govdenin ilk satirindan asagidaydi; Textkernel (SAP'nin CV okuyucusu) sayfayi
+   govdeden okumaya basliyor, aday adi yerine referansin adini aliyor ya da bos birakiyordu. PDF'te ad en ustte (fotograf varsa fotografin da
+   ustunde), govde meslek satirinin altindan baslar. Olculdu: 14 mm yetmiyor, 24 mm yetiyor. 2. sayfadan sonra 10 mm (JS). */
+#cv-form.a4-container.pdf-mode:not(.tpl-classic) .cv-layout.cv-layout .left-column .personal-info { display: contents !important; }
+#cv-form.a4-container.pdf-mode:not(.tpl-classic) .cv-layout.cv-layout .left-column .personal-info > * { order: 3; }
+#cv-form.a4-container.pdf-mode:not(.tpl-classic) .cv-layout.cv-layout .left-column .personal-info > .name-item { order: 0; }
+#cv-form.a4-container.pdf-mode:not(.tpl-classic) .cv-layout.cv-layout .left-column .personal-info > .title-item { order: 1; }
+#cv-form.a4-container.pdf-mode:not(.tpl-classic) .cv-layout.cv-layout .left-column.left-column > .personal-header.personal-header { order: 2; flex-shrink: 0; padding-top: 0 !important; margin: 0 !important; }
+#cv-form.a4-container.pdf-mode:not(.tpl-classic) .cv-layout.cv-layout .left-column.left-column > .languages-section { order: 4; margin-top: auto !important; }
+#cv-form.a4-container.pdf-mode:not(.tpl-classic) .cv-layout.cv-layout .right-column.right-column { padding-top: 24mm !important; }
+
 /* MCV_OKUYUCU_BOSLUK (27.12, mobilcv-veri #64): Textkernel (SAP'nin CV okuyucusu) Almanca CV'de "Referenzen" ile ilk isim arasindaki
    boslugu bos satir sanip aday adini referanstan aliyor, unvan-sirket araligi genis olunca isi kaciriyordu. Yalniz PDF/onizleme; ogeler arasi bosluk ayni. */
 #cv-form.pdf-mode:not(.tpl-compact) .right-column .item-title,
@@ -9484,7 +9495,7 @@ if (socialMediaSection) {
                         while (pageIndex < MAX_PAGES) {
                             if (pageIndex > 0) {
                                 // Sonraki sayfalarda ilk sayfadaki büyük üst boşluğa gerek yok
-                                rightColumn.style.paddingTop = '10mm';
+                                rightColumn.style.setProperty('padding-top', '10mm', 'important'); // MCV_MODERN_AD_ONCE: !important, ilk sayfanin boslugunu ezmeli
                                 // Klasik şablonda üst başlık bandı yalnızca ilk sayfada
                                 if (cvForm.classList.contains('tpl-classic')) {
                                     const lc = cvForm.querySelector('.left-column');
