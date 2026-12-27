@@ -7488,7 +7488,7 @@ document.getElementById('add-skill-btn').addEventListener('click', function() {
         // Yeni eklenen yeteneğe focus ol
         // Dokunma (kullanıcı hareketi) anında odaklan: gecikmeli (setTimeout) odaklama
         // telefonlarda klavyeyi açmıyor / ilk yazılan harfleri kaybettiriyordu.
-        newItem.focus();
+        if (!window.mcvYetenekYukleniyor) newItem.focus(); // kayittan yuklerken odaklanma: telefonda sayfa asagi kayiyordu (27.12)
     } else {
         alert(window.mcvMesaj('max', MAX_SKILLS, `Maksimum ${MAX_SKILLS} yetenek ekleyebilirsiniz.`));
     }
@@ -10798,6 +10798,7 @@ class AutoSaveManager {
 
         // Diğer yetenekleri ekle
         const oncekiOdak = document.activeElement;
+        window.mcvYetenekYukleniyor = true;
         safeSkills.slice(1).forEach(skill => {
             document.getElementById('add-skill-btn')?.click();
             const newItem = container.lastElementChild;
@@ -10806,6 +10807,7 @@ class AutoSaveManager {
                 newItem.classList.remove('empty-field', 'hidden-in-pdf');
             }
         });
+        window.mcvYetenekYukleniyor = false;
         // 12.12: "ekle" dugmesi yeni yetenege odaklaniyor; kayittan yuklemede son yetenek odakta kaliyordu
         // (telefonda sayfa acilinca klavye aciliyor, sayfa Yetenekler'e kayiyor, PDF'te odak cercevesi cikiyordu)
         const odak = document.activeElement;
