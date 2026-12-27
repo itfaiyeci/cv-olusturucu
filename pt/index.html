@@ -10143,9 +10143,12 @@ class AutoSaveManager {
     }
 
     // VERİ TOPLAMA FONKSİYONLARI
+    // Yalniz form: onizleme penceresi formun kopyasini sayfada birakir; kopya da toplaninca kayitlar iki kat oluyor,
+    // onizlemeden sonra degisen ad/telefon eski haliyle kaydediliyordu (27.12)
+    kok() { return document.getElementById('cv-form') || document; }
     getPersonalInfo() {
         const info = {};
-        document.querySelectorAll('.personal-info-item').forEach(item => {
+        this.kok().querySelectorAll('.personal-info-item').forEach(item => {
             const field = item.getAttribute('data-field') || 
                          item.querySelector('.personal-info-label')?.textContent.toLowerCase().replace(/\s+/g, '');
             const valueElement = item.querySelector('.personal-info-value');
@@ -10168,7 +10171,7 @@ class AutoSaveManager {
 
     getEducationData() {
         const education = [];
-        document.querySelectorAll('#education-container .education-item').forEach(item => {
+        this.kok().querySelectorAll('#education-container .education-item').forEach(item => {
             const instEl = item.querySelector('.education-institution');
             const dateEl = item.querySelector('.education-date');
             const institution = (instEl && !instEl.classList.contains('empty-field')) ? instEl.textContent.trim() : '';
@@ -10182,7 +10185,7 @@ class AutoSaveManager {
 
     getExperienceData() {
         const experience = [];
-        document.querySelectorAll('#experience-container .experience-item').forEach(item => {
+        this.kok().querySelectorAll('#experience-container .experience-item').forEach(item => {
             const titleEl = item.querySelector('.item-title');
             const companyEl = item.querySelector('.experience-company');
             const durationEl = item.querySelector('.experience-duration');
@@ -10201,7 +10204,7 @@ class AutoSaveManager {
 
     getProjectsData() {
         const projects = [];
-        document.querySelectorAll('#projects-container .project-item').forEach(item => {
+        this.kok().querySelectorAll('#projects-container .project-item').forEach(item => {
             const titleEl = item.querySelector('.item-title');
             const techEl = item.querySelector('.project-tech');
             const dateEl = item.querySelector('.project-date');
@@ -10222,7 +10225,7 @@ class AutoSaveManager {
 
     getCoursesData() {
         const courses = [];
-        document.querySelectorAll('#courses-container .course-item').forEach(item => {
+        this.kok().querySelectorAll('#courses-container .course-item').forEach(item => {
             const titleEl = item.querySelector('.item-title');
             const instEl = item.querySelector('.course-institution');
             const dateEl = item.querySelector('.course-date');
@@ -10239,7 +10242,7 @@ class AutoSaveManager {
 
     getSkillsData() {
         const skills = [];
-        document.querySelectorAll('#skills-container .skill-item').forEach(item => {
+        this.kok().querySelectorAll('#skills-container .skill-item').forEach(item => {
             const skill = item.textContent.trim();
             const placeholder = item.getAttribute('data-placeholder');
             if (skill && skill !== placeholder) {
@@ -10251,7 +10254,7 @@ class AutoSaveManager {
 
     getReferencesData() {
         const references = [];
-        document.querySelectorAll('#references-container .reference-item').forEach(item => {
+        this.kok().querySelectorAll('#references-container .reference-item').forEach(item => {
             const nameEl = item.querySelector('.reference-name');
             const posEl = item.querySelector('.reference-position');
             const phoneEl = item.querySelector('.reference-phone');
@@ -10268,7 +10271,7 @@ class AutoSaveManager {
 
     getLanguagesData() {
         const languages = [];
-        document.querySelectorAll('#languages-container .language-item').forEach(item => {
+        this.kok().querySelectorAll('#languages-container .language-item').forEach(item => {
             const nameEl = item.querySelector('.language-name');
             const levelEl = item.querySelector('.language-level');
             const name = (nameEl && !nameEl.classList.contains('empty-field')) ? nameEl.textContent.trim() : '';
@@ -10283,7 +10286,7 @@ class AutoSaveManager {
 
     getSocialMediaData() {
         const socialMedia = {};
-        document.querySelectorAll('.social-media-item').forEach(item => {
+        this.kok().querySelectorAll('.social-media-item').forEach(item => {
             const type = item.querySelector('.social-media-value')?.getAttribute('data-type');
             const value = item.querySelector('.social-media-value')?.textContent.trim() || '';
             const placeholder = item.querySelector('.social-media-value')?.getAttribute('data-placeholder');
