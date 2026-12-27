@@ -3164,6 +3164,24 @@ body.mcv-modal-acik { overflow: hidden; }
 #cv-form.tpl-compact .reference-item { margin-bottom: 4px !important; padding-bottom: 3px !important; }
 #cv-form.tpl-compact .right-column .languages-section { margin-top: 6px !important; }
 #cv-form.tpl-compact .skill-item { padding: 1px 6px !important; }
+/* MCV_SOSYAL_ETIKET (27.12, mobilcv-veri #64): kutudaki "in" / "gh" / "x" harfleri gercek metindi, CV okuyucularin metnine karisiyordu.
+   Klasik, Standart, ABD ve Kompakt'ta yerine adi yazilir (LinkedIn, GitHub, X); boyut govdeyle ayni, 10 pt. */
+#cv-form#cv-form.tpl-classic .social-icon.social-icon { background: none !important; width: auto !important; height: auto !important; border-radius: 0 !important; display: block !important; flex: 0 0 auto !important; color: var(--cv-sidebar-label) !important; font-size: 13.333px !important; font-weight: 500 !important; line-height: 1.4 !important; white-space: nowrap; }
+#cv-form#cv-form.tpl-classic .social-media-item { align-items: baseline !important; }
+#cv-form#cv-form.tpl-classic .social-media-item .social-icon { min-width: 17mm !important; }
+/* PDF / onizleme: Klasik ve Kompakt'ta her adres, telefon ve e-posta gibi kendi etiketiyle hizali bir satir */
+#cv-form#cv-form.tpl-classic.pdf-mode:not(.tpl-top):not(.tpl-resume) .personal-info > .personal-info-item[data-field="social-media"]:not(.hidden-in-pdf) { display: block !important; margin: 0 !important; }
+#cv-form#cv-form.tpl-classic.pdf-mode:not(.tpl-top) .personal-info > .personal-info-item[data-field="social-media"] > .personal-info-label { display: none !important; }
+#cv-form#cv-form.tpl-classic.pdf-mode:not(.tpl-top):not(.tpl-resume) .social-media-container { display: grid !important; grid-template-columns: 1fr; gap: 1px !important; }
+#cv-form#cv-form.tpl-classic.pdf-mode .social-media-item.social-media-item { border: 0 !important; margin: 0 !important; padding: 0 !important; gap: 4px !important; }
+#cv-form#cv-form.tpl-classic.pdf-mode:not(.tpl-top):not(.tpl-resume) .social-media-item .social-icon { min-width: 23mm !important; }
+#cv-form#cv-form.tpl-classic.pdf-mode:not(.tpl-top) .social-media-item .social-media-value.social-media-value { min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; line-height: 1.4 !important; }
+/* ABD: telefon ve e-posta gibi etiketsiz; her adres ortada kendi satirinda (yan yana olunca okuyucu tek satir goruyor) */
+#cv-form#cv-form.tpl-resume.pdf-mode .social-media-item .social-icon { display: none !important; }
+#cv-form#cv-form.tpl-resume.pdf-mode .social-media-container.social-media-container { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; align-items: center !important; gap: 1px !important; }
+#cv-form#cv-form.tpl-resume.pdf-mode .social-media-item.social-media-item { width: auto !important; }
+#cv-form#cv-form.tpl-resume.pdf-mode .social-media-value.social-media-value { width: auto !important; flex: 0 1 auto !important; }
+
 /* MCV_OKUYUCU_BOSLUK (27.12, mobilcv-veri #64): Textkernel (SAP'nin CV okuyucusu) Almanca CV'de "Referenzen" ile ilk isim arasindaki
    boslugu bos satir sanip aday adini referanstan aliyor, unvan-sirket araligi genis olunca isi kaciriyordu. Yalniz PDF/onizleme; ogeler arasi bosluk ayni. */
 #cv-form.pdf-mode:not(.tpl-compact) .right-column .item-title,
@@ -12186,6 +12204,8 @@ function saveCV() {
         form.classList.toggle('tpl-resume', name === 'tpl-resume');
         form.classList.toggle('tpl-compact', name === 'tpl-compact');
         notYaz(name);
+        // MCV_SOSYAL_ETIKET: Modern'in dar kenar cubugunda simge kalir, digerlerinde ad yazilir
+        [['linkedin', 'LinkedIn', 'in'], ['github', 'GitHub', 'gh'], ['twitter', 'X', 'x']].forEach(function (a) { var e = form.querySelector('.social-icon.' + a[0]); if (e) e.textContent = classicLayout ? a[1] : a[2]; });
         // Diller bolumu: klasikte govdenin sonuna, modernde kenar cubuguna
         if (lang && left && right) {
             if (classicLayout) { if (lang.parentNode !== right) right.appendChild(lang); }
