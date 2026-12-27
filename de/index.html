@@ -9326,7 +9326,7 @@ if (socialMediaSection) {
                             pi.style.setProperty('--c1', Math.max(g1, Math.min((W - bosluk) / 2, W - g2 - bosluk)).toFixed(1) + 'px'); __yfGeri.push(() => pi.style.removeProperty('--c1'));
                             il.forEach(o => { o.e.style.setProperty('--lb', (s2.includes(o) ? e2 : e1) + 'px'); if (o.tam) o.e.classList.add('mcv-tam'); __yfGeri.push(() => { o.e.style.removeProperty('--lb'); o.e.classList.remove('mcv-tam'); if (!o.e.getAttribute('style')) o.e.removeAttribute('style'); }); });
                             if (ep && ep.scrollWidth > ep.clientWidth + 1) ep.style.setProperty('font-size', Math.max(8, Math.floor(parseFloat(getComputedStyle(ep).fontSize) * ep.clientWidth / ep.scrollWidth * 10) / 10) + 'px', 'important');
-                            const alt = Math.max(...[...ogeler, ...sosyal].map(e => e.getBoundingClientRect().bottom)) - pi.getBoundingClientRect().top;
+                            const alt = Math.max(...[...ogeler.filter(e => !e.matches('[data-field="social-media"]')), ...sosyal].map(e => e.getBoundingClientRect().bottom)) - pi.getBoundingClientRect().top;
                             cvForm.style.setProperty('--bh', (alt + 2 * px).toFixed(1) + 'px');
                             const tasi = id => {
                                 const s = cvForm.querySelector('#' + id); if (!s || s.classList.contains('hidden-in-pdf') || getComputedStyle(s).display === 'none') return null;
