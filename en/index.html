@@ -3350,6 +3350,16 @@ html[lang="ar"] .preview-container .close-preview { right: auto; left: 15px; }
   .tpl-buttons .tpl-btn:nth-child(odd) { border-left: none; }
   .tpl-buttons .tpl-btn:nth-child(-n+2) { border-top: none; }
 }
+/* MCV_MODERN_RENK (27.12, kurucu karari): Modern'de yan sutun beyaz; secilen renk ad ve bolum basliklarinda da gorunur. Karsitlik >= 5.1 */
+#cv-form.mcv-ek { --mcv-baslik: #1f6fa8; }
+#cv-form.mcv-ek.theme-mono { --mcv-baslik: #1a1a1a; }
+#cv-form.mcv-ek.theme-emerald { --mcv-baslik: #0e7c5f; }
+#cv-form.mcv-ek.theme-executive { --mcv-baslik: #8a6118; }
+#cv-form#cv-form#cv-form#cv-form#cv-form.mcv-ek .section-title.section-title, #cv-form#cv-form#cv-form#cv-form#cv-form.mcv-ek .name-item .personal-info-value.personal-info-value:not(.empty-field) { color: var(--mcv-baslik) !important; }
+#cv-form#cv-form.tpl-resume .personal-info-label.personal-info-label { color: #000 !important; } /* ABD tek renkli: etiket temayla degismesin */
+#theme-note { grid-column: 1 / -1; margin: 0 0 4px; }
+#theme-options .theme-note { display: none; }
+body.mp-open-theme #theme-options .theme-note:not([hidden]) { display: block; margin: 0 0 6px; font-size: 13px; }
 #tpl-note { margin: 4px 0 0; }
 body.mp-open-tpl #tpl-note[hidden] { display: block !important; visibility: hidden; }
 
@@ -3779,6 +3789,7 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                     <button type="button" class="theme-swatch" data-theme="theme-emerald" aria-pressed="false" title="Emerald" data-key-title="themeEmerald" style="--dot-color:#0e7c5f;"></button>
                     <button type="button" class="theme-swatch" data-theme="theme-executive" aria-pressed="false" title="Executive" data-key-title="themeExecutive" style="--dot-color:#a8781f;"></button>
                 </div>
+                <p class="paper-note theme-note" id="theme-note" hidden></p>
                 <button id="clear-all" class="btn-danger">
                     <span>🗑️</span>
                     <span class="button-text" data-key="clearAll">Clear All</span>
@@ -11502,6 +11513,7 @@ function saveCV() {
                 return h.querySelector('strong');
             }
             var tplTitle = head(tp), thTitle = head(th);
+            if (!th.querySelector('.theme-note')) { var rn = document.getElementById('theme-note'), rk = document.createElement('p'); rk.className = 'paper-note theme-note'; rk.hidden = !rn || rn.hidden; rk.textContent = rn ? rn.textContent : ''; th.insertBefore(rk, th.children[1] || null); }
 
             var row = controls.querySelector('.mp-row');
             if (!row) {
@@ -12264,7 +12276,11 @@ function saveCV() {
         if (name === 'tpl-resume') { tn.textContent = NOT[l] || NOT.en; tn.hidden = false; }
         else if (name === '') { tn.textContent = NOT_ATS[l] || NOT_ATS.en; tn.hidden = false; }
         else tn.hidden = true;
+        // MCV_MODERN_RENK: ABD ve Rirekisho tek renkli; renk dugmeleri bozuk sanilmasin
+        var tek = name === 'tpl-resume' || name === 'tpl-rirekisho';
+        [].forEach.call(document.querySelectorAll('.theme-note'), function (e) { e.textContent = NOT_RENK[l] || NOT_RENK.en; e.hidden = !tek; });
     }
+    var NOT_RENK = {"tr": "Bu şablon tek renklidir. Renk seçimi diğer şablonlarda görünür.", "en": "This template uses a single colour. Your colour choice shows in the other templates.", "de": "Diese Vorlage ist einfarbig. Die Farbauswahl wirkt in den anderen Vorlagen.", "fr": "Ce modèle est monochrome. Le choix de couleur s’applique aux autres modèles.", "es": "Esta plantilla es de un solo color. El color elegido se ve en las demás plantillas.", "it": "Questo modello è monocolore. Il colore scelto si vede negli altri modelli.", "pt": "Este modelo é de uma só cor. A cor escolhida aparece nos outros modelos.", "ru": "Этот шаблон одноцветный. Выбранный цвет виден в других шаблонах.", "ar": "هذا القالب بلون واحد. يظهر اللون المختار في القوالب الأخرى.", "zh": "此模板为单色。所选颜色在其他模板中显示。", "ja": "このテンプレートは単色です。選んだ色は他のテンプレートに反映されます。"};
     var NOT = {"tr": "Bu şablonda fotoğraf ve doğum tarihi gösterilmez (ABD'de beklenmez). Bilgileriniz silinmez; diğer şablonlarda yeniden görünür.", "en": "This template leaves out the photo and date of birth (not expected in the US). Your details are kept and reappear in other templates.", "de": "Diese Vorlage lässt Foto und Geburtsdatum weg (in den USA nicht üblich). Ihre Angaben bleiben erhalten und erscheinen in anderen Vorlagen wieder.", "fr": "Ce modèle n’affiche ni la photo ni la date de naissance (non attendues aux États-Unis). Vos informations sont conservées et réapparaissent dans les autres modèles.", "es": "Esta plantilla omite la foto y la fecha de nacimiento (no se esperan en EE. UU.). Tus datos se conservan y vuelven a aparecer en otras plantillas.", "it": "Questo modello omette foto e data di nascita (non previste negli USA). I tuoi dati restano salvati e ricompaiono negli altri modelli.", "pt": "Este modelo omite a foto e a data de nascimento (não esperadas nos EUA). Seus dados são mantidos e voltam a aparecer nos outros modelos.", "ru": "В этом шаблоне нет фото и даты рождения (в США их не указывают). Ваши данные сохраняются и снова видны в других шаблонах.", "ar": "يُخفي هذا القالب الصورة وتاريخ الميلاد (غير متوقعين في الولايات المتحدة). تبقى بياناتك محفوظة وتظهر في القوالب الأخرى.", "zh": "此模板不显示照片和出生日期（美国通常不要求）。您的信息会保留，切换到其他模板后会重新显示。", "ja": "このテンプレートでは写真と生年月日を表示しません（米国では一般的に記載しません）。入力内容は保持され、他のテンプレートでは再び表示されます。"};
     function syncButtons(name) {
         var all = document.querySelectorAll('#tpl-buttons .tpl-btn');
