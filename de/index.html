@@ -3332,7 +3332,7 @@ html[lang="ar"] #cv-form.tpl-top .personal-info-item.title-item .personal-info-v
 html[lang="ar"] #cv-form:not(.tpl-classic) .left-column { border-right: 0 !important; border-left: 2px solid var(--cv-accent, #3498db) !important; }
 html[lang="ar"] #cv-form .reference-item { border-left: 0 !important; border-right: 3px solid var(--cv-accent, #3498db) !important; }
 html[lang="ar"] #cv-form.tpl-resume .reference-item { border-right: 0 !important; padding-right: 0 !important; padding-left: 8px !important; }
-html[lang="ar"] #cv-form.tpl-resume .skill-item { margin: 0 0 0 16px !important; }
+html[lang="ar"] #cv-form.tpl-resume .skill-item:not(.empty-field) ~ .skill-item:not(.empty-field)::before { margin: 0 0.05em 0 0.4em; }
 /* Tarih alani: yon icerigin ilk guclu harfinden ("2021 - حتى الآن" sagdan sola okunur; yalniz rakamli "2018 - 2021" soldan saga kalir, Word ile ayni) */
 html[lang="ar"] #cv-form .editable.date-input { unicode-bidi: plaintext; }
 /* Telefonda formun kaydirma kutusu da sagdan sola: ilk acilista ad/fotograf/iletisim (sag kenar) gorunur */
@@ -3365,6 +3365,15 @@ html[lang="ar"] .preview-container .close-preview { right: auto; left: 15px; }
   .tpl-buttons .tpl-btn:nth-child(n) { border-left: 1px solid #e2e8f0; border-top: 1px solid #e2e8f0; }
   .tpl-buttons .tpl-btn:nth-child(odd) { border-left: none; }
   .tpl-buttons .tpl-btn:nth-child(-n+2) { border-top: none; }
+}
+/* MCV_YETENEK_SADE (28.12, kurucu karari): yeteneklerde gri kutu hicbir sablonda yok (duzenleme, onizleme, PDF). Klasik, Standart, Kompakt: ABD'deki gibi "·" ile ayrilir */
+#cv-form#cv-form.tpl-classic:not(.tpl-resume) .skill-item { background: transparent !important; border: 0 !important; padding: 0 !important; margin: 0 !important; min-width: 0 !important; width: auto !important; }
+#cv-form#cv-form.tpl-classic:not(.tpl-resume) .skill-item:not(.empty-field) ~ .skill-item:not(.empty-field)::before { content: "\00B7"; color: #64748b; margin-block: 0; margin-inline: 0.05em 0.4em; }
+#cv-form#cv-form.tpl-classic:not(.tpl-resume):not(.pdf-mode) .skill-item.hidden-in-pdf, #cv-form#cv-form.tpl-classic:not(.tpl-resume):not(.pdf-mode) .skill-item:empty, #cv-form#cv-form.tpl-classic:not(.pdf-mode) .skill-item.empty-field { min-width: 50px !important; border-bottom: 1px dashed #94a3b8 !important; }
+/* ayirici satir basina degil satir sonuna: ::after (:has destekleyen tarayici); digerlerinde ::before kalir */
+@supports selector(:has(*)) {
+#cv-form#cv-form#cv-form.tpl-classic .skill-item.skill-item.skill-item::before { content: none; }
+#cv-form#cv-form.tpl-classic .skill-item:not(.empty-field):has(~ .skill-item:not(.empty-field))::after { content: "\00B7"; color: #64748b; margin-block: 0; margin-inline: 0.4em 0.05em; }
 }
 /* MCV_MODERN_RENK (27.12, kurucu karari): Modern'de yan sutun beyaz; secilen renk ad ve bolum basliklarinda da gorunur. Karsitlik >= 5.1 */
 #cv-form.mcv-ek { --mcv-baslik: #1f6fa8; }
@@ -9334,8 +9343,66 @@ if (socialMediaSection) {
                 document.getElementById('preview-overlay').style.display = 'flex'; // olcum icin once gorunur
                 try { window.mcvYanFoto(cvContent); } catch (e) {} // MCV_MODERN_YAN_FOTO: onizleme = PDF
                 document.getElementById('preview-overlay').style.display = 'flex';
+                window.mcvSablonSecimi();
             });
             
+            // MCV_SABLON_SECIMI (28.12, kurucu karari): hangi sablonda yazildigi onemli degil; onizlemede Standart, Klasik, Modern (ve secili olan)
+            // sayfa sayisiyla sunulur, secilende sonraki sayfaya gecen bolumler yazilir. Sablonu yalniz kullanici degistirir.
+            window.mcvSablonSecimi = (function () {
+                const M = {"tr": {"s": ["{n} sayfa"], "bas": "Şablonu seçin. Yazdıklarınız aynen taşınır.", "gec": "Sonraki sayfaya geçenler: {b}.", "tek": "Hepsi tek sayfaya sığıyor."}, "en": {"s": ["{n} page", "{n} pages"], "bas": "Choose a template. Everything you wrote carries over.", "gec": "Continues on the next page: {b}.", "tek": "Everything fits on one page."}, "de": {"s": ["{n} Seite", "{n} Seiten"], "bas": "Wählen Sie eine Vorlage. Ihre Angaben werden unverändert übernommen.", "gec": "Auf der nächsten Seite: {b}.", "tek": "Alles passt auf eine Seite."}, "fr": {"s": ["{n} page", "{n} pages"], "bas": "Choisissez un modèle. Vos informations sont reprises telles quelles.", "gec": "Sur la page suivante : {b}.", "tek": "Tout tient sur une page."}, "es": {"s": ["{n} página", "{n} páginas"], "bas": "Elige una plantilla. Lo que has escrito se conserva tal cual.", "gec": "En la página siguiente: {b}.", "tek": "Todo cabe en una página."}, "it": {"s": ["{n} pagina", "{n} pagine"], "bas": "Scegli un modello. Quello che hai scritto resta invariato.", "gec": "Nella pagina successiva: {b}.", "tek": "Tutto sta in una pagina."}, "pt": {"s": ["{n} página", "{n} páginas"], "bas": "Escolha um modelo. O que você escreveu é mantido sem alterações.", "gec": "Na página seguinte: {b}.", "tek": "Tudo cabe em uma página."}, "ru": {"s": ["{n} страница", "{n} страницы", "{n} страниц"], "bas": "Выберите шаблон. Всё написанное сохранится без изменений.", "gec": "На следующей странице: {b}.", "tek": "Всё помещается на одной странице."}, "ar": {"s": ["صفحة واحدة", "صفحتان", "{n} صفحات"], "bas": "اختر قالبًا. تنتقل بياناتك كما هي دون تغيير.", "gec": "في الصفحة التالية: {b}.", "tek": "كل المحتوى في صفحة واحدة."}, "zh": {"s": ["{n} 页"], "bas": "请选择模板，您填写的内容会原样保留。", "gec": "转到下一页的内容：{b}。", "tek": "全部内容在一页内。"}, "ja": {"s": ["{n}ページ"], "bas": "テンプレートを選べます。入力した内容はそのまま引き継がれます。", "gec": "次のページに続く項目：{b}。", "tek": "すべて1ページに収まっています。"}};
+                let sira = 0, odakla = false, gelen = null; // gelen: onizleme hangi sablonla acildi (listede kalir)
+                const dugme = t => document.querySelector('#tpl-buttons .tpl-btn[data-tpl="' + t + '"]');
+                function sayfa(m, n) {
+                    const s = m.s; let i = n === 1 ? 0 : 1;
+                    if (m === M.ru) i = n % 10 === 1 && n % 100 !== 11 ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2);
+                    else if (m === M.ar) i = n === 1 ? 0 : n === 2 ? 1 : 2;
+                    return s[Math.min(i, s.length - 1)].replace('{n}', n);
+                }
+                async function sec(t) { // kullanicinin formdaki sablon dugmesine basmasiyla ayni
+                    sira++; if (window.__mcvOlcIs) await window.__mcvOlcIs;
+                    if (t !== (window.currentCvTemplate || '')) { const b = dugme(t); if (b) b.click(); }
+                    odakla = true; document.getElementById('preview-cv').click();
+                }
+                return async function () {
+                    const no = ++sira, odak = odakla, tpl = window.currentCvTemplate || ''; odakla = false; if (!odak || gelen === null) gelen = tpl;
+                    const eski = document.getElementById('mcv-sablon-sec'); if (eski) eski.remove();
+                    const m = M[(document.getElementById('language-select') || {}).value] || M.en;
+                    const liste = ['tpl-top', 'tpl-classic', '']; [gelen, tpl].forEach(t => { if (liste.indexOf(t) === -1) liste.unshift(t); });
+                    const k = document.createElement('div'); k.id = 'mcv-sablon-sec';
+                    const bas = document.createElement('p'); bas.id = 'mcv-sec-bas'; bas.textContent = m.bas;
+                    const grup = document.createElement('div'); grup.className = 'mcv-sec-dugme'; grup.setAttribute('role', 'group'); grup.setAttribute('aria-labelledby', 'mcv-sec-bas');
+                    const bilgi = document.createElement('p'); bilgi.setAttribute('role', 'status'); bilgi.textContent = '\u00a0';
+                    const yer = {};
+                    liste.forEach(t => {
+                        const b = document.createElement('button'), n = document.createElement('span'), d = dugme(t);
+                        b.type = 'button'; b.dataset.tpl = t; b.setAttribute('aria-pressed', String(t === tpl)); b.append(d ? d.textContent.trim() : t, n);
+                        b.addEventListener('click', () => sec(t)); grup.appendChild(b); yer[t] = n;
+                    });
+                    k.append(bas, grup, bilgi); document.getElementById('preview-content').before(k);
+                    if (odak) grup.querySelector('[aria-pressed="true"]').focus({preventScroll: true});
+                    const acik = () => no === sira && document.getElementById('preview-overlay').style.display !== 'none';
+                    if (window.__mcvOlcIs) await window.__mcvOlcIs;
+                    if (!acik()) return;
+                    let birak; window.__mcvOlcIs = new Promise(r => { birak = r; });
+                    try {
+                        for (const t of [tpl].concat(liste.filter(x => x !== tpl))) {
+                            if (!acik()) break;
+                            let o = null;
+                            if (t === tpl) o = await generateCvPdf(false, true);
+                            else {
+                                window.__mcvDeneme = true; // deneme gecisi kaydedilmez
+                                try { window.applyCvTemplate(t); o = await generateCvPdf(false, true); }
+                                finally { if ((window.currentCvTemplate || '') === t) window.applyCvTemplate(tpl); window.__mcvDeneme = false; }
+                            }
+                            if (!o) continue;
+                            yer[t].textContent = sayfa(m, o.sayfa);
+                            if (t === tpl) bilgi.textContent = o.sayfa === 1 ? m.tek : m.gec.replace('{b}', o.basliklar.join(m === M.ar ? '، ' : m === M.zh || m === M.ja ? '、' : ', '));
+                        }
+                    } catch (e) { console.error('Sablon secimi:', e); }
+                    finally { window.__mcvOlcIs = null; birak(); }
+                };
+            })();
+
             // Sağ sütundaki içeriği, sayfaya sığan en küçük "bölünemez" parçalara
             // (blok) ayırır. Her blok ya bölünmez tek bir öğe (Hakkımda) ya da bir
             // section'ın başlığı+ilk maddesi, ya da o section'ın sonraki tek bir maddesidir.
@@ -9437,7 +9504,7 @@ if (socialMediaSection) {
                         blocks.push({ elements: [items[i]], sectionId: cfg.sectionId, titleEl: title, isHeaderBlock: false });
                     }
                 });
-                const topRow = document.getElementById('tpl-top-row');
+                const topRow = document.getElementById('cv-form').querySelector('#tpl-top-row');
                 if (topRow && topRow.closest('.right-column') && getComputedStyle(topRow).display !== 'none') {
                     blocks.push({ elements: [topRow], sectionId: 'tpl-top-row', titleEl: null, isHeaderBlock: false });
                 }
@@ -9509,13 +9576,15 @@ if (socialMediaSection) {
             // Hem "PDF İndir" hem "Paylaş" butonu bu fonksiyonu kullanır.
             // İçerik bir sayfaya sığmazsa otomatik olarak 2. (ve gerekirse daha
             // fazla) sayfaya geçer; her sayfada fotoğraf/isim sütunu tekrar gösterilir.
-            function generateCvPdf(__fontReady) {
+            function generateCvPdf(__fontReady, __olc) { // __olc: PDF cizilmez, {sayfa, basliklar} doner
+                if (!__olc && window.__mcvOlcIs) return window.__mcvOlcIs.then(() => generateCvPdf(__fontReady)); // olcum surerken form gecici degisiktir
                 if (!__fontReady && window.isJapaneseMode && window.isJapaneseMode() && window.ensureJpFont
                     && window.currentCvTemplate !== 'tpl-rirekisho') {
                     const formText = (document.getElementById('cv-form') || document.body).textContent;
-                    return window.ensureJpFont(formText).then(() => generateCvPdf(true));
+                    return window.ensureJpFont(formText).then(() => generateCvPdf(true, __olc));
                 }
                 if (window.currentCvTemplate === 'tpl-rirekisho' && window.buildRirekishoPdf) {
+                    if (__olc) return Promise.resolve(null);
                     return window.buildRirekishoPdf();
                 }
                 return new Promise((resolve, reject) => {
@@ -9533,14 +9602,15 @@ if (socialMediaSection) {
                     __gecissiz.textContent = '#cv-form, #cv-form *, #cv-form *::before, #cv-form *::after { transition: none !important; animation: none !important; }';
                     document.head.appendChild(__gecissiz);
 
-                    const originalButtons = document.querySelectorAll('.buttons-inline, .add-btn, .remove-btn, #delAvatar, #avatarPanControls');
+                    const __kok = __olc ? document.getElementById('cv-form') : document, __olcum = {}; // olcumde onizleme kopyasina dokunulmaz
+                    const originalButtons = __kok.querySelectorAll('.buttons-inline, .add-btn, .remove-btn, #delAvatar, #avatarPanControls');
                     const originalDisplay = [];
                     originalButtons.forEach(button => {
                         originalDisplay.push(button.style.display);
                         button.style.display = 'none';
                     });
 
-                    const sectionDescriptions = document.querySelectorAll('.section-description');
+                    const sectionDescriptions = __kok.querySelectorAll('.section-description');
                     sectionDescriptions.forEach(desc => { desc.style.display = 'none'; });
 
                     hideEmptyFieldsForPDF();
@@ -9567,7 +9637,7 @@ if (socialMediaSection) {
                         });
                         sectionDescriptions.forEach(desc => { desc.style.display = 'block'; });
                         cvForm.classList.remove('pdf-mode');
-                        document.querySelectorAll('.hidden-in-pdf').forEach(el => {
+                        __kok.querySelectorAll('.hidden-in-pdf').forEach(el => {
                             el.classList.remove('hidden-in-pdf');
                         });
                         rightColumn.style.paddingTop = originalPaddingTop;
@@ -9675,6 +9745,19 @@ if (socialMediaSection) {
                                 }
                             }
 
+                            if (__olc) { // yalniz olcum: cizim yok
+                                __olcum.sayfa = pageIndex + 1; __olcum.basliklar = __olcum.basliklar || [];
+                                if (pageIndex > 0) rightColumn.querySelectorAll('.section-title, #tpl-top-row .personal-info-label').forEach(e => {
+                                    const t = e.offsetHeight > 0 && getComputedStyle(e).visibility !== 'hidden' ? e.textContent.trim() : '';
+                                    if (t && __olcum.basliklar.indexOf(t) === -1) __olcum.basliklar.push(t);
+                                });
+                                hiddenOverflow.forEach(el => { el.style.display = el.dataset.__pdfPagOverflow || ''; delete el.dataset.__pdfPagOverflow; });
+                                hiddenBefore.forEach(el => { el.style.display = el.dataset.__pdfPagPrev || ''; delete el.dataset.__pdfPagPrev; });
+                                pageIndex++;
+                                if (splitIdx === -1) break;
+                                startIndex = splitIdx; continue;
+                            }
+
                             const __runs = [], __baglar = [];
                             const canvas = await captureCvForm(cvForm, function (c) { try { Array.prototype.push.apply(__baglar, mcvSosyalBaglar(c.ownerDocument || c)); } catch (e) { console.error('PDF baglantisi:', e); } Array.prototype.push.apply(__runs, mcvMetinKonumlari(c)); if (window.__mcvMetinAktif) { try { __metinOlcum[pageIndex] = mcvMetinOlc(c); } catch (e) { console.error('Metin PDF olcumu:', e); __metinOlcum[pageIndex] = null; } } });
                             __sayfaKonum.push(__runs);
@@ -9714,6 +9797,7 @@ if (socialMediaSection) {
                         }
                     })().then(async () => {
                         restoreDom();
+                        if (__olc) { window.__mcvMetinAktif = false; resolve(__olcum); return; }
                         // Görünmez metin katmanı: görsel aynı kalır, ama PDF artık
                         // seçilebilir/aranabilir/ATS-taranabilir gerçek metin de içeriyor.
                         // Üretilen tüm sayfalara otomatik olarak yayılır.
@@ -11508,6 +11592,14 @@ function saveCV() {
     .preview-container { background: var(--pv-bg, #fff); }
     .preview-container .preview-header h2 { color: var(--pv-accent, inherit); }
     .preview-container .close-preview { background: var(--pv-accent, #e74c3c); }
+    /* MCV_SABLON_SECIMI: onizlemede sablon + sayfa sayisi */
+    #mcv-sablon-sec { position: sticky; left: 0; box-sizing: border-box; width: min(794px, calc(95vw - 50px)); margin: 14px 0; padding: 12px 16px; background: #eef5fa; color: #1a1a1a; border-inline-start: 4px solid #1f6fa8; border-radius: 4px; font-size: 15px; line-height: 1.45; text-align: start; }
+    #mcv-sablon-sec p { margin: 0; color: #1a1a1a; }
+    #mcv-sablon-sec .mcv-sec-dugme { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    #mcv-sablon-sec button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; width: auto; margin: 0; flex: 1 1 auto; min-width: 84px; min-height: 54px; padding: 6px 8px; border: 2px solid #1f6fa8; border-radius: 6px; background: #fff; color: #1f6fa8; font: inherit; font-weight: 600; cursor: pointer; }
+    #mcv-sablon-sec button span { display: block; min-height: 1.45em; font-size: 14px; font-weight: 400; }
+    #mcv-sablon-sec button[aria-pressed="true"] { background: #1f6fa8; color: #fff; }
+    #mcv-sablon-sec button:focus-visible { outline: 3px solid #1a1a1a; outline-offset: 2px; }
     .preview-overlay { background: var(--pv-backdrop, rgba(0,0,0,0.9)); }
     </style>
     <style data-buton-boyut>
@@ -11650,9 +11742,10 @@ function saveCV() {
         function update(input) {
             var m = mgr(); if (!m) return;
             var b = boxFor(input); if (!b) return;
-            if (input.classList.contains('empty-field')) { b.style.display = 'none'; return; }
+            // 28.12: kayitli CV yuklenince de 'input' olayi geliyor; oneri dokunulmadan acilip hic kapanmiyordu. Yalniz yazilan alanda goster.
+            if (document.activeElement !== input || input.classList.contains('empty-field')) { b.style.display = 'none'; return; }
             var v = input.textContent.trim(), c = m.toCanonical(input.getAttribute('data-type'), v);
-            if (!c || c === v) { b.style.display = 'none'; b.removeAttribute('data-value'); return; }
+            if (!c || c.replace(/^https:\/\//, '') === v.replace(/^https?:\/\//i, '')) { b.style.display = 'none'; b.removeAttribute('data-value'); return; } // yazilanin aynisi onerilmez
             b.setAttribute('data-value', c);
             b.innerHTML = '';
             var row = document.createElement('div'); row.setAttribute('role', 'option');
@@ -11814,9 +11907,18 @@ function saveCV() {
         var sonKutuDokunma = 0;
         document.addEventListener('pointerdown', function (e) { if (e.target && e.target.closest && e.target.closest('.mcv-help')) sonKutuDokunma = Date.now(); }, true);
         document.addEventListener('focusout', function () { setTimeout(function () {
-            if (Date.now() - sonKutuDokunma < 2500) return; // telefonda seçim listesi açılınca odak geçici olarak kaybolur
-            var a = document.activeElement; if (!a || !a.matches || (!kindOf(a) && !a.closest('.mcv-help'))) removeHelp();
+            var kalan = 2500 - (Date.now() - sonKutuDokunma); // telefonda seçim listesi açılınca odak geçici olarak kaybolur; süre dolunca yeniden bak
+            if (kalan > 0) setTimeout(odakYoksaKapat, kalan + 50); else odakYoksaKapat();
         }, 0); });
+        function odakYoksaKapat() {
+            if (Date.now() - sonKutuDokunma < 2500) return setTimeout(odakYoksaKapat, 2550 - (Date.now() - sonKutuDokunma));
+            var a = document.activeElement; if (!a || !a.matches || (!kindOf(a) && !a.closest('.mcv-help'))) removeHelp();
+        }
+        // 28.12: telefonda klavye kapatilinca alan odakta kaliyor, aciklama acik kaliyordu. Oneri dugmeleri olan kutu (meslege gore) acik kalir.
+        if (window.visualViewport) { var vvH = visualViewport.height, vvW = visualViewport.width; visualViewport.addEventListener('resize', function () {
+            var artis = visualViewport.height - vvH, ayniEn = Math.abs(visualViewport.width - vvW) < 2; vvH = visualViewport.height; vvW = visualViewport.width;
+            if (ayniEn && artis > 120 && Date.now() - sonKutuDokunma > 2500 && !document.querySelector('.mcv-help .mcv-oneri')) removeHelp();
+        }); }
         document.addEventListener('pointerdown', function (e) {
             // kutu dışına ve yardım alanları dışına dokununca kapat
             var t = e.target; if (!t || !t.closest || t.closest('.mcv-help') || (t.matches && kindOf(t)) || t.closest('#about-text, .item-description, .skill-item, .title-item .personal-info-value')) return;
@@ -12356,7 +12458,7 @@ function saveCV() {
         (function (on) {
             var soc = form.querySelector('.personal-info-item[data-field="social-media"]');
             var pi = document.getElementById('personal-info-section');
-            var row = document.getElementById('tpl-top-row');
+            var row = form.querySelector('#tpl-top-row'); // yalniz formdaki: onizleme kopyasindaki ayni kimlikli satir alinip Diller/Sosyal Medya ikilesiyordu (28.12)
             if (!lang || !right || !soc || !pi) return;
             if (on) {
                 if (!row) { row = document.createElement('div'); row.id = 'tpl-top-row'; }
@@ -12374,7 +12476,7 @@ function saveCV() {
         syncButtons(name);
         var changed = (window.currentCvTemplate || '') !== name;
         window.currentCvTemplate = name;
-        if (changed && window.autoSaveManager && window.autoSaveManager.debouncedSave) {
+        if (changed && !window.__mcvDeneme && window.autoSaveManager && window.autoSaveManager.debouncedSave) {
             window.autoSaveManager.debouncedSave();
         }
     }
