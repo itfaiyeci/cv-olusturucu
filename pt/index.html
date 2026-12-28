@@ -11724,7 +11724,8 @@ function saveCV() {
         function update(input) {
             var m = mgr(); if (!m) return;
             var b = boxFor(input); if (!b) return;
-            if (input.classList.contains('empty-field')) { b.style.display = 'none'; return; }
+            // 28.12: kayitli CV yuklenince de 'input' olayi geliyor; oneri dokunulmadan acilip hic kapanmiyordu. Yalniz yazilan alanda goster.
+            if (document.activeElement !== input || input.classList.contains('empty-field')) { b.style.display = 'none'; return; }
             var v = input.textContent.trim(), c = m.toCanonical(input.getAttribute('data-type'), v);
             if (!c || c === v) { b.style.display = 'none'; b.removeAttribute('data-value'); return; }
             b.setAttribute('data-value', c);
@@ -11888,9 +11889,18 @@ function saveCV() {
         var sonKutuDokunma = 0;
         document.addEventListener('pointerdown', function (e) { if (e.target && e.target.closest && e.target.closest('.mcv-help')) sonKutuDokunma = Date.now(); }, true);
         document.addEventListener('focusout', function () { setTimeout(function () {
-            if (Date.now() - sonKutuDokunma < 2500) return; // telefonda seçim listesi açılınca odak geçici olarak kaybolur
-            var a = document.activeElement; if (!a || !a.matches || (!kindOf(a) && !a.closest('.mcv-help'))) removeHelp();
+            var kalan = 2500 - (Date.now() - sonKutuDokunma); // telefonda seçim listesi açılınca odak geçici olarak kaybolur; süre dolunca yeniden bak
+            if (kalan > 0) setTimeout(odakYoksaKapat, kalan + 50); else odakYoksaKapat();
         }, 0); });
+        function odakYoksaKapat() {
+            if (Date.now() - sonKutuDokunma < 2500) return setTimeout(odakYoksaKapat, 2550 - (Date.now() - sonKutuDokunma));
+            var a = document.activeElement; if (!a || !a.matches || (!kindOf(a) && !a.closest('.mcv-help'))) removeHelp();
+        }
+        // 28.12: telefonda klavye kapatilinca alan odakta kaliyor, aciklama acik kaliyordu. Oneri dugmeleri olan kutu (meslege gore) acik kalir.
+        if (window.visualViewport) { var vvH = visualViewport.height, vvW = visualViewport.width; visualViewport.addEventListener('resize', function () {
+            var artis = visualViewport.height - vvH, ayniEn = Math.abs(visualViewport.width - vvW) < 2; vvH = visualViewport.height; vvW = visualViewport.width;
+            if (ayniEn && artis > 120 && Date.now() - sonKutuDokunma > 2500 && !document.querySelector('.mcv-help .mcv-oneri')) removeHelp();
+        }); }
         document.addEventListener('pointerdown', function (e) {
             // kutu dışına ve yardım alanları dışına dokununca kapat
             var t = e.target; if (!t || !t.closest || t.closest('.mcv-help') || (t.matches && kindOf(t)) || t.closest('#about-text, .item-description, .skill-item, .title-item .personal-info-value')) return;
