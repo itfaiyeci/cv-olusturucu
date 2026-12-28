@@ -9316,61 +9316,64 @@ if (socialMediaSection) {
                 document.getElementById('preview-overlay').style.display = 'flex'; // olcum icin once gorunur
                 try { window.mcvYanFoto(cvContent); } catch (e) {} // MCV_MODERN_YAN_FOTO: onizleme = PDF
                 document.getElementById('preview-overlay').style.display = 'flex';
-                window.mcvSonSayfaNotu();
+                window.mcvSablonSecimi();
             });
             
-            // MCV_SON_SAYFA_NOTU (28.12, kurucu karari): son sayfanin ucte birinden azi doluysa ve ayni bilgiler Modern'de daha az
-            // sayfa tutuyorsa onizlemede bilgi verilir. CV'ye dokunulmaz; sablonu yalniz kullanici degistirir, yazilanlar tasinir.
-            window.mcvSonSayfaNotu = (function () {
-                const M = {"tr": {"s": ["{n} sayfa"], "son": "Son sayfada yalnız şunlar var: {b}.", "ayni": "Yazdıklarınız aynen taşınır, seçim sizin.", "oldu": "Yazdıklarınız aynen taşındı, seçim sizin.", "git": "Göster: {t}", "don": "Geri dön: {t}"}, "en": {"s": ["{n} page", "{n} pages"], "son": "The last page contains only: {b}.", "ayni": "Everything you wrote carries over. The choice is yours.", "oldu": "Everything you wrote has carried over. The choice is yours.", "git": "Show: {t}", "don": "Go back to: {t}"}, "de": {"s": ["{n} Seite", "{n} Seiten"], "son": "Auf der letzten Seite steht nur: {b}.", "ayni": "Ihre Angaben werden unverändert übernommen. Sie entscheiden.", "oldu": "Ihre Angaben wurden unverändert übernommen. Sie entscheiden.", "git": "Anzeigen: {t}", "don": "Zurück zu: {t}"}, "fr": {"s": ["{n} page", "{n} pages"], "son": "La dernière page contient seulement : {b}.", "ayni": "Vos informations sont reprises telles quelles. À vous de choisir.", "oldu": "Vos informations ont été reprises telles quelles. À vous de choisir.", "git": "Afficher : {t}", "don": "Revenir à : {t}"}, "es": {"s": ["{n} página", "{n} páginas"], "son": "En la última página solo hay: {b}.", "ayni": "Lo que has escrito se conserva tal cual. Tú eliges.", "oldu": "Lo que has escrito se ha conservado tal cual. Tú eliges.", "git": "Ver: {t}", "don": "Volver a: {t}"}, "it": {"s": ["{n} pagina", "{n} pagine"], "son": "Nell'ultima pagina c'è solo: {b}.", "ayni": "Quello che hai scritto resta invariato. La scelta è tua.", "oldu": "Quello che hai scritto è rimasto invariato. La scelta è tua.", "git": "Mostra: {t}", "don": "Torna a: {t}"}, "pt": {"s": ["{n} página", "{n} páginas"], "son": "A última página contém apenas: {b}.", "ayni": "O que você escreveu é mantido sem alterações. A escolha é sua.", "oldu": "O que você escreveu foi mantido sem alterações. A escolha é sua.", "git": "Mostrar: {t}", "don": "Voltar para: {t}"}, "ru": {"s": ["{n} страница", "{n} страницы", "{n} страниц"], "son": "На последней странице только: {b}.", "ayni": "Всё написанное сохранится без изменений. Выбор за вами.", "oldu": "Всё написанное сохранилось без изменений. Выбор за вами.", "git": "Показать: {t}", "don": "Вернуться: {t}"}, "ar": {"s": ["صفحة واحدة", "صفحتان", "{n} صفحات"], "son": "الصفحة الأخيرة تحتوي فقط على: {b}.", "ayni": "تنتقل بياناتك كما هي دون تغيير، والاختيار لك.", "oldu": "انتقلت بياناتك كما هي دون تغيير، والاختيار لك.", "git": "عرض: {t}", "don": "العودة إلى: {t}"}, "zh": {"s": ["{n} 页"], "son": "最后一页只有：{b}。", "ayni": "您填写的内容会原样保留，由您决定。", "oldu": "您填写的内容已原样保留，由您决定。", "git": "查看：{t}", "don": "返回：{t}"}, "ja": {"s": ["{n}ページ"], "son": "最後のページの内容は次の項目だけです：{b}。", "ayni": "入力した内容はそのまま引き継がれます。どちらにするかはお選びください。", "oldu": "入力した内容はそのまま引き継がれました。どちらにするかはお選びください。", "git": "表示：{t}", "don": "戻る：{t}"}};
-                let sira = 0, geri = null; // geri: kullanicinin geldigi sablon {tpl, n}
-                const ad = t => { const b = document.querySelector('#tpl-buttons .tpl-btn[data-tpl="' + t + '"]'); return b ? b.textContent.trim() : t; };
-                const metin = () => M[(document.getElementById('language-select') || {}).value] || M.en;
+            // MCV_SABLON_SECIMI (28.12, kurucu karari): hangi sablonda yazildigi onemli degil; onizlemede Standart, Klasik, Modern (ve secili olan)
+            // sayfa sayisiyla sunulur, secilende sonraki sayfaya gecen bolumler yazilir. Sablonu yalniz kullanici degistirir.
+            window.mcvSablonSecimi = (function () {
+                const M = {"tr": {"s": ["{n} sayfa"], "bas": "Şablonu seçin. Yazdıklarınız aynen taşınır.", "gec": "Sonraki sayfaya geçenler: {b}.", "tek": "Hepsi tek sayfaya sığıyor."}, "en": {"s": ["{n} page", "{n} pages"], "bas": "Choose a template. Everything you wrote carries over.", "gec": "Continues on the next page: {b}.", "tek": "Everything fits on one page."}, "de": {"s": ["{n} Seite", "{n} Seiten"], "bas": "Wählen Sie eine Vorlage. Ihre Angaben werden unverändert übernommen.", "gec": "Auf der nächsten Seite: {b}.", "tek": "Alles passt auf eine Seite."}, "fr": {"s": ["{n} page", "{n} pages"], "bas": "Choisissez un modèle. Vos informations sont reprises telles quelles.", "gec": "Sur la page suivante : {b}.", "tek": "Tout tient sur une page."}, "es": {"s": ["{n} página", "{n} páginas"], "bas": "Elige una plantilla. Lo que has escrito se conserva tal cual.", "gec": "En la página siguiente: {b}.", "tek": "Todo cabe en una página."}, "it": {"s": ["{n} pagina", "{n} pagine"], "bas": "Scegli un modello. Quello che hai scritto resta invariato.", "gec": "Nella pagina successiva: {b}.", "tek": "Tutto sta in una pagina."}, "pt": {"s": ["{n} página", "{n} páginas"], "bas": "Escolha um modelo. O que você escreveu é mantido sem alterações.", "gec": "Na página seguinte: {b}.", "tek": "Tudo cabe em uma página."}, "ru": {"s": ["{n} страница", "{n} страницы", "{n} страниц"], "bas": "Выберите шаблон. Всё написанное сохранится без изменений.", "gec": "На следующей странице: {b}.", "tek": "Всё помещается на одной странице."}, "ar": {"s": ["صفحة واحدة", "صفحتان", "{n} صفحات"], "bas": "اختر قالبًا. تنتقل بياناتك كما هي دون تغيير.", "gec": "في الصفحة التالية: {b}.", "tek": "كل المحتوى في صفحة واحدة."}, "zh": {"s": ["{n} 页"], "bas": "请选择模板，您填写的内容会原样保留。", "gec": "转到下一页的内容：{b}。", "tek": "全部内容在一页内。"}, "ja": {"s": ["{n}ページ"], "bas": "テンプレートを選べます。入力した内容はそのまま引き継がれます。", "gec": "次のページに続く項目：{b}。", "tek": "すべて1ページに収まっています。"}};
+                let sira = 0, odakla = false, gelen = null; // gelen: onizleme hangi sablonla acildi (listede kalir)
+                const dugme = t => document.querySelector('#tpl-buttons .tpl-btn[data-tpl="' + t + '"]');
                 function sayfa(m, n) {
                     const s = m.s; let i = n === 1 ? 0 : 1;
-                    if (s === M.ru.s) i = n % 10 === 1 && n % 100 !== 11 ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2);
-                    else if (s === M.ar.s) i = n === 1 ? 0 : n === 2 ? 1 : 2;
+                    if (m === M.ru) i = n % 10 === 1 && n % 100 !== 11 ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2);
+                    else if (m === M.ar) i = n === 1 ? 0 : n === 2 ? 1 : 2;
                     return s[Math.min(i, s.length - 1)].replace('{n}', n);
                 }
-                const satir = (m, t, n) => ad(t) + (m === M.zh || m === M.ja ? '：' : m === M.fr ? ' : ' : ': ') + sayfa(m, n) + (m === M.zh || m === M.ja ? '。' : '.');
-                function kaldir() { const e = document.getElementById('mcv-son-sayfa'); if (e) e.remove(); }
-                function yaz(satirlar, dugme, tikla, odak) {
-                    kaldir();
-                    const k = document.createElement('div'); k.id = 'mcv-son-sayfa'; k.setAttribute('role', 'status');
-                    document.getElementById('preview-content').before(k);
-                    satirlar.forEach(([kalin, duz]) => { const p = document.createElement('p'), b = document.createElement('strong'); b.textContent = kalin; p.append(b, ' ' + duz); k.appendChild(p); });
-                    const d = document.createElement('button'); d.type = 'button'; d.textContent = dugme; d.addEventListener('click', tikla); k.appendChild(d);
-                    if (odak) d.focus({preventScroll: true});
+                async function sec(t) { // kullanicinin formdaki sablon dugmesine basmasiyla ayni
+                    sira++; if (window.__mcvOlcIs) await window.__mcvOlcIs;
+                    if (t !== (window.currentCvTemplate || '')) { const b = dugme(t); if (b) b.click(); }
+                    odakla = true; document.getElementById('preview-cv').click();
                 }
-                function sec(t) { // kullanicinin kendi secimi gibi: ayni dugme, ayni kayit
-                    const b = document.querySelector('#tpl-buttons .tpl-btn[data-tpl="' + t + '"]'); if (b) b.click();
-                    document.getElementById('preview-cv').click();
-                }
-                async function calis() {
-                    const no = ++sira, donus = geri, tpl = window.currentCvTemplate || ''; geri = null; kaldir();
+                return async function () {
+                    const no = ++sira, odak = odakla, tpl = window.currentCvTemplate || ''; odakla = false; if (!odak || gelen === null) gelen = tpl;
+                    const eski = document.getElementById('mcv-sablon-sec'); if (eski) eski.remove();
+                    const m = M[(document.getElementById('language-select') || {}).value] || M.en;
+                    const liste = ['tpl-top', 'tpl-classic', '']; [gelen, tpl].forEach(t => { if (liste.indexOf(t) === -1) liste.unshift(t); });
+                    const k = document.createElement('div'); k.id = 'mcv-sablon-sec';
+                    const bas = document.createElement('p'); bas.id = 'mcv-sec-bas'; bas.textContent = m.bas;
+                    const grup = document.createElement('div'); grup.className = 'mcv-sec-dugme'; grup.setAttribute('role', 'group'); grup.setAttribute('aria-labelledby', 'mcv-sec-bas');
+                    const bilgi = document.createElement('p'); bilgi.setAttribute('role', 'status'); bilgi.textContent = '\u00a0';
+                    const yer = {};
+                    liste.forEach(t => {
+                        const b = document.createElement('button'), n = document.createElement('span'), d = dugme(t);
+                        b.type = 'button'; b.dataset.tpl = t; b.setAttribute('aria-pressed', String(t === tpl)); b.append(d ? d.textContent.trim() : t, n);
+                        b.addEventListener('click', () => sec(t)); grup.appendChild(b); yer[t] = n;
+                    });
+                    k.append(bas, grup, bilgi); document.getElementById('preview-content').before(k);
+                    if (odak) grup.querySelector('[aria-pressed="true"]').focus({preventScroll: true});
                     const acik = () => no === sira && document.getElementById('preview-overlay').style.display !== 'none';
                     if (window.__mcvOlcIs) await window.__mcvOlcIs;
                     if (!acik()) return;
                     let birak; window.__mcvOlcIs = new Promise(r => { birak = r; });
                     try {
-                        const m = metin(), a = await generateCvPdf(false, true);
-                        if (!a || !acik()) return;
-                        if (donus && tpl === '' ) {
-                            yaz([[satir(m, tpl, a.sayfa), ''], [satir(m, donus.tpl, donus.n), m.oldu]], m.don.replace('{t}', ad(donus.tpl)), () => sec(donus.tpl), true);
-                            return;
+                        for (const t of [tpl].concat(liste.filter(x => x !== tpl))) {
+                            if (!acik()) break;
+                            let o = null;
+                            if (t === tpl) o = await generateCvPdf(false, true);
+                            else {
+                                window.__mcvDeneme = true; // deneme gecisi kaydedilmez
+                                try { window.applyCvTemplate(t); o = await generateCvPdf(false, true); }
+                                finally { if ((window.currentCvTemplate || '') === t) window.applyCvTemplate(tpl); window.__mcvDeneme = false; }
+                            }
+                            if (!o) continue;
+                            yer[t].textContent = sayfa(m, o.sayfa);
+                            if (t === tpl) bilgi.textContent = o.sayfa === 1 ? m.tek : m.gec.replace('{b}', o.basliklar.join(m === M.ar ? '، ' : m === M.zh || m === M.ja ? '、' : ', '));
                         }
-                        if (tpl === '' || a.sayfa < 2 || a.dolu >= 1 / 3 || !a.basliklar.length) return;
-                        let y = null;
-                        window.__mcvDeneme = true; // deneme gecisi kaydedilmez
-                        try { window.applyCvTemplate(''); y = await generateCvPdf(false, true); }
-                        finally { if ((window.currentCvTemplate || '') === '') window.applyCvTemplate(tpl); window.__mcvDeneme = false; }
-                        if (!y || y.sayfa >= a.sayfa || !acik()) return;
-                        yaz([[satir(m, tpl, a.sayfa), m.son.replace('{b}', a.basliklar.join(m === M.ar ? '، ' : m === M.zh || m === M.ja ? '、' : ', '))], [satir(m, '', y.sayfa), m.ayni]],
-                            m.git.replace('{t}', ad('')), () => { geri = {tpl: tpl, n: a.sayfa}; sec(''); });
-                    } catch (e) { console.error('Son sayfa notu:', e); }
+                    } catch (e) { console.error('Sablon secimi:', e); }
                     finally { window.__mcvOlcIs = null; birak(); }
-                }
-                return calis;
+                };
             })();
 
             // Sağ sütundaki içeriği, sayfaya sığan en küçük "bölünemez" parçalara
@@ -9546,7 +9549,7 @@ if (socialMediaSection) {
             // Hem "PDF İndir" hem "Paylaş" butonu bu fonksiyonu kullanır.
             // İçerik bir sayfaya sığmazsa otomatik olarak 2. (ve gerekirse daha
             // fazla) sayfaya geçer; her sayfada fotoğraf/isim sütunu tekrar gösterilir.
-            function generateCvPdf(__fontReady, __olc) { // __olc: PDF cizilmez, {sayfa, dolu, basliklar} doner
+            function generateCvPdf(__fontReady, __olc) { // __olc: PDF cizilmez, {sayfa, basliklar} doner
                 if (!__olc && window.__mcvOlcIs) return window.__mcvOlcIs.then(() => generateCvPdf(__fontReady)); // olcum surerken form gecici degisiktir
                 if (!__fontReady && window.isJapaneseMode && window.isJapaneseMode() && window.ensureJpFont
                     && window.currentCvTemplate !== 'tpl-rirekisho') {
@@ -9716,11 +9719,11 @@ if (socialMediaSection) {
                             }
 
                             if (__olc) { // yalniz olcum: cizim yok
-                                const __ust = rightColumn.getBoundingClientRect().top + (parseFloat(getComputedStyle(rightColumn).paddingTop) || 0); let __alt = __ust;
-                                blocks.forEach(b => b.elements.forEach(el => { if (getComputedStyle(el).display !== 'none') __alt = Math.max(__alt, el.getBoundingClientRect().bottom); }));
-                                __olcum.sayfa = pageIndex + 1;
-                                __olcum.dolu = (__alt - __ust) / Math.max(1, budgetBottom - __ust);
-                                __olcum.basliklar = [...new Set([...rightColumn.querySelectorAll('.section-title, #tpl-top-row .personal-info-label')].filter(e => e.offsetHeight > 0 && getComputedStyle(e).visibility !== 'hidden').map(e => e.textContent.trim()).filter(Boolean))];
+                                __olcum.sayfa = pageIndex + 1; __olcum.basliklar = __olcum.basliklar || [];
+                                if (pageIndex > 0) rightColumn.querySelectorAll('.section-title, #tpl-top-row .personal-info-label').forEach(e => {
+                                    const t = e.offsetHeight > 0 && getComputedStyle(e).visibility !== 'hidden' ? e.textContent.trim() : '';
+                                    if (t && __olcum.basliklar.indexOf(t) === -1) __olcum.basliklar.push(t);
+                                });
                                 hiddenOverflow.forEach(el => { el.style.display = el.dataset.__pdfPagOverflow || ''; delete el.dataset.__pdfPagOverflow; });
                                 hiddenBefore.forEach(el => { el.style.display = el.dataset.__pdfPagPrev || ''; delete el.dataset.__pdfPagPrev; });
                                 pageIndex++;
@@ -11562,11 +11565,14 @@ function saveCV() {
     .preview-container { background: var(--pv-bg, #fff); }
     .preview-container .preview-header h2 { color: var(--pv-accent, inherit); }
     .preview-container .close-preview { background: var(--pv-accent, #e74c3c); }
-    /* MCV_SON_SAYFA_NOTU */
-    #mcv-son-sayfa { position: sticky; left: 0; box-sizing: border-box; width: min(794px, calc(95vw - 50px)); margin: 14px 0; padding: 12px 16px; background: #eef5fa; color: #1a1a1a; border-inline-start: 4px solid #1f6fa8; border-radius: 4px; font-size: 15px; line-height: 1.5; text-align: start; }
-    #mcv-son-sayfa p { margin: 0 0 6px; color: #1a1a1a; }
-    #mcv-son-sayfa button { min-height: 44px; padding: 8px 18px; margin-top: 4px; border: 0; border-radius: 6px; background: #1f6fa8; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-    #mcv-son-sayfa button:focus-visible { outline: 3px solid #1a1a1a; outline-offset: 2px; }
+    /* MCV_SABLON_SECIMI: onizlemede sablon + sayfa sayisi */
+    #mcv-sablon-sec { position: sticky; left: 0; box-sizing: border-box; width: min(794px, calc(95vw - 50px)); margin: 14px 0; padding: 12px 16px; background: #eef5fa; color: #1a1a1a; border-inline-start: 4px solid #1f6fa8; border-radius: 4px; font-size: 15px; line-height: 1.45; text-align: start; }
+    #mcv-sablon-sec p { margin: 0; color: #1a1a1a; }
+    #mcv-sablon-sec .mcv-sec-dugme { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    #mcv-sablon-sec button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; width: auto; margin: 0; flex: 1 1 auto; min-width: 84px; min-height: 54px; padding: 6px 8px; border: 2px solid #1f6fa8; border-radius: 6px; background: #fff; color: #1f6fa8; font: inherit; font-weight: 600; cursor: pointer; }
+    #mcv-sablon-sec button span { display: block; min-height: 1.45em; font-size: 14px; font-weight: 400; }
+    #mcv-sablon-sec button[aria-pressed="true"] { background: #1f6fa8; color: #fff; }
+    #mcv-sablon-sec button:focus-visible { outline: 3px solid #1a1a1a; outline-offset: 2px; }
     .preview-overlay { background: var(--pv-backdrop, rgba(0,0,0,0.9)); }
     </style>
     <style data-buton-boyut>
