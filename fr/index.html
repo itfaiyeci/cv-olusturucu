@@ -9437,7 +9437,7 @@ if (socialMediaSection) {
                         blocks.push({ elements: [items[i]], sectionId: cfg.sectionId, titleEl: title, isHeaderBlock: false });
                     }
                 });
-                const topRow = document.getElementById('tpl-top-row');
+                const topRow = document.getElementById('cv-form').querySelector('#tpl-top-row');
                 if (topRow && topRow.closest('.right-column') && getComputedStyle(topRow).display !== 'none') {
                     blocks.push({ elements: [topRow], sectionId: 'tpl-top-row', titleEl: null, isHeaderBlock: false });
                 }
@@ -12356,7 +12356,7 @@ function saveCV() {
         (function (on) {
             var soc = form.querySelector('.personal-info-item[data-field="social-media"]');
             var pi = document.getElementById('personal-info-section');
-            var row = document.getElementById('tpl-top-row');
+            var row = form.querySelector('#tpl-top-row'); // yalniz formdaki: onizleme kopyasindaki ayni kimlikli satir alinip Diller/Sosyal Medya ikilesiyordu (28.12)
             if (!lang || !right || !soc || !pi) return;
             if (on) {
                 if (!row) { row = document.createElement('div'); row.id = 'tpl-top-row'; }
