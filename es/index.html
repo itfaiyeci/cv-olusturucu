@@ -3332,7 +3332,7 @@ html[lang="ar"] #cv-form.tpl-top .personal-info-item.title-item .personal-info-v
 html[lang="ar"] #cv-form:not(.tpl-classic) .left-column { border-right: 0 !important; border-left: 2px solid var(--cv-accent, #3498db) !important; }
 html[lang="ar"] #cv-form .reference-item { border-left: 0 !important; border-right: 3px solid var(--cv-accent, #3498db) !important; }
 html[lang="ar"] #cv-form.tpl-resume .reference-item { border-right: 0 !important; padding-right: 0 !important; padding-left: 8px !important; }
-html[lang="ar"] #cv-form.tpl-resume .skill-item { margin: 0 0 0 16px !important; }
+html[lang="ar"] #cv-form.tpl-resume .skill-item:not(.empty-field) ~ .skill-item:not(.empty-field)::before { margin: 0 0.05em 0 0.4em; }
 /* Tarih alani: yon icerigin ilk guclu harfinden ("2021 - حتى الآن" sagdan sola okunur; yalniz rakamli "2018 - 2021" soldan saga kalir, Word ile ayni) */
 html[lang="ar"] #cv-form .editable.date-input { unicode-bidi: plaintext; }
 /* Telefonda formun kaydirma kutusu da sagdan sola: ilk acilista ad/fotograf/iletisim (sag kenar) gorunur */
@@ -3365,6 +3365,15 @@ html[lang="ar"] .preview-container .close-preview { right: auto; left: 15px; }
   .tpl-buttons .tpl-btn:nth-child(n) { border-left: 1px solid #e2e8f0; border-top: 1px solid #e2e8f0; }
   .tpl-buttons .tpl-btn:nth-child(odd) { border-left: none; }
   .tpl-buttons .tpl-btn:nth-child(-n+2) { border-top: none; }
+}
+/* MCV_YETENEK_SADE (28.12, kurucu karari): yeteneklerde gri kutu hicbir sablonda yok (duzenleme, onizleme, PDF). Klasik, Standart, Kompakt: ABD'deki gibi "·" ile ayrilir */
+#cv-form#cv-form.tpl-classic:not(.tpl-resume) .skill-item { background: transparent !important; border: 0 !important; padding: 0 !important; margin: 0 !important; min-width: 0 !important; width: auto !important; }
+#cv-form#cv-form.tpl-classic:not(.tpl-resume) .skill-item:not(.empty-field) ~ .skill-item:not(.empty-field)::before { content: "\00B7"; color: #64748b; margin-block: 0; margin-inline: 0.05em 0.4em; }
+#cv-form#cv-form.tpl-classic:not(.tpl-resume):not(.pdf-mode) .skill-item.hidden-in-pdf, #cv-form#cv-form.tpl-classic:not(.tpl-resume):not(.pdf-mode) .skill-item:empty, #cv-form#cv-form.tpl-classic:not(.pdf-mode) .skill-item.empty-field { min-width: 50px !important; border-bottom: 1px dashed #94a3b8 !important; }
+/* ayirici satir basina degil satir sonuna: ::after (:has destekleyen tarayici); digerlerinde ::before kalir */
+@supports selector(:has(*)) {
+#cv-form#cv-form#cv-form.tpl-classic .skill-item.skill-item.skill-item::before { content: none; }
+#cv-form#cv-form.tpl-classic .skill-item:not(.empty-field):has(~ .skill-item:not(.empty-field))::after { content: "\00B7"; color: #64748b; margin-block: 0; margin-inline: 0.4em 0.05em; }
 }
 /* MCV_MODERN_RENK (27.12, kurucu karari): Modern'de yan sutun beyaz; secilen renk ad ve bolum basliklarinda da gorunur. Karsitlik >= 5.1 */
 #cv-form.mcv-ek { --mcv-baslik: #1f6fa8; }
