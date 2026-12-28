@@ -11812,7 +11812,7 @@ function saveCV() {
             // 28.12: kayitli CV yuklenince de 'input' olayi geliyor; oneri dokunulmadan acilip hic kapanmiyordu. Yalniz yazilan alanda goster.
             if (document.activeElement !== input || input.classList.contains('empty-field')) { b.style.display = 'none'; return; }
             var v = input.textContent.trim(), c = m.toCanonical(input.getAttribute('data-type'), v);
-            if (!c || c === v) { b.style.display = 'none'; b.removeAttribute('data-value'); return; }
+            if (!c || c.replace(/^https:\/\//, '') === v.replace(/^https?:\/\//i, '')) { b.style.display = 'none'; b.removeAttribute('data-value'); return; } // yazilanin aynisi onerilmez
             b.setAttribute('data-value', c);
             b.innerHTML = '';
             var row = document.createElement('div'); row.setAttribute('role', 'option');

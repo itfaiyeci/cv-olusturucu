@@ -28,6 +28,12 @@ with sync_playwright() as pw:
         sos = '.social-media-value[data-type="github"]'
         pg.evaluate("s=>{const e=document.querySelector(s);e.focus({preventScroll:true});e.textContent='example-kisi';e.classList.remove('empty-field');e.dispatchEvent(new Event('input',{bubbles:true}))}", sos); time.sleep(.3); acik = g('.social-suggest'); cik()
         kontrol(f'{dil}: yazinca oneri acilir, cikinca kapanir', acik == 1 and g('.social-suggest') == 0, f"{acik} > {g('.social-suggest')}")
+        li = '.social-media-value[data-type="linkedin"]'; odak(li); x = g('.social-suggest'); cik()
+        kontrol(f'{dil}: yazili adresin aynisi onerilmez', x == 0, x)
+        pg.evaluate("()=>{const e=document.getElementById('email-input');e.focus();e.textContent='ayse';e.classList.remove('empty-field');e.dispatchEvent(new Event('input',{bubbles:true}))}"); time.sleep(.3); x = g('.email-suggestions'); cik()
+        kontrol(f'{dil}: e-posta onerisi cikinca kapanir', x == 1 and g('.email-suggestions') == 0, x)
+        for ad, s in (('meslek', '.title-item .personal-info-value'), ('is tanimi', '.experience-item .item-description')):
+            odak('#cv-form ' + s); x = g('.mcv-help'); cik(); kontrol(f'{dil}: {ad} yardimi cikinca kapanir', x == 1 and g('.mcv-help') == 0, x)
         odak('#about-text'); a = g('.mcv-help'); cik(); kontrol(f'{dil}: aciklama cikinca kapanir', a == 1 and g('.mcv-help') == 0, '')
         odak('#about-text'); a = g('.mcv-help'); klavye(); kontrol(f'{dil}: klavye kapaninca kapanir', a == 1 and g('.mcv-help') == 0, f"{a} > {g('.mcv-help')}")
         odak('#email-input'); odak('#about-text'); pg.evaluate("document.querySelector('.mcv-help span').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))"); cik(); time.sleep(2.6)
