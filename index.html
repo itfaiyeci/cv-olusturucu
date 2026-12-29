@@ -14951,13 +14951,13 @@ body.mcv-klavye #sticky-action-bar { display: none !important; }
    26.12 (#30, telefonda TalkBack): bölüm adları başlık, tarih alanlarına ad, fotoğraf düğmesi, eksik alan ve satır ekle/sil duyurusu. */
 (function(){
   var ML=/(^|\s)(about-text|item-description|project-description)(\s|$)/;
-  // [tarih, fotoğrafı sil, satır eklendi, satır silindi]
-  var M={tr:['Tarih','Fotoğrafı sil','Satır eklendi. Toplam','Satır silindi. Kalan'],en:['Dates','Remove photo','Row added. Total','Row removed. Remaining'],
-    de:['Zeitraum','Foto entfernen','Zeile hinzugefügt. Gesamt','Zeile entfernt. Verbleibend'],fr:['Dates','Supprimer la photo','Ligne ajoutée. Total\u00a0','Ligne supprimée. Restantes\u00a0'],
-    es:['Fechas','Eliminar foto','Fila añadida. Total','Fila eliminada. Quedan'],it:['Date','Rimuovi foto','Riga aggiunta. Totale','Riga rimossa. Rimaste'],
-    pt:['Datas','Remover fotografia','Linha adicionada. Total','Linha removida. Restantes'],ru:['Даты','Удалить фото','Строка добавлена. Всего','Строка удалена. Осталось'],
-    ar:['التواريخ','حذف الصورة','تمت إضافة سطر. المجموع','تم حذف سطر. المتبقي'],zh:['日期','删除照片','已添加一行。总数','已删除一行。剩余'],
-    ja:['期間','写真を削除','行を追加しました。合計','行を削除しました。残り']};
+  // [tarih, fotoğrafı sil, satır eklendi, satır silindi, kapat]
+  var M={tr:['Tarih','Fotoğrafı sil','Satır eklendi. Toplam','Satır silindi. Kalan','Kapat'],en:['Dates','Remove photo','Row added. Total','Row removed. Remaining','Close'],
+    de:['Zeitraum','Foto entfernen','Zeile hinzugefügt. Gesamt','Zeile entfernt. Verbleibend','Schließen'],fr:['Dates','Supprimer la photo','Ligne ajoutée. Total\u00a0','Ligne supprimée. Restantes\u00a0','Fermer'],
+    es:['Fechas','Eliminar foto','Fila añadida. Total','Fila eliminada. Quedan','Cerrar'],it:['Date','Rimuovi foto','Riga aggiunta. Totale','Riga rimossa. Rimaste','Chiudi'],
+    pt:['Datas','Remover fotografia','Linha adicionada. Total','Linha removida. Restantes','Fechar'],ru:['Даты','Удалить фото','Строка добавлена. Всего','Строка удалена. Осталось','Закрыть'],
+    ar:['التواريخ','حذف الصورة','تمت إضافة سطر. المجموع','تم حذف سطر. المتبقي','إغلاق'],zh:['日期','删除照片','已添加一行。总数','已删除一行。剩余','关闭'],
+    ja:['期間','写真を削除','行を追加しました。合計','行を削除しました。残り','閉じる']};
   function m(i){ var s=document.getElementById('language-select'); return (M[(s&&s.value)||window.MOBILCV_PAGE_LANG||'tr']||M.en)[i]; }
   function duz(e){ return e?e.textContent.replace(/[*:]/g,'').replace(/\s+/g,' ').trim():''; }
   function yaz(el,k,v){ if(el&&el.getAttribute(k)!==v) el.setAttribute(k,v); }
@@ -15011,11 +15011,41 @@ body.mcv-klavye #sticky-action-bar { display: none !important; }
     if(!k||!c) return; var once=k.children.length;
     setTimeout(function(){ var n=k.children.length; if(n===once) return; c.textContent=''; setTimeout(function(){ c.textContent=m(n>once?2:3)+': '+n; },50); },0);
   },true);
+  // 29.12: önizleme penceresi ekran okuyucuya pencere olarak bildirilir; açıkken arkadaki sayfa okunmaz, kapanınca odak açan düğmeye döner.
+  // Önizlemedeki CV bir kopyadır: yazı alanı olarak okunmaz ve dokununca klavye açmaz.
+  function onizleme(){
+    var ov=document.getElementById('preview-overlay'), kutu=ov&&ov.querySelector('.preview-container'), ic=document.getElementById('preview-content'); if(!kutu||!ic) return;
+    var acik=false, donus=null, arka=[];
+    var bas=kutu.querySelector('h2'); if(bas&&!bas.id) bas.id='mcv-onizleme-bas';
+    yaz(kutu,'role','dialog'); yaz(kutu,'aria-modal','true'); if(bas) yaz(kutu,'aria-labelledby',bas.id); yaz(kutu,'tabindex','-1'); kutu.style.outline='none';
+    function kopya(){
+      ic.querySelectorAll('[contenteditable="true"]').forEach(function(e){
+        e.setAttribute('contenteditable','false');
+        ['role','aria-label','aria-description','aria-required','aria-multiline','aria-invalid','data-mcv-eksik','tabindex'].forEach(function(k){ e.removeAttribute(k); });
+      });
+    }
+    function durum(){
+      var simdi=ov.style.display!=='none'&&ov.style.display!==''; if(simdi===acik) return; acik=simdi;
+      if(acik){
+        yaz(document.getElementById('close-preview'),'aria-label',m(4)); kopya();
+        var a=document.activeElement; donus=a&&a!==document.body&&!ov.contains(a)?a:null;
+        for(var e=ov;e&&e!==document.body;e=e.parentElement) Array.prototype.forEach.call(e.parentElement.children,function(k){
+          if(k!==e&&k.id!=='mcv-duyuru'&&!k.inert&&!/^(SCRIPT|STYLE|LINK)$/.test(k.tagName)){ k.inert=true; arka.push(k); } });
+        if(!kutu.contains(document.activeElement)) kutu.focus({preventScroll:true});
+      } else {
+        arka.forEach(function(k){ k.inert=false; }); arka=[];
+        var d=donus&&donus.isConnected&&donus.offsetParent!==null&&donus.tagName==='BUTTON'?donus:['sticky-preview-btn','preview-cv'].map(function(i){return document.getElementById(i);}).filter(function(x){return x&&x.offsetHeight>0;})[0];
+        if(d) d.focus({preventScroll:true}); donus=null;
+      }
+    }
+    new MutationObserver(durum).observe(ov,{attributes:true,attributeFilter:['style']});
+    new MutationObserver(kopya).observe(ic,{childList:true});
+  }
   var bekle=0;
   function planla(){ if(bekle) return; bekle=setTimeout(function(){bekle=0;uygula();},150); }
   function basla(){
     var c=document.createElement('div'); c.id='mcv-duyuru'; c.className='sr-only no-print'; c.setAttribute('role','status'); document.body.appendChild(c);
-    uygula();
+    uygula(); onizleme();
     try{ new MutationObserver(planla).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-placeholder','data-hint','contenteditable','data-mcv-eksik']}); }catch(e){}
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',basla); else basla();

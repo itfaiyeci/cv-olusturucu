@@ -54,6 +54,19 @@ with sync_playwright() as pw:
         g.locator('.title-item .personal-info-value').click(); time.sleep(0.2); g.evaluate("()=>{__o.length=0}"); g.locator('.mcv-help-x').click(); time.sleep(0.5)
         r = g.evaluate("()=>[__o.length,document.querySelectorAll('.mcv-help').length]")
         yaz(r == [0, 0], d, 'dokunarak kapatma degismedi', r)
+        # 8) onizleme penceresi (29.12): pencere rolu ve adi, odak iceride, arka plan okunmaz, kopya yazi alani degil; kapaninca odak dugmeye doner
+        g.evaluate("()=>{const b=document.getElementById('sticky-preview-btn');b.focus();b.click()}"); time.sleep(1.5)
+        r = g.evaluate("""()=>{const k=document.querySelector('.preview-container'),x=document.getElementById('close-preview'),b=document.getElementById(k.getAttribute('aria-labelledby'));
+            return [k.getAttribute('role'),k.getAttribute('aria-modal'),!!(b&&b.textContent.trim()),k.contains(document.activeElement),(x.getAttribute('aria-label')||'').length>1,
+            document.querySelectorAll('#preview-content [contenteditable="true"],#preview-content [role="textbox"]').length,!!document.getElementById('cv-form').closest('[inert]'),!!k.closest('[inert]')]}""")
+        yaz(r == ['dialog', 'true', True, True, True, 0, True, False], d, 'onizleme penceresi', r)
+        g.wait_for_function("()=>{const e=document.querySelector('#mcv-sablon-sec');return e&&[...e.querySelectorAll('button span')].every(x=>x.textContent)&&!window.__mcvOlcIs}", timeout=15000)
+        g.locator('#mcv-sablon-sec button[aria-pressed="false"]').first.click(); time.sleep(1.2)
+        r = g.evaluate("()=>[document.activeElement.getAttribute('aria-pressed'),document.querySelectorAll('#preview-content [contenteditable=\"true\"]').length]")
+        yaz(r == ['true', 0], d, 'sablon degisince odak secili dugmede', r)
+        g.keyboard.press('Escape'); time.sleep(0.3)
+        r = g.evaluate("()=>[document.activeElement.id,document.querySelectorAll('[inert]').length,document.querySelectorAll('#cv-form [contenteditable=\"true\"][role=\"textbox\"]').length>5]")
+        yaz(r == ['sticky-preview-btn', 0, True], d, 'onizleme kapaninca', r)
         c.close()
     b.close()
 print(f'\n{gecen}/{gecen + hata} kontrol gecti'); sys.exit(1 if hata else 0)
