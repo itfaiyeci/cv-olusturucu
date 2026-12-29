@@ -5644,7 +5644,7 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                 "educationDateHint": "Вводите только цифры, дефис будет добавлен автоматически",
                 "experienceTitleHint": "Должность, на которой вы работали",
                 "experienceCompanyHint": "Компания, в которой вы работали",
-                "experienceDateHint": "Вводите только цифры, дефис добавится автоматически. Текущая работа: 2019 - н. в.",
+                "experienceDateHint": "Вводите только цифры, дефис добавится автоматически. Текущая работа: 2019 - настоящее время",
                 "experienceDescriptionHint": "Ваши обязанности и проекты",
                 "courseTitleHint": "Название курса или сертификата",
                 "courseInstitutionHint": "Учреждение, предоставившее обучение",
@@ -7899,6 +7899,8 @@ function hideHintBubble(hintBubble) {
                 if (value !== '' && value !== __dph && !(window.isJapaneseMode && window.isJapaneseMode())) {
                     const __pm = value.match(/^(\d{4})\s*[-\u2013\u2014]?\s*([^\d\s\-\u2013\u2014][^\d]{0,24})$/);
                     if (__pm) {
+                        // MCV_SUREN_IS (29.12, mobilcv-veri #69): Affinda "н. в." yazilan surmekte olan isi bitmis (12 ay) okuyor; "настоящее время" dogru okunuyor
+                        if (document.activeElement !== input && /^н\.?\s*в\.?$/i.test(__pm[2].trim())) __pm[2] = 'настоящее время';
                         const __v = __pm[1] + ' - ' + __pm[2].replace(/\s+/g, ' ').replace(/^\s+/, '') + ((document.activeElement === input && /\s$/.test(input.textContent)) ? '\u00A0' : ''); // bolunmez bosluk: sondaki normal bosluk tarayicida gorunmez kalip sonraki harfte silinir // MCV_TARIH_NOKTA: yazarken kelime arasi bosluk silinmesin ("en cours", "حتى الآن"); alandan cikinca kirpilir
                         if (input.textContent !== __v) {
                             input.textContent = __v;
@@ -7911,16 +7913,19 @@ function hideHintBubble(hintBubble) {
                 }
                 if (window.isJapaneseMode && window.isJapaneseMode()) {
                     // MCV_JA_TARIH (08.11): 「2019年4月～現在」 gibi yazım sitenin istediği 「2019/4-」 biçimine çevrilir (devam ediyorsa bitiş boş)
+                    const __suren = /(現在|至今|在職中|在学中)$/.test(value);
                     value = value.replace(/(\d{4})\s*年\s*(\d{1,2})\s*月?/g, '$1/$2').replace(/(\d{4})\s*年\s*$/, '$1/')
                                  .replace(/年|月|現在|至今|在職中|在学中/g, '');
                     let v = value.replace(/[^\d\/\.\-]/g, '').replace(/\./g, '/').substring(0, 15);
+                    // MCV_SUREN_IS (29.12, #69): bitisi bos tarih ("2021/04-") CV okuyucuda 1 aylik is gorunuyordu; alandan cikinca "現在" yazilir
+                    if (/^\d{4}(\/\d{1,2})?-$/.test(v) && (document.activeElement !== input || __suren)) v += '現在';
                     if (!/\d/.test(v)) v = '';   // yalnizca '/-/' kaldiysa (ipucu metninden) alan bostur; PDF'e '/-/' basilmasin
                     if (input.textContent !== v) {
                         input.textContent = v;
                         const r = document.createRange(), sel = window.getSelection();
                         r.selectNodeContents(input); r.collapse(false); if (document.activeElement === input) { sel.removeAllRanges(); sel.addRange(r); } // odaktan cikan alana imleci geri koymak odagi geri cekiyordu
                     }
-                    input.classList.toggle('invalid', v !== '' && !/^\d{4}(\/\d{1,2})?(-(\d{4}(\/\d{1,2})?)?)?$/.test(v));
+                    input.classList.toggle('invalid', v !== '' && !/^\d{4}(\/\d{1,2})?(-(\d{4}(\/\d{1,2})?|現在)?)?$/.test(v));
                     if (v) input.classList.remove('empty-field'); else input.classList.add('empty-field');
                     return;
                 }
@@ -14217,7 +14222,7 @@ function saveCV() {
         var i = s.indexOf('-');
         if (i < 0) return { start: null, end: ym(s), ongoing: false };
         var a = ym(s.slice(0, i)), bs = s.slice(i + 1).trim(), b = ym(bs);
-        var now = new Date(), ongoing = !bs || /現在|在職|在学|present|now|devam|halen|günümüz|aktuell|heute|présent|actuel|aujourd|actualidad|presente|oggi|atual|настоящ|н\.в\.|الآن|حالي|至今|现在/i.test(bs);
+        var now = new Date(), ongoing = !bs || /現在|在職|在学|present|now|devam|halen|günümüz|aktuell|heute|présent|actuel|aujourd|actualidad|presente|oggi|atual|настоящ|н\.?\s*в\.|الآن|حالي|至今|现在/i.test(bs);
         if (b && !ongoing) {
             if (b.m == null && b.y >= now.getFullYear()) ongoing = true;
             if (b.m != null && (b.y > now.getFullYear() || (b.y === now.getFullYear() && b.m > now.getMonth() + 1))) ongoing = true;
