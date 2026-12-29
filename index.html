@@ -3164,6 +3164,134 @@ body.mcv-modal-acik { overflow: hidden; }
 #cv-form.tpl-compact .reference-item { margin-bottom: 4px !important; padding-bottom: 3px !important; }
 #cv-form.tpl-compact .right-column .languages-section { margin-top: 6px !important; }
 #cv-form.tpl-compact .skill-item { padding: 1px 6px !important; }
+/* MCV_SOSYAL_ETIKET (27.12, mobilcv-veri #64): kutudaki "in" / "gh" / "x" harfleri gercek metindi, CV okuyucularin metnine karisiyordu.
+   Klasik, Standart, ABD ve Kompakt'ta yerine adi yazilir (LinkedIn, GitHub, X); boyut govdeyle ayni, 10 pt. */
+#cv-form#cv-form.tpl-classic .social-icon.social-icon { background: none !important; width: auto !important; height: auto !important; border-radius: 0 !important; display: block !important; flex: 0 0 auto !important; color: var(--cv-sidebar-label) !important; font-size: 13.333px !important; font-weight: 500 !important; line-height: 1.4 !important; white-space: nowrap; }
+#cv-form#cv-form.tpl-classic .social-media-item { align-items: baseline !important; }
+#cv-form#cv-form.tpl-classic .social-media-item .social-icon { min-width: 17mm !important; }
+/* PDF / onizleme: Klasik ve Kompakt'ta her adres, telefon ve e-posta gibi kendi etiketiyle hizali bir satir */
+#cv-form#cv-form.tpl-classic.pdf-mode:not(.tpl-top):not(.tpl-resume) .personal-info > .personal-info-item[data-field="social-media"]:not(.hidden-in-pdf) { display: block !important; margin: 0 !important; }
+#cv-form#cv-form.tpl-classic.pdf-mode:not(.tpl-top) .personal-info > .personal-info-item[data-field="social-media"] > .personal-info-label { display: none !important; }
+#cv-form#cv-form.tpl-classic.pdf-mode:not(.tpl-top):not(.tpl-resume) .social-media-container { display: grid !important; grid-template-columns: 1fr; gap: 1px !important; }
+#cv-form#cv-form.tpl-classic.pdf-mode .social-media-item.social-media-item { border: 0 !important; margin: 0 !important; padding: 0 !important; gap: 4px !important; }
+#cv-form#cv-form.tpl-classic.pdf-mode:not(.tpl-top):not(.tpl-resume) .social-media-item .social-icon { min-width: 23mm !important; }
+#cv-form#cv-form.tpl-classic.pdf-mode:not(.tpl-top) .social-media-item .social-media-value.social-media-value { min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; line-height: 1.4 !important; }
+/* ABD: telefon ve e-posta gibi etiketsiz; her adres ortada kendi satirinda (yan yana olunca okuyucu tek satir goruyor) */
+#cv-form#cv-form.tpl-resume.pdf-mode .social-media-item .social-icon { display: none !important; }
+#cv-form#cv-form.tpl-resume.pdf-mode .social-media-container.social-media-container { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; align-items: center !important; gap: 1px !important; }
+#cv-form#cv-form.tpl-resume.pdf-mode .social-media-item.social-media-item { width: auto !important; }
+#cv-form#cv-form.tpl-resume.pdf-mode .social-media-value.social-media-value { width: auto !important; flex: 0 1 auto !important; }
+
+/* MCV_AR_HIZA (27.12, mobilcv-veri #64): Arapcada etiket BILEREK degerin ustunde (12.12: ayni satirda Affinda telefon ve e-postayi ters okuyor).
+   Etiket 23 mm'lik kutuda sola yaslaniyordu, deger sagda: hiza bozuktu. Ikisi de ayni sag kenarda; satirlar arasi ayrim icin kucuk bosluk. */
+html[lang="ar"] #cv-form#cv-form.tpl-classic:not(.tpl-resume) .personal-info-item:not(.name-item):not(.title-item):not([data-field="social-media"]) { gap: 0 !important; margin-bottom: 4px !important; }
+html[lang="ar"] #cv-form#cv-form.tpl-classic:not(.tpl-resume) .personal-info-item:not(.name-item):not(.title-item) > .personal-info-label.personal-info-label, html[lang="ar"] #cv-form#cv-form.tpl-classic:not(.tpl-top) .personal-info > .personal-info-item:not(.name-item):not(.title-item) > .personal-info-value.personal-info-value { text-align: right !important; }
+html[lang="ar"] #cv-form#cv-form.tpl-classic:not(.tpl-resume):not(.tpl-top) .social-media-item .social-icon.social-icon { text-align: right !important; }
+html[lang="ar"] #cv-form#cv-form.tpl-resume .personal-info-item[data-field="social-media"]:not(.hidden-in-pdf) { align-items: center !important; }
+html[lang="ar"] #cv-form#cv-form.tpl-resume.pdf-mode .personal-info-item[data-field="driving-license"] { align-items: center !important; }
+
+/* MCV_MODERN_YAN_FOTO (DENEME, mobilcv-veri #64): Modern PDF'te foto yan sutunda; ad + meslek + iletisim ana sutunun ustunde. Olculer JS'ten: --yw yan sutun, --bh baslik */
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout { position: relative !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout * { transition: none !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column.left-column.left-column { position: static !important; justify-content: flex-start !important; padding-top: var(--bh) !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf.mcv-foto .cv-layout.cv-layout .left-column.left-column.left-column { padding-top: max(66mm, var(--bh)) !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .right-column.right-column.right-column { padding-top: var(--bh) !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column.left-column > .personal-header.personal-header { display: none !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf.mcv-foto .cv-layout.cv-layout .left-column.left-column > .personal-header.personal-header.personal-header { display: block !important; position: absolute !important; top: 9mm; inset-inline-start: calc((var(--yw) - 40mm) / 2); width: 40mm !important; height: auto !important; min-height: 0 !important; z-index: 6; margin: 0 !important; padding: 0 !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf:not(.mcv-foto) .cv-layout.cv-layout #avatarBox#avatarBox { display: none !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf.mcv-yalniz { --yw: 0px !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf.mcv-yalniz .cv-layout.cv-layout .left-column.left-column.left-column { width: 0 !important; min-width: 0 !important; flex: 0 0 0 !important; padding-inline: 0 !important; border: 0 !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf.mcv-yalniz .cv-layout.cv-layout .left-column > .section, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf.mcv-yalniz .cv-layout.cv-layout .left-column > .languages-section { display: none !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf.mcv-yalniz .cv-layout.cv-layout .right-column.right-column.right-column { width: 100% !important; flex: 1 1 100% !important; max-width: none !important; border: 0 !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf.mcv-foto .cv-layout.cv-layout .left-column #avatarBox#avatarBox { width: 40mm !important; height: 48mm !important; min-width: 40mm !important; min-height: 48mm !important; max-width: 40mm !important; max-height: 48mm !important; margin: 0 !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info.personal-info { position: absolute !important; top: 0; inset-inline-start: var(--yw); width: calc(100% - var(--yw)) !important; height: auto !important; box-sizing: border-box !important; z-index: 5; display: grid !important; grid-template-columns: var(--c1, 1fr) minmax(0, 1fr); grid-auto-flow: row dense; column-gap: 5mm; row-gap: 1.3mm; align-content: start; margin: 0 !important; padding: 9mm 6mm 0 6mm !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > .personal-info-item.personal-info-item { margin: 0 !important; padding: 0 !important; min-width: 0 !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > .name-item.name-item, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > .title-item.title-item, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > .mcv-tam.mcv-tam { grid-column: 1 / -1; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > .name-item.name-item:not(.hidden-in-pdf), #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > .title-item.title-item:not(.hidden-in-pdf) { display: block !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .name-item .personal-info-value.personal-info-value { font-size: 29px !important; line-height: 1.15 !important; text-align: start !important; margin: 0 !important; padding: 0 !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .title-item .personal-info-value.personal-info-value { font-size: 16px !important; line-height: 1.3 !important; text-align: start !important; margin: 0 0 1.5mm !important; padding: 0 !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > .personal-info-item:not(.name-item):not(.title-item):not([data-field="social-media"]):not(.hidden-in-pdf):not(.jp-only) { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; justify-content: flex-start !important; align-items: baseline !important; gap: 2mm !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > .personal-info-item:not(.name-item):not(.title-item) > .personal-info-label.personal-info-label { flex: 0 0 auto !important; width: auto !important; min-width: var(--lb, 20mm) !important; margin: 0 !important; padding: 0 !important; text-align: start !important; white-space: nowrap !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > .personal-info-item:not(.name-item):not(.title-item) > .personal-info-value.personal-info-value { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; text-align: start !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > [data-field="social-media"], #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > [data-field="social-media"] .social-media-container { display: contents !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > [data-field="social-media"] > .personal-info-label.personal-info-label.personal-info-label { display: none !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > [data-field="social-media"] .social-media-item.social-media-item { display: flex !important; align-items: baseline !important; gap: 2mm !important; width: auto !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > [data-field="social-media"] .social-media-item.mcv-tam { grid-column: 1 / -1; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > [data-field="social-media"] .social-icon.social-icon { min-width: var(--lb, 20mm) !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > [data-field="social-media"] .social-media-value.social-media-value { margin: 0 !important; padding: 0 !important; border: 0 !important; }
+/* Simge yerine yazi etiket: kutudaki "in" / "gh" / "x" harfleri CV okuyucularin metnine karisiyordu */
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .social-icon.social-icon, #cv-form#cv-form.mcv-ek .social-icon.social-icon { background: none !important; width: auto; height: auto !important; border-radius: 0 !important; display: block !important; flex: 0 0 auto !important; color: var(--cv-sidebar-label) !important; font-size: 13.333px !important; font-weight: 500 !important; text-align: start !important; white-space: nowrap; }
+html[lang="ar"] #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > .personal-info-item.personal-info-item:not(.name-item):not(.title-item) > .personal-info-value.personal-info-value, html[lang="ar"] #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > [data-field="social-media"] .social-media-value.social-media-value { text-align: right !important; flex: 1 1 auto !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf.mcv-olc .cv-layout.cv-layout .left-column .personal-info.personal-info { display: block !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf.mcv-olc .cv-layout.cv-layout .left-column .personal-info > .personal-info-item:not(.name-item):not(.title-item), #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf.mcv-olc .cv-layout.cv-layout .left-column .personal-info > .personal-info-item:not(.name-item):not(.title-item) * { white-space: nowrap !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column.left-column > .section, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column.left-column > .languages-section.languages-section { margin: 0 0 7mm !important; padding-top: 0 !important; border-top: 0 !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .skills-list .skill-item.skill-item { background: transparent !important; border: 0 !important; padding: 0 !important; margin: 0 !important; min-width: 0 !important; width: auto !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .right-column .skills-list .skill-item:not(.empty-field) ~ .skill-item:not(.empty-field)::before, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf.mcv-sik .cv-layout.cv-layout .skills-list .skill-item:not(.empty-field) ~ .skill-item:not(.empty-field)::before { content: "\00B7"; color: #64748b; margin-inline-end: 0.4em; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf:not(.mcv-sik) .cv-layout.cv-layout .left-column .skills-list { display: block !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf:not(.mcv-sik) .cv-layout.cv-layout .left-column .skills-list .skill-item.skill-item:not(.hidden-in-pdf) { display: block !important; line-height: 1.65 !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .course-subtitle-container { gap: 2mm !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .course-subtitle-container .course-institution { flex: 1 1 auto !important; width: auto !important; max-width: none !important; min-width: 0 !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .course-subtitle-container .course-date { flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; text-align: end !important; padding-inline: 0 !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column.left-column.left-column { background: #fff !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .course-institution, #cv-form#cv-form.mcv-ek .left-column .course-institution { font-style: normal !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .right-column .education-item:last-child, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .right-column .experience-item:last-child, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .right-column .project-item:last-child { margin-bottom: 0 !important; }
+/* Yan sutunda da govde 10 pt (kurucu karari 31.10) */
+#cv-form#cv-form.mcv-ek .left-column > .section .editable:not(:focus), #cv-form#cv-form.mcv-ek .left-column > .languages-section .editable:not(:focus) { font-size: var(--mcv-fs) !important; line-height: var(--mcv-lh) !important; }
+/* Duzenleme ekrani: PDF ile ayni yerlesim (kisisel bilgiler sag sutunun basinda, yetenek + kurs yan sutunda) */
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .cv-layout > .left-column.left-column { grid-column: 1; grid-row: 1 / 3; width: auto !important; box-sizing: border-box; background: #fff !important; justify-content: flex-start !important; }
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .cv-layout > .right-column.right-column { grid-column: 2; grid-row: 2; width: auto !important; min-width: 0; padding-top: 0 !important; }
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) { height: auto !important; min-height: 297mm; overflow: visible; }
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) > .cv-layout { display: grid !important; grid-template-columns: 62mm minmax(0, 1fr); grid-template-rows: auto 1fr; height: auto !important; min-height: 297mm; overflow-y: visible !important; }
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) > .cv-layout > .left-column.left-column, #cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) > .cv-layout > .right-column.right-column { height: auto !important; overflow: visible !important; }
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .left-column .skill-item { background: transparent !important; border-color: transparent !important; }
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .left-column > .personal-header { margin: 0 0 6mm !important; }
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .left-column #avatarBox { width: 40mm !important; height: 48mm !important; min-width: 40mm !important; min-height: 48mm !important; max-width: 40mm !important; max-height: 48mm !important; margin: 4mm auto 0 !important; }
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .left-column > .section, #cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .left-column > .languages-section { margin: 0 0 6mm !important; padding-top: 0 !important; border-top: 0 !important; flex: 0 0 auto; }
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .left-column .buttons-inline { flex-wrap: wrap; }
+/* Yardim / oneri kutusu dar yan sutuna sigmiyor, yazilari sag sutuna tasiyordu: kutu yan sutundan genis, icerigin ustunde acilir */
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .left-column .mcv-help:not(.mcv-help-mini) { width: min(320px, calc(100vw - 40px)) !important; max-width: none !important; box-sizing: border-box; position: relative; z-index: 30; box-shadow: 0 6px 18px rgba(15, 23, 42, .18); }
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .cv-layout > .personal-info { grid-column: 2; grid-row: 1; align-content: start; display: grid !important; grid-template-columns: 1fr 1fr; column-gap: 5mm; row-gap: 2px; margin: 0 !important; padding: 8mm 5mm 5mm !important; }
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .personal-info > .name-item, #cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .personal-info > .title-item, #cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .personal-info > [data-field="social-media"] { grid-column: 1 / -1; }
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .personal-info > .name-item .personal-info-value { font-size: 26px !important; text-align: start !important; }
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .personal-info > .title-item .personal-info-value { font-size: 15px !important; text-align: start !important; margin: 0 0 4px !important; }
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .personal-info > .personal-info-item:not(.name-item):not(.title-item):not([data-field="social-media"]):not(.jp-only) { display: flex !important; flex-direction: row !important; justify-content: flex-start !important; align-items: baseline !important; gap: 2mm; margin: 0 !important; padding: 0 !important; min-width: 0; }
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .personal-info > .personal-info-item:not(.name-item):not(.title-item) > .personal-info-label { flex: 0 0 auto !important; width: auto !important; min-width: 20mm !important; margin: 0 !important; }
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .personal-info > .personal-info-item:not(.name-item):not(.title-item) > .personal-info-value { flex: 1 1 auto !important; width: auto !important; min-width: 0; margin: 0 !important; text-align: start !important; overflow-wrap: anywhere; }
+#cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .personal-info .social-icon { min-width: 20mm; }
+/* Arapca: etiket BILEREK degerin ustunde. Ayni satirda Affinda telefonu ters okuyor ("4567 123 50 +971"; 12.12 ve 27.12) */
+html[lang="ar"] #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > .personal-info-item.personal-info-item:not(.name-item):not(.title-item):not([data-field="social-media"]):not(.hidden-in-pdf):not(.jp-only), html[lang="ar"] #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > [data-field="social-media"] .social-media-item.social-media-item, html[lang="ar"] #cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .personal-info > .personal-info-item:not(.name-item):not(.title-item):not([data-field="social-media"]):not(.jp-only) { flex-direction: column !important; align-items: stretch !important; gap: 0 !important; }
+html[lang="ar"] #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > .personal-info-item:not(.name-item):not(.title-item) > .personal-info-label.personal-info-label, html[lang="ar"] #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column .personal-info > [data-field="social-media"] .social-icon.social-icon, html[lang="ar"] #cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .personal-info > .personal-info-item:not(.name-item):not(.title-item) > .personal-info-label, html[lang="ar"] #cv-form#cv-form.a4-container.mcv-ek:not(.pdf-mode) .personal-info > .personal-info-item:not(.name-item):not(.title-item) > .personal-info-value { min-width: 0 !important; text-align: right !important; }
+/* v2: yapay zeka karsilastirmasindan (27.12): kalin unvan, daha az cizgi, tarihler sag kenarda, dar yan sutun, koyu metin */
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .left-column.left-column.left-column { width: 62mm !important; flex: 0 0 62mm !important; min-width: 0 !important; max-width: 62mm !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .right-column.right-column.right-column { flex: 1 1 auto !important; width: auto !important; max-width: none !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf.mcv-yalniz .cv-layout.cv-layout .left-column.left-column.left-column { width: 0 !important; flex: 0 0 0 !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .item-title, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .education-institution { --mcv-kalin: 700; --mcv-renk: #1f2d3d; font-weight: 700 !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .experience-company, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .project-tech, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .course-institution { --mcv-renk: #2f3b47; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .item-description, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .about-text, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .skill-item, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .language-name, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .language-level { --mcv-renk: #333; color: #333 !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .education-item, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .experience-item, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .project-item, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .course-item { border-bottom: 0 !important; padding-bottom: 0 !important; margin-bottom: 9px !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .education-date, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .experience-duration, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .project-date, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .course-date, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .reference-phone { flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; text-align: end !important; padding-inline-end: 0 !important; margin-inline-end: 0 !important; --mcv-renk: #444; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout .reference-item { border-inline-start: 0 !important; border-left: 0 !important; border-right: 0 !important; padding-inline: 0 !important; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf .cv-layout.cv-layout > .mcv-devam { display: none; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf.mcv-sonraki .cv-layout.cv-layout > .mcv-devam { display: block; position: absolute; top: 6mm; inset-inline-end: 6mm; font-size: 11px; color: #555; z-index: 7; }
+#cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf.mcv-sonraki .cv-layout.cv-layout .left-column > *, #cv-form#cv-form#cv-form.a4-container.pdf-mode.mcv-yf.mcv-sonraki .cv-layout.cv-layout .left-column > * * { visibility: hidden !important; }
+
+/* MCV_OKUYUCU_BOSLUK (27.12, mobilcv-veri #64): Textkernel (SAP'nin CV okuyucusu) Almanca CV'de "Referenzen" ile ilk isim arasindaki
+   boslugu bos satir sanip aday adini referanstan aliyor, unvan-sirket araligi genis olunca isi kaciriyordu. Yalniz PDF/onizleme; ogeler arasi bosluk ayni. */
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .item-title,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .experience-company,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .experience-duration,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .item-description,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .project-tech,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .project-date,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .course-institution,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .course-date,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .reference-name,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .reference-position,
+#cv-form.pdf-mode:not(.tpl-compact) .right-column .reference-phone { --mcv-lh: 1.25; line-height: 1.25 !important; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 1px !important; padding-bottom: 1px !important; }
+/* bolumun son satiri ile sonraki baslik arasi daralmasin */
+#cv-form.pdf-mode:not(.tpl-compact) .experience-item:last-child > :last-child, #cv-form.pdf-mode:not(.tpl-compact) .reference-item:last-child > :last-child { padding-bottom: 4px !important; }
+#cv-form.pdf-mode:not(.tpl-compact) #references-section .section-title { margin-bottom: 5px !important; }
+#cv-form.pdf-mode:not(.tpl-compact) .reference-item { padding-top: 0 !important; padding-bottom: 2px !important; margin-top: 0 !important; }
 /* MCV_BOLUM_BOSLUGU_2 (25.12, mobilcv-veri #57): Diller ust boslugu (25-28 pt) ve Kompakt'ta sikisik aralik (5,9 pt) digerleriyle esitlendi */
 #cv-form.tpl-classic .right-column .languages-section, #cv-form.tpl-top .right-column .languages-section,
 #cv-form.tpl-compact .right-column .languages-section, #cv-form.tpl-resume .right-column .languages-section { margin-top: 0 !important; padding-top: 0 !important; border-top: 0 !important; }
@@ -3188,7 +3316,7 @@ html[lang="ar"] #cv-form.tpl-top .personal-info-item.title-item .personal-info-v
 html[lang="ar"] #cv-form:not(.tpl-classic) .left-column { border-right: 0 !important; border-left: 2px solid var(--cv-accent, #3498db) !important; }
 html[lang="ar"] #cv-form .reference-item { border-left: 0 !important; border-right: 3px solid var(--cv-accent, #3498db) !important; }
 html[lang="ar"] #cv-form.tpl-resume .reference-item { border-right: 0 !important; padding-right: 0 !important; padding-left: 8px !important; }
-html[lang="ar"] #cv-form.tpl-resume .skill-item { margin: 0 0 0 16px !important; }
+html[lang="ar"] #cv-form.tpl-resume .skill-item:not(.empty-field) ~ .skill-item:not(.empty-field)::before { margin: 0 0.05em 0 0.4em; }
 /* Tarih alani: yon icerigin ilk guclu harfinden ("2021 - حتى الآن" sagdan sola okunur; yalniz rakamli "2018 - 2021" soldan saga kalir, Word ile ayni) */
 html[lang="ar"] #cv-form .editable.date-input { unicode-bidi: plaintext; }
 /* Telefonda formun kaydirma kutusu da sagdan sola: ilk acilista ad/fotograf/iletisim (sag kenar) gorunur */
@@ -3222,6 +3350,25 @@ html[lang="ar"] .preview-container .close-preview { right: auto; left: 15px; }
   .tpl-buttons .tpl-btn:nth-child(odd) { border-left: none; }
   .tpl-buttons .tpl-btn:nth-child(-n+2) { border-top: none; }
 }
+/* MCV_YETENEK_SADE (28.12, kurucu karari): yeteneklerde gri kutu hicbir sablonda yok (duzenleme, onizleme, PDF). Klasik, Standart, Kompakt: ABD'deki gibi "·" ile ayrilir */
+#cv-form#cv-form.tpl-classic:not(.tpl-resume) .skill-item { background: transparent !important; border: 0 !important; padding: 0 !important; margin: 0 !important; min-width: 0 !important; width: auto !important; }
+#cv-form#cv-form.tpl-classic:not(.tpl-resume) .skill-item:not(.empty-field) ~ .skill-item:not(.empty-field)::before { content: "\00B7"; color: #64748b; margin-block: 0; margin-inline: 0.05em 0.4em; }
+#cv-form#cv-form.tpl-classic:not(.tpl-resume):not(.pdf-mode) .skill-item.hidden-in-pdf, #cv-form#cv-form.tpl-classic:not(.tpl-resume):not(.pdf-mode) .skill-item:empty, #cv-form#cv-form.tpl-classic:not(.pdf-mode) .skill-item.empty-field { min-width: 50px !important; border-bottom: 1px dashed #94a3b8 !important; }
+/* ayirici satir basina degil satir sonuna: ::after (:has destekleyen tarayici); digerlerinde ::before kalir */
+@supports selector(:has(*)) {
+#cv-form#cv-form#cv-form.tpl-classic .skill-item.skill-item.skill-item::before { content: none; }
+#cv-form#cv-form.tpl-classic .skill-item:not(.empty-field):has(~ .skill-item:not(.empty-field))::after { content: "\00B7"; color: #64748b; margin-block: 0; margin-inline: 0.4em 0.05em; }
+}
+/* MCV_MODERN_RENK (27.12, kurucu karari): Modern'de yan sutun beyaz; secilen renk ad ve bolum basliklarinda da gorunur. Karsitlik >= 5.1 */
+#cv-form.mcv-ek { --mcv-baslik: #1f6fa8; }
+#cv-form.mcv-ek.theme-mono { --mcv-baslik: #1a1a1a; }
+#cv-form.mcv-ek.theme-emerald { --mcv-baslik: #0e7c5f; }
+#cv-form.mcv-ek.theme-executive { --mcv-baslik: #8a6118; }
+#cv-form#cv-form#cv-form#cv-form#cv-form.mcv-ek .section-title.section-title, #cv-form#cv-form#cv-form#cv-form#cv-form.mcv-ek .name-item .personal-info-value.personal-info-value:not(.empty-field) { color: var(--mcv-baslik) !important; }
+#cv-form#cv-form.tpl-resume .personal-info-label.personal-info-label { color: #000 !important; } /* ABD tek renkli: etiket temayla degismesin */
+#theme-note { grid-column: 1 / -1; margin: 0 0 4px; }
+#theme-options .theme-note { display: none; }
+body.mp-open-theme #theme-options .theme-note:not([hidden]) { display: block; margin: 0 0 6px; font-size: 13px; }
 #tpl-note { margin: 4px 0 0; }
 body.mp-open-tpl #tpl-note[hidden] { display: block !important; visibility: hidden; }
 
@@ -3724,6 +3871,7 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                     <button type="button" class="theme-swatch" data-theme="theme-emerald" aria-pressed="false" title="Zümrüt" data-key-title="themeEmerald" style="--dot-color:#0e7c5f;"></button>
                     <button type="button" class="theme-swatch" data-theme="theme-executive" aria-pressed="false" title="Executive" data-key-title="themeExecutive" style="--dot-color:#a8781f;"></button>
                 </div>
+                <p class="paper-note theme-note" id="theme-note" hidden></p>
                 <button id="clear-all" class="btn-danger">
                     <span>🗑️</span>
                     <span class="button-text" data-key="clearAll">Tümünü Temizle</span>
@@ -5551,7 +5699,7 @@ body.mcv-kr-acik #cookie-consent { display: none !important; }
                 "educationDateHint": "Вводите только цифры, дефис будет добавлен автоматически",
                 "experienceTitleHint": "Должность, на которой вы работали",
                 "experienceCompanyHint": "Компания, в которой вы работали",
-                "experienceDateHint": "Вводите только цифры, дефис добавится автоматически. Текущая работа: 2019 - н. в.",
+                "experienceDateHint": "Вводите только цифры, дефис добавится автоматически. Текущая работа: 2019 - настоящее время",
                 "experienceDescriptionHint": "Ваши обязанности и проекты",
                 "courseTitleHint": "Название курса или сертификата",
                 "courseInstitutionHint": "Учреждение, предоставившее обучение",
@@ -7360,7 +7508,7 @@ document.getElementById('add-skill-btn').addEventListener('click', function() {
         // Yeni eklenen yeteneğe focus ol
         // Dokunma (kullanıcı hareketi) anında odaklan: gecikmeli (setTimeout) odaklama
         // telefonlarda klavyeyi açmıyor / ilk yazılan harfleri kaybettiriyordu.
-        newItem.focus();
+        if (!window.mcvYetenekYukleniyor) newItem.focus(); // kayittan yuklerken odaklanma: telefonda sayfa asagi kayiyordu (27.12)
     } else {
         alert(window.mcvMesaj('max', MAX_SKILLS, `Maksimum ${MAX_SKILLS} yetenek ekleyebilirsiniz.`));
     }
@@ -7806,6 +7954,8 @@ function hideHintBubble(hintBubble) {
                 if (value !== '' && value !== __dph && !(window.isJapaneseMode && window.isJapaneseMode())) {
                     const __pm = value.match(/^(\d{4})\s*[-\u2013\u2014]?\s*([^\d\s\-\u2013\u2014][^\d]{0,24})$/);
                     if (__pm) {
+                        // MCV_SUREN_IS (29.12, mobilcv-veri #69): Affinda "н. в." yazilan surmekte olan isi bitmis (12 ay) okuyor; "настоящее время" dogru okunuyor
+                        if (document.activeElement !== input && /^н\.?\s*в\.?$/i.test(__pm[2].trim())) __pm[2] = 'настоящее время';
                         const __v = __pm[1] + ' - ' + __pm[2].replace(/\s+/g, ' ').replace(/^\s+/, '') + ((document.activeElement === input && /\s$/.test(input.textContent)) ? '\u00A0' : ''); // bolunmez bosluk: sondaki normal bosluk tarayicida gorunmez kalip sonraki harfte silinir // MCV_TARIH_NOKTA: yazarken kelime arasi bosluk silinmesin ("en cours", "حتى الآن"); alandan cikinca kirpilir
                         if (input.textContent !== __v) {
                             input.textContent = __v;
@@ -7818,16 +7968,19 @@ function hideHintBubble(hintBubble) {
                 }
                 if (window.isJapaneseMode && window.isJapaneseMode()) {
                     // MCV_JA_TARIH (08.11): 「2019年4月～現在」 gibi yazım sitenin istediği 「2019/4-」 biçimine çevrilir (devam ediyorsa bitiş boş)
+                    const __suren = /(現在|至今|在職中|在学中)$/.test(value);
                     value = value.replace(/(\d{4})\s*年\s*(\d{1,2})\s*月?/g, '$1/$2').replace(/(\d{4})\s*年\s*$/, '$1/')
                                  .replace(/年|月|現在|至今|在職中|在学中/g, '');
                     let v = value.replace(/[^\d\/\.\-]/g, '').replace(/\./g, '/').substring(0, 15);
+                    // MCV_SUREN_IS (29.12, #69): bitisi bos tarih ("2021/04-") CV okuyucuda 1 aylik is gorunuyordu; alandan cikinca "現在" yazilir
+                    if (/^\d{4}(\/\d{1,2})?-$/.test(v) && (document.activeElement !== input || __suren)) v += '現在';
                     if (!/\d/.test(v)) v = '';   // yalnizca '/-/' kaldiysa (ipucu metninden) alan bostur; PDF'e '/-/' basilmasin
                     if (input.textContent !== v) {
                         input.textContent = v;
                         const r = document.createRange(), sel = window.getSelection();
                         r.selectNodeContents(input); r.collapse(false); if (document.activeElement === input) { sel.removeAllRanges(); sel.addRange(r); } // odaktan cikan alana imleci geri koymak odagi geri cekiyordu
                     }
-                    input.classList.toggle('invalid', v !== '' && !/^\d{4}(\/\d{1,2})?(-(\d{4}(\/\d{1,2})?)?)?$/.test(v));
+                    input.classList.toggle('invalid', v !== '' && !/^\d{4}(\/\d{1,2})?(-(\d{4}(\/\d{1,2})?|現在)?)?$/.test(v));
                     if (v) input.classList.remove('empty-field'); else input.classList.add('empty-field');
                     return;
                 }
@@ -8735,7 +8888,8 @@ if (socialMediaSection) {
                     // jsPDF karisik satirda Latin kelimeleri ve noktalamayi yanlis uca koyuyordu, 12.12)
                     const parcalar = [];
                     for (const l of sat) {
-                        if (!MCV_ARAPCA.test(l.s) || l.h.length < 2) { parcalar.push(l); continue; }
+                        const dl = l.h.filter(g => /\S/.test(g.c)), sl = dl[dl.length - 1]; // Arapca harfsiz satirda sondaki isaret solda mi ("Excel." -> ".Excel")
+                        if (l.h.length < 2 || (!MCV_ARAPCA.test(l.s) && !(dl.length > 1 && /[^\p{L}\p{M}\p{N}\s]/u.test(sl.c) && sl.l + sl.r < dl[0].l + dl[0].r))) { parcalar.push(l); continue; }
                         let p = null, onceki = null;
                         for (const g of l.h) {
                             const bitisik = onceki && (Math.abs(g.l - onceki.r) < 1.5 || Math.abs(g.r - onceki.l) < 1.5 || (g.l < onceki.r - 0.5 && g.r > onceki.l + 0.5));
@@ -8744,16 +8898,22 @@ if (socialMediaSection) {
                             if (/\S/.test(g.c)) { p.left = Math.min(p.left, g.l); p.right = Math.max(p.right, g.r); } // bosluk kutuya katilmaz (metin kirpilinca olcek bozulmasin)
                         }
                         // Arapca parcanin basindaki/sonundaki noktalama ayri cizilir: jsPDF cumle sonu noktasini yanlis uca koyuyordu (12.12)
+                        // MCV_AR_SAYI (27.12, mobilcv-veri #66): Arapca harf ve bosluk disindaki her karakter (isaret, tek rakam, tek Latin harf)
+                        // ekrandaki yerinde tek tek cizilir, parantez aynali. Onceden "18.%", ")5 سنوات(" cikiyor, Latin harfli satirin tamami ters diziliyordu.
+                        const noktalama = c => /[^\p{L}\p{M}\p{N}\s]/u.test(c), aynali = {'(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{', '<': '>', '>': '<', '«': '»', '»': '«'};
+                        const kutu = gl => { const d = gl.filter(g => /\S/.test(g.c)); return {s: gl.map(g => g.c).join(''), top: l.top, bottom: l.bottom, left: d.length ? Math.min(...d.map(g => g.l)) : Infinity, right: d.length ? Math.max(...d.map(g => g.r)) : -Infinity}; };
                         for (let k = parcalar.length - 1; k >= 0; k--) {
-                            const q = parcalar[k]; if (!q.g || !MCV_ARAPCA.test(q.s)) continue;
-                            const noktalama = c => /[^\p{L}\p{N}\s]/u.test(c);
-                            const bas = [], son = [];
-                            while (q.g.length > 1 && (noktalama(q.g[0].c) || /\s/.test(q.g[0].c))) bas.push(q.g.shift());
-                            while (q.g.length > 1 && (noktalama(q.g[q.g.length - 1].c) || /\s/.test(q.g[q.g.length - 1].c))) son.unshift(q.g.pop());
-                            if (!bas.length && !son.length) continue;
-                            const kutu = gl => { const d = gl.filter(g => /\S/.test(g.c)); return {s: gl.map(g => g.c).join(''), top: q.top, bottom: q.bottom, left: d.length ? Math.min(...d.map(g => g.l)) : Infinity, right: d.length ? Math.max(...d.map(g => g.r)) : -Infinity}; };
-                            const orta = kutu(q.g);
-                            parcalar.splice(k, 1, ...[bas.length ? kutu(bas) : null, orta, son.length ? kutu(son) : null].filter(Boolean));
+                            const q = parcalar[k]; if (!q.g) continue;
+                            const yalnizIsaret = q.g.every(g => noktalama(g.c) || /\s/.test(g.c));
+                            if (!MCV_ARAPCA.test(q.s) && !yalnizIsaret) continue;
+                            const yeni = []; let kume = [];
+                            for (const g of q.g) {
+                                if (/\s/.test(g.c) || (MCV_ARAPCA.test(g.c) && /[\p{L}\p{M}]/u.test(g.c))) { kume.push(g); continue; }
+                                if (kume.length) { yeni.push(kutu(kume)); kume = []; }
+                                const t1 = kutu([g]); t1.s = aynali[g.c] || g.c; yeni.push(t1);
+                            }
+                            if (kume.length) yeni.push(kutu(kume));
+                            parcalar.splice(k, 1, ...yeni);
                         }
                     }
                     for (const l of parcalar) {
@@ -8876,6 +9036,11 @@ if (socialMediaSection) {
                     // bosluk karakteri yoktu; metni duz birlestiren araclar (pdf-parse) "AddressManchester", "Leeds2014-2018" okuyordu.
                     // Araya bosluga sigan gorunmez bir bosluk konur (gorunum degismez). Arapcada eski davranis.
                     const sn = satir[si + 1];
+                    // MCV_MODERN_YAN_FOTO: sagdan sola satirda (etiket sagda, deger solda) araya gorunmez bosluk; yoksa etiket + e-posta tek kelime okunuyor
+                    if (sn && (arapca || MCV_ARAPCA.test(sn.s)) && document.querySelector('#cv-form.mcv-yf') && Math.abs(sn.y - t.y) < t.h * 0.5) {
+                        const araPx = t.x - (sn.x + sn.w), bw = doc.getTextWidth(' ');
+                        if (araPx > t.boyut * 0.15 && bw > 0) doc.text(' ', (sn.x + sn.w + araPx * 0.05) * PX, (t.y + t.h * 1069 / 1362) * PX, { renderingMode: 'invisible', baseline: 'alphabetic', horizontalScale: Math.max(0.05, Math.min(1, araPx * PX * 0.9 / bw)) });
+                    }
                     if (sn && !arapca && !MCV_ARAPCA.test(sn.s) && !/\s$/.test(t.s) && !/^\s/.test(sn.s) && Math.abs(sn.y - t.y) < t.h * 0.5) {
                         const araPx = sn.x - (t.x + t.w);
                         if (araPx > t.boyut * 0.15) {
@@ -9235,14 +9400,129 @@ if (socialMediaSection) {
                     }
                     if (__bg) __ov.style.setProperty('--pv-bg', __bg);
                 } catch (e) {}
+                document.getElementById('preview-overlay').style.display = 'flex'; // olcum icin once gorunur
+                try { window.mcvYanFoto(cvContent); } catch (e) {} // MCV_MODERN_YAN_FOTO: onizleme = PDF
                 document.getElementById('preview-overlay').style.display = 'flex';
+                window.mcvSablonSecimi();
             });
             
+            // MCV_SABLON_SECIMI (28.12, kurucu karari): hangi sablonda yazildigi onemli degil; onizlemede Standart, Klasik, Modern (ve secili olan)
+            // sayfa sayisiyla sunulur, secilende sonraki sayfaya gecen bolumler yazilir. Sablonu yalniz kullanici degistirir.
+            window.mcvSablonSecimi = (function () {
+                const M = {"tr": {"s": ["{n} sayfa"], "bas": "Şablonu seçin. Yazdıklarınız aynen taşınır.", "gec": "Sonraki sayfaya geçenler: {b}.", "tek": "Hepsi tek sayfaya sığıyor."}, "en": {"s": ["{n} page", "{n} pages"], "bas": "Choose a template. Everything you wrote carries over.", "gec": "Continues on the next page: {b}.", "tek": "Everything fits on one page."}, "de": {"s": ["{n} Seite", "{n} Seiten"], "bas": "Wählen Sie eine Vorlage. Ihre Angaben werden unverändert übernommen.", "gec": "Auf der nächsten Seite: {b}.", "tek": "Alles passt auf eine Seite."}, "fr": {"s": ["{n} page", "{n} pages"], "bas": "Choisissez un modèle. Vos informations sont reprises telles quelles.", "gec": "Sur la page suivante : {b}.", "tek": "Tout tient sur une page."}, "es": {"s": ["{n} página", "{n} páginas"], "bas": "Elige una plantilla. Lo que has escrito se conserva tal cual.", "gec": "En la página siguiente: {b}.", "tek": "Todo cabe en una página."}, "it": {"s": ["{n} pagina", "{n} pagine"], "bas": "Scegli un modello. Quello che hai scritto resta invariato.", "gec": "Nella pagina successiva: {b}.", "tek": "Tutto sta in una pagina."}, "pt": {"s": ["{n} página", "{n} páginas"], "bas": "Escolha um modelo. O que você escreveu é mantido sem alterações.", "gec": "Na página seguinte: {b}.", "tek": "Tudo cabe em uma página."}, "ru": {"s": ["{n} страница", "{n} страницы", "{n} страниц"], "bas": "Выберите шаблон. Всё написанное сохранится без изменений.", "gec": "На следующей странице: {b}.", "tek": "Всё помещается на одной странице."}, "ar": {"s": ["صفحة واحدة", "صفحتان", "{n} صفحات"], "bas": "اختر قالبًا. تنتقل بياناتك كما هي دون تغيير.", "gec": "في الصفحة التالية: {b}.", "tek": "كل المحتوى في صفحة واحدة."}, "zh": {"s": ["{n} 页"], "bas": "请选择模板，您填写的内容会原样保留。", "gec": "转到下一页的内容：{b}。", "tek": "全部内容在一页内。"}, "ja": {"s": ["{n}ページ"], "bas": "テンプレートを選べます。入力した内容はそのまま引き継がれます。", "gec": "次のページに続く項目：{b}。", "tek": "すべて1ページに収まっています。"}};
+                let sira = 0, odakla = false, gelen = null; // gelen: onizleme hangi sablonla acildi (listede kalir)
+                const dugme = t => document.querySelector('#tpl-buttons .tpl-btn[data-tpl="' + t + '"]');
+                function sayfa(m, n) {
+                    const s = m.s; let i = n === 1 ? 0 : 1;
+                    if (m === M.ru) i = n % 10 === 1 && n % 100 !== 11 ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2);
+                    else if (m === M.ar) i = n === 1 ? 0 : n === 2 ? 1 : 2;
+                    return s[Math.min(i, s.length - 1)].replace('{n}', n);
+                }
+                async function sec(t) { // kullanicinin formdaki sablon dugmesine basmasiyla ayni
+                    sira++; if (window.__mcvOlcIs) await window.__mcvOlcIs;
+                    if (t !== (window.currentCvTemplate || '')) { const b = dugme(t); if (b) b.click(); }
+                    odakla = true; document.getElementById('preview-cv').click();
+                }
+                return async function () {
+                    const no = ++sira, odak = odakla, tpl = window.currentCvTemplate || ''; odakla = false; if (!odak || gelen === null) gelen = tpl;
+                    const eski = document.getElementById('mcv-sablon-sec'); if (eski) eski.remove();
+                    const m = M[(document.getElementById('language-select') || {}).value] || M.en;
+                    const liste = ['tpl-top', 'tpl-classic', '']; [gelen, tpl].forEach(t => { if (liste.indexOf(t) === -1) liste.unshift(t); });
+                    const k = document.createElement('div'); k.id = 'mcv-sablon-sec';
+                    const bas = document.createElement('p'); bas.id = 'mcv-sec-bas'; bas.textContent = m.bas;
+                    const grup = document.createElement('div'); grup.className = 'mcv-sec-dugme'; grup.setAttribute('role', 'group'); grup.setAttribute('aria-labelledby', 'mcv-sec-bas');
+                    const bilgi = document.createElement('p'); bilgi.setAttribute('role', 'status'); bilgi.textContent = '\u00a0';
+                    const yer = {};
+                    liste.forEach(t => {
+                        const b = document.createElement('button'), n = document.createElement('span'), d = dugme(t);
+                        b.type = 'button'; b.dataset.tpl = t; b.setAttribute('aria-pressed', String(t === tpl)); b.append(d ? d.textContent.trim() : t, n);
+                        b.addEventListener('click', () => sec(t)); grup.appendChild(b); yer[t] = n;
+                    });
+                    k.append(bas, grup, bilgi); document.getElementById('preview-content').before(k);
+                    if (odak) grup.querySelector('[aria-pressed="true"]').focus({preventScroll: true});
+                    const acik = () => no === sira && document.getElementById('preview-overlay').style.display !== 'none';
+                    if (window.__mcvOlcIs) await window.__mcvOlcIs;
+                    if (!acik()) return;
+                    let birak; window.__mcvOlcIs = new Promise(r => { birak = r; });
+                    try {
+                        for (const t of [tpl].concat(liste.filter(x => x !== tpl))) {
+                            if (!acik()) break;
+                            let o = null;
+                            if (t === tpl) o = await generateCvPdf(false, true);
+                            else {
+                                window.__mcvDeneme = true; // deneme gecisi kaydedilmez
+                                try { window.applyCvTemplate(t); o = await generateCvPdf(false, true); }
+                                finally { if ((window.currentCvTemplate || '') === t) window.applyCvTemplate(tpl); window.__mcvDeneme = false; }
+                            }
+                            if (!o) continue;
+                            yer[t].textContent = sayfa(m, o.sayfa);
+                            if (t === tpl) bilgi.textContent = o.sayfa === 1 ? m.tek : m.gec.replace('{b}', o.basliklar.join(m === M.ar ? '، ' : m === M.zh || m === M.ja ? '、' : ', '));
+                        }
+                    } catch (e) { console.error('Sablon secimi:', e); }
+                    finally { window.__mcvOlcIs = null; birak(); }
+                };
+            })();
+
             // Sağ sütundaki içeriği, sayfaya sığan en küçük "bölünemez" parçalara
             // (blok) ayırır. Her blok ya bölünmez tek bir öğe (Hakkımda) ya da bir
             // section'ın başlığı+ilk maddesi, ya da o section'ın sonraki tek bir maddesidir.
             // Böylece taşma olduğunda bölme her zaman madde sınırında olur, bir maddenin
             // içeriği asla iki sayfaya bölünmez.
+            // MCV_MODERN_YAN_FOTO: Modern'in PDF/onizleme yerlesimi. Kok = form ya da kopyasi. Doner: eski hale getiren islev.
+            window.mcvYanFoto = function (cvForm) {
+                        // MCV_MODERN_YAN_FOTO: yan sutuna yetenek + kurs; sigmazsa sirayla geri. Baslik yuksekligi icerikten olculur.
+                        const __yfGeri = [];
+                        if ((window.currentCvTemplate || '') === '') {
+                            const yer = cvForm.querySelector('.cv-layout'), sol = cvForm.querySelector('.left-column'), px = 96 / 25.4;
+                            const src = (cvForm.querySelector('#avatar') || {}).src || '';
+                            cvForm.classList.add('mcv-yf'); cvForm.classList.toggle('mcv-foto', /^data:/.test(src));
+                            __yfGeri.push(() => { cvForm.classList.remove('mcv-yf', 'mcv-foto', 'mcv-sik', 'mcv-sonraki'); cvForm.style.removeProperty('--bh'); cvForm.style.removeProperty('--yw'); });
+                            cvForm.style.setProperty('--yw', sol.getBoundingClientRect().width + 'px'); cvForm.style.setProperty('--bh', '40mm');
+                            const pi = cvForm.querySelector('.personal-info');
+                            if (pi.parentNode !== sol) { const iz = document.createComment('pi'); pi.parentNode.insertBefore(iz, pi); sol.insertBefore(pi, sol.children[1] || null); __yfGeri.push(() => { iz.parentNode.insertBefore(pi, iz); iz.remove(); }); }
+                            const ogeler = [...pi.children].filter(e => e.classList.contains('personal-info-item') && getComputedStyle(e).display !== 'none');
+                            const olc = document.createRange();
+                            const bosMu = e => !e || e.classList.contains('empty-field') || !e.textContent.trim() || e.textContent.trim() === (e.getAttribute('data-placeholder') || '').trim();
+                            sol.querySelectorAll('.social-media-item').forEach(e => { if (bosMu(e.querySelector('.social-media-value'))) { const o = e.style.display; e.style.setProperty('display', 'none', 'important'); __yfGeri.push(() => { e.style.display = o; }); } });
+                            const ep = cvForm.querySelector('#email-input'); if (ep) { const eski = ['font-size', 'white-space'].map(k => [k, ep.style.getPropertyValue(k), ep.style.getPropertyPriority(k)]); ep.style.setProperty('font-size', 'inherit', 'important'); ep.style.setProperty('white-space', 'nowrap', 'important'); __yfGeri.push(() => eski.forEach(([k, d, o]) => { ep.style.removeProperty(k); if (d) ep.style.setProperty(k, d, o); })); }
+                            // Iletisim: iki hizali sutun. Etiket ve deger genislikleri olculur; sigmazsa en genis oge tam satira gecer.
+                            const ustte = document.documentElement.lang === 'ar'; // etiket ustte: genislik = etiket ile degerin buyugu
+                            const gen = n => { if (!n) return 0; olc.selectNodeContents(n); return olc.getClientRects().length ? olc.getBoundingClientRect().width : 0; };
+                            cvForm.classList.add('mcv-olc');
+                            const sosyal = [...pi.querySelectorAll('.social-media-item')].filter(e => getComputedStyle(e).display !== 'none' && !e.closest('.personal-info-item.hidden-in-pdf'));
+                            const il = [...ogeler.filter(e => !e.matches('.name-item, .title-item, [data-field="social-media"]')), ...sosyal].map(e => ({ e, l: gen(e.querySelector('.personal-info-label, .social-icon')), d: gen(e.querySelector('.personal-info-value, .social-media-value')), tam: false }));
+                            cvForm.classList.remove('mcv-olc');
+                            const ps = getComputedStyle(pi), W = pi.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight), ara = 2 * px + 3, bosluk = 5 * px, mx = (L, k) => Math.max(0, ...L.map(o => o[k]));
+                            let s1, s2, g1, g2;
+                            for (;;) {
+                                const cift = il.filter(o => !o.tam); s1 = cift.filter((o, i) => i % 2 === 0); s2 = cift.filter((o, i) => i % 2);
+                                g1 = ustte ? Math.max(mx(il.filter(o => !s2.includes(o)), 'l'), mx(s1, 'd')) : mx(il.filter(o => !s2.includes(o)), 'l') + ara + mx(s1, 'd'); g2 = !s2.length ? 0 : ustte ? Math.max(mx(s2, 'l'), mx(s2, 'd')) : mx(s2, 'l') + ara + mx(s2, 'd');
+                                if (!s2.length || g1 + g2 + bosluk <= W) break;
+                                cift.reduce((a, o) => o.l + o.d > a.l + a.d ? o : a).tam = true;
+                            }
+                            const e1 = Math.ceil(mx(il.filter(o => !s2.includes(o)), 'l')) + 1, e2 = Math.ceil(mx(s2, 'l')) + 1;
+                            pi.style.setProperty('--c1', Math.max(g1, Math.min((W - bosluk) / 2, W - g2 - bosluk)).toFixed(1) + 'px'); __yfGeri.push(() => pi.style.removeProperty('--c1'));
+                            il.forEach(o => { o.e.style.setProperty('--lb', (s2.includes(o) ? e2 : e1) + 'px'); if (o.tam) o.e.classList.add('mcv-tam'); __yfGeri.push(() => { o.e.style.removeProperty('--lb'); o.e.classList.remove('mcv-tam'); if (!o.e.getAttribute('style')) o.e.removeAttribute('style'); }); });
+                            if (ep && ep.scrollWidth > ep.clientWidth + 1) ep.style.setProperty('font-size', Math.max(8, Math.floor(parseFloat(getComputedStyle(ep).fontSize) * ep.clientWidth / ep.scrollWidth * 10) / 10) + 'px', 'important');
+                            const alt = Math.max(...[...ogeler.filter(e => !e.matches('[data-field="social-media"]')), ...sosyal].map(e => e.getBoundingClientRect().bottom)) - pi.getBoundingClientRect().top;
+                            cvForm.style.setProperty('--bh', (alt + 2 * px).toFixed(1) + 'px');
+                            const tasi = id => {
+                                const s = cvForm.querySelector('#' + id); if (!s || s.classList.contains('hidden-in-pdf') || getComputedStyle(s).display === 'none') return null;
+                                const iz = document.createComment(id); s.parentNode.insertBefore(iz, s); sol.appendChild(s);
+                                __yfGeri.push(() => { if (iz.parentNode) { iz.parentNode.insertBefore(s, iz); iz.remove(); } });
+                                return () => { const sag = cvForm.querySelector('.right-column'), once = id === 'courses-section' ? '#skills-section, #jp-wishes-section, #references-section' : '#jp-wishes-section, #references-section'; sag.insertBefore(s, [...sag.children].find(e => e.matches(once)) || null); };
+                            };
+                            const yG = tasi('skills-section'), kG = tasi('courses-section');
+                            const tasar = () => [...sol.children].some(e => e.matches('.section, .languages-section') && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().bottom > yer.getBoundingClientRect().top + 297 * px - 8 * px);
+                            if (tasar()) cvForm.classList.add('mcv-sik');
+                            if (tasar() && kG) { kG(); cvForm.classList.remove('mcv-sik'); if (tasar()) cvForm.classList.add('mcv-sik'); }
+                            if (tasar() && yG) { yG(); cvForm.classList.remove('mcv-sik'); }
+                            const doluMu = [...sol.children].some(e => e.matches('.section, .languages-section') && !e.classList.contains('hidden-in-pdf') && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0 && [...e.querySelectorAll('.language-name, .skill-item, .course-item')].some(x => getComputedStyle(x).display !== 'none' && !bosMu(x)));
+                            if (!doluMu && !cvForm.classList.contains('mcv-foto')) { cvForm.classList.add('mcv-yalniz'); __yfGeri.push(() => cvForm.classList.remove('mcv-yalniz')); }
+                            const dv = document.createElement('div'); dv.className = 'mcv-devam'; yer.appendChild(dv); __yfGeri.push(() => dv.remove());
+                        }
+                        return () => { __yfGeri.splice(0).reverse().forEach(f => f()); };
+            };
             function getFlattenedRightColumnBlocks() {
                 const blocks = [];
                 const sectionsConfig = [
@@ -9263,6 +9543,7 @@ if (socialMediaSection) {
                 sectionsConfig.forEach(cfg => {
                     const section = document.getElementById(cfg.sectionId);
                     if (!section) return;
+                    if (section.closest('.left-column')) return; // MCV_MODERN_YAN_FOTO
                     if (section.classList.contains('hidden-in-pdf') || getComputedStyle(section).display === 'none') return;
 
                     if (!cfg.itemSelector) {
@@ -9283,7 +9564,7 @@ if (socialMediaSection) {
                         blocks.push({ elements: [items[i]], sectionId: cfg.sectionId, titleEl: title, isHeaderBlock: false });
                     }
                 });
-                const topRow = document.getElementById('tpl-top-row');
+                const topRow = document.getElementById('cv-form').querySelector('#tpl-top-row');
                 if (topRow && topRow.closest('.right-column') && getComputedStyle(topRow).display !== 'none') {
                     blocks.push({ elements: [topRow], sectionId: 'tpl-top-row', titleEl: null, isHeaderBlock: false });
                 }
@@ -9367,13 +9648,15 @@ if (socialMediaSection) {
             // Hem "PDF İndir" hem "Paylaş" butonu bu fonksiyonu kullanır.
             // İçerik bir sayfaya sığmazsa otomatik olarak 2. (ve gerekirse daha
             // fazla) sayfaya geçer; her sayfada fotoğraf/isim sütunu tekrar gösterilir.
-            function generateCvPdf(__fontReady) {
+            function generateCvPdf(__fontReady, __olc) { // __olc: PDF cizilmez, {sayfa, basliklar} doner
+                if (!__olc && window.__mcvOlcIs) return window.__mcvOlcIs.then(() => generateCvPdf(__fontReady)); // olcum surerken form gecici degisiktir
                 if (!__fontReady && window.isJapaneseMode && window.isJapaneseMode() && window.ensureJpFont
                     && window.currentCvTemplate !== 'tpl-rirekisho') {
                     const formText = (document.getElementById('cv-form') || document.body).textContent;
-                    return window.ensureJpFont(formText).then(() => generateCvPdf(true));
+                    return window.ensureJpFont(formText).then(() => generateCvPdf(true, __olc));
                 }
                 if (window.currentCvTemplate === 'tpl-rirekisho' && window.buildRirekishoPdf) {
+                    if (__olc) return Promise.resolve(null);
                     return window.buildRirekishoPdf();
                 }
                 return new Promise((resolve, reject) => {
@@ -9384,14 +9667,22 @@ if (socialMediaSection) {
                     const { jsPDF } = window.jspdf;
                     const doc = new jsPDF('p', 'mm', window.currentCvPaper === 'letter' ? 'letter' : 'a4');
 
-                    const originalButtons = document.querySelectorAll('.buttons-inline, .add-btn, .remove-btn, #delAvatar, #avatarPanControls');
+                    // MCV_GECISSIZ (28.12, mobilcv-veri #67): pdf-mode'a gecerken 0,2-0,4 sn'lik CSS gecisleri surerken olculuyordu;
+                    // ayni CV'nin sayfa sonu her seferinde baska yere denk gelebiliyordu. PDF hazirlanirken gecisler kapali.
+                    const __eskiGecis = document.getElementById('mcv-gecissiz'); if (__eskiGecis) __eskiGecis.remove();
+                    const __gecissiz = document.createElement('style'); __gecissiz.id = 'mcv-gecissiz';
+                    __gecissiz.textContent = '#cv-form, #cv-form *, #cv-form *::before, #cv-form *::after { transition: none !important; animation: none !important; }';
+                    document.head.appendChild(__gecissiz);
+
+                    const __kok = __olc ? document.getElementById('cv-form') : document, __olcum = {}; // olcumde onizleme kopyasina dokunulmaz
+                    const originalButtons = __kok.querySelectorAll('.buttons-inline, .add-btn, .remove-btn, #delAvatar, #avatarPanControls');
                     const originalDisplay = [];
                     originalButtons.forEach(button => {
                         originalDisplay.push(button.style.display);
                         button.style.display = 'none';
                     });
 
-                    const sectionDescriptions = document.querySelectorAll('.section-description');
+                    const sectionDescriptions = __kok.querySelectorAll('.section-description');
                     sectionDescriptions.forEach(desc => { desc.style.display = 'none'; });
 
                     hideEmptyFieldsForPDF();
@@ -9418,15 +9709,17 @@ if (socialMediaSection) {
                         });
                         sectionDescriptions.forEach(desc => { desc.style.display = 'block'; });
                         cvForm.classList.remove('pdf-mode');
-                        document.querySelectorAll('.hidden-in-pdf').forEach(el => {
+                        __kok.querySelectorAll('.hidden-in-pdf').forEach(el => {
                             el.classList.remove('hidden-in-pdf');
                         });
                         rightColumn.style.paddingTop = originalPaddingTop;
                         rightColumn.scrollTop = originalScrollTop;
+                        if (window.__mcvYfGeri) { window.__mcvYfGeri(); window.__mcvYfGeri = null; }
                         const lcRestore = cvForm.querySelector('.left-column');
                         if (lcRestore) lcRestore.style.removeProperty('display');
                         mcvMetinOlcumFontu(false);
                         if (window.__mcvSikGeri) { window.__mcvSikGeri(); window.__mcvSikGeri = null; }
+                        void cvForm.offsetHeight; __gecissiz.remove(); // once yerlesim, sonra gecisler geri
                     }
 
                     const __metinOlcum = [];
@@ -9435,10 +9728,12 @@ if (socialMediaSection) {
                         window.__mcvMetinAktif = mcvMetinModu() && await mcvMetinFontlar();
                         // 13.12: sayfa sonu, PDF'e gomulen fontla (kopyadaki gibi) olculmeli; yoksa Arapca'da son bolum sayfadan tasip kayboluyordu
                         if (window.__mcvMetinAktif) await mcvMetinOlcumFontu(true);
+                        window.__mcvYfGeri = window.mcvYanFoto(cvForm); // MCV_MODERN_YAN_FOTO
                         const blocks = getFlattenedRightColumnBlocks();
                         // MCV_TEK_SAYFA (26.12, #52): cok az tasan CV'de son bolum tek basina 2. sayfaya kaliyordu (Klasik; tr, de, ar).
                         // Yalniz bolumler arasi bosluk daralir (en cok %40); yazi boyutu degismez. Yine sigmiyorsa hicbir seye dokunulmaz.
-                        const __sikBolum = [...rightColumn.querySelectorAll('.section')].filter(el => getComputedStyle(el).display !== 'none');
+                        // Modern (yan foto): kayit aralari ve baslik alti da ayni oranda daralir
+                        const __sikBolum = [...rightColumn.querySelectorAll('.section' + (cvForm.classList.contains('mcv-yf') ? ', .education-item, .experience-item, .project-item, .course-item, .section-title' : ''))].filter(el => getComputedStyle(el).display !== 'none');
                         const __sikEski = __sikBolum.map(el => [el.style.getPropertyValue('margin-bottom'), el.style.getPropertyPriority('margin-bottom')]);
                         const __sikGeri = () => __sikBolum.forEach((el, i) => { if (__sikEski[i][0]) el.style.setProperty('margin-bottom', __sikEski[i][0], __sikEski[i][1]); else el.style.removeProperty('margin-bottom'); });
                         window.__mcvSikGeri = __sikGeri; // restoreDom her durumda geri alir
@@ -9468,6 +9763,7 @@ if (socialMediaSection) {
                             if (pageIndex > 0) {
                                 // Sonraki sayfalarda ilk sayfadaki büyük üst boşluğa gerek yok
                                 rightColumn.style.paddingTop = '10mm';
+                                if (cvForm.classList.contains('mcv-yf')) { rightColumn.style.setProperty('padding-top', '10mm', 'important'); cvForm.classList.add('mcv-sonraki'); const d = cvForm.querySelector('.mcv-devam'); if (d) d.textContent = cvForm.querySelector('.name-item .personal-info-value').textContent.trim() + ' \u00B7 ' + (pageIndex + 1); }
                                 // Klasik şablonda üst başlık bandı yalnızca ilk sayfada
                                 if (cvForm.classList.contains('tpl-classic')) {
                                     const lc = cvForm.querySelector('.left-column');
@@ -9521,6 +9817,19 @@ if (socialMediaSection) {
                                 }
                             }
 
+                            if (__olc) { // yalniz olcum: cizim yok
+                                __olcum.sayfa = pageIndex + 1; __olcum.basliklar = __olcum.basliklar || [];
+                                if (pageIndex > 0) rightColumn.querySelectorAll('.section-title, #tpl-top-row .personal-info-label').forEach(e => {
+                                    const t = e.offsetHeight > 0 && getComputedStyle(e).visibility !== 'hidden' ? e.textContent.trim() : '';
+                                    if (t && __olcum.basliklar.indexOf(t) === -1) __olcum.basliklar.push(t);
+                                });
+                                hiddenOverflow.forEach(el => { el.style.display = el.dataset.__pdfPagOverflow || ''; delete el.dataset.__pdfPagOverflow; });
+                                hiddenBefore.forEach(el => { el.style.display = el.dataset.__pdfPagPrev || ''; delete el.dataset.__pdfPagPrev; });
+                                pageIndex++;
+                                if (splitIdx === -1) break;
+                                startIndex = splitIdx; continue;
+                            }
+
                             const __runs = [], __baglar = [];
                             const canvas = await captureCvForm(cvForm, function (c) { try { Array.prototype.push.apply(__baglar, mcvSosyalBaglar(c.ownerDocument || c)); } catch (e) { console.error('PDF baglantisi:', e); } Array.prototype.push.apply(__runs, mcvMetinKonumlari(c)); if (window.__mcvMetinAktif) { try { __metinOlcum[pageIndex] = mcvMetinOlc(c); } catch (e) { console.error('Metin PDF olcumu:', e); __metinOlcum[pageIndex] = null; } } });
                             __sayfaKonum.push(__runs);
@@ -9560,6 +9869,7 @@ if (socialMediaSection) {
                         }
                     })().then(async () => {
                         restoreDom();
+                        if (__olc) { window.__mcvMetinAktif = false; resolve(__olcum); return; }
                         // Görünmez metin katmanı: görsel aynı kalır, ama PDF artık
                         // seçilebilir/aranabilir/ATS-taranabilir gerçek metin de içeriyor.
                         // Üretilen tüm sayfalara otomatik olarak yayılır.
@@ -10211,9 +10521,12 @@ class AutoSaveManager {
     }
 
     // VERİ TOPLAMA FONKSİYONLARI
+    // Yalniz form: onizleme penceresi formun kopyasini sayfada birakir; kopya da toplaninca kayitlar iki kat oluyor,
+    // onizlemeden sonra degisen ad/telefon eski haliyle kaydediliyordu (27.12)
+    kok() { return document.getElementById('cv-form') || document; }
     getPersonalInfo() {
         const info = {};
-        document.querySelectorAll('.personal-info-item').forEach(item => {
+        this.kok().querySelectorAll('.personal-info-item').forEach(item => {
             const field = item.getAttribute('data-field') || 
                          item.querySelector('.personal-info-label')?.textContent.toLowerCase().replace(/\s+/g, '');
             const valueElement = item.querySelector('.personal-info-value');
@@ -10236,7 +10549,7 @@ class AutoSaveManager {
 
     getEducationData() {
         const education = [];
-        document.querySelectorAll('#education-container .education-item').forEach(item => {
+        this.kok().querySelectorAll('#education-container .education-item').forEach(item => {
             const instEl = item.querySelector('.education-institution');
             const dateEl = item.querySelector('.education-date');
             const institution = (instEl && !instEl.classList.contains('empty-field')) ? instEl.textContent.trim() : '';
@@ -10250,7 +10563,7 @@ class AutoSaveManager {
 
     getExperienceData() {
         const experience = [];
-        document.querySelectorAll('#experience-container .experience-item').forEach(item => {
+        this.kok().querySelectorAll('#experience-container .experience-item').forEach(item => {
             const titleEl = item.querySelector('.item-title');
             const companyEl = item.querySelector('.experience-company');
             const durationEl = item.querySelector('.experience-duration');
@@ -10269,7 +10582,7 @@ class AutoSaveManager {
 
     getProjectsData() {
         const projects = [];
-        document.querySelectorAll('#projects-container .project-item').forEach(item => {
+        this.kok().querySelectorAll('#projects-container .project-item').forEach(item => {
             const titleEl = item.querySelector('.item-title');
             const techEl = item.querySelector('.project-tech');
             const dateEl = item.querySelector('.project-date');
@@ -10290,7 +10603,7 @@ class AutoSaveManager {
 
     getCoursesData() {
         const courses = [];
-        document.querySelectorAll('#courses-container .course-item').forEach(item => {
+        this.kok().querySelectorAll('#courses-container .course-item').forEach(item => {
             const titleEl = item.querySelector('.item-title');
             const instEl = item.querySelector('.course-institution');
             const dateEl = item.querySelector('.course-date');
@@ -10307,7 +10620,7 @@ class AutoSaveManager {
 
     getSkillsData() {
         const skills = [];
-        document.querySelectorAll('#skills-container .skill-item').forEach(item => {
+        this.kok().querySelectorAll('#skills-container .skill-item').forEach(item => {
             const skill = item.textContent.trim();
             const placeholder = item.getAttribute('data-placeholder');
             if (skill && skill !== placeholder) {
@@ -10319,7 +10632,7 @@ class AutoSaveManager {
 
     getReferencesData() {
         const references = [];
-        document.querySelectorAll('#references-container .reference-item').forEach(item => {
+        this.kok().querySelectorAll('#references-container .reference-item').forEach(item => {
             const nameEl = item.querySelector('.reference-name');
             const posEl = item.querySelector('.reference-position');
             const phoneEl = item.querySelector('.reference-phone');
@@ -10336,7 +10649,7 @@ class AutoSaveManager {
 
     getLanguagesData() {
         const languages = [];
-        document.querySelectorAll('#languages-container .language-item').forEach(item => {
+        this.kok().querySelectorAll('#languages-container .language-item').forEach(item => {
             const nameEl = item.querySelector('.language-name');
             const levelEl = item.querySelector('.language-level');
             const name = (nameEl && !nameEl.classList.contains('empty-field')) ? nameEl.textContent.trim() : '';
@@ -10351,7 +10664,7 @@ class AutoSaveManager {
 
     getSocialMediaData() {
         const socialMedia = {};
-        document.querySelectorAll('.social-media-item').forEach(item => {
+        this.kok().querySelectorAll('.social-media-item').forEach(item => {
             const type = item.querySelector('.social-media-value')?.getAttribute('data-type');
             const value = item.querySelector('.social-media-value')?.textContent.trim() || '';
             const placeholder = item.querySelector('.social-media-value')?.getAttribute('data-placeholder');
@@ -10600,6 +10913,7 @@ class AutoSaveManager {
 
         // Diğer yetenekleri ekle
         const oncekiOdak = document.activeElement;
+        window.mcvYetenekYukleniyor = true;
         safeSkills.slice(1).forEach(skill => {
             document.getElementById('add-skill-btn')?.click();
             const newItem = container.lastElementChild;
@@ -10608,6 +10922,7 @@ class AutoSaveManager {
                 newItem.classList.remove('empty-field', 'hidden-in-pdf');
             }
         });
+        window.mcvYetenekYukleniyor = false;
         // 12.12: "ekle" dugmesi yeni yetenege odaklaniyor; kayittan yuklemede son yetenek odakta kaliyordu
         // (telefonda sayfa acilinca klavye aciliyor, sayfa Yetenekler'e kayiyor, PDF'te odak cercevesi cikiyordu)
         const odak = document.activeElement;
@@ -11350,6 +11665,14 @@ function saveCV() {
     .preview-container { background: var(--pv-bg, #fff); }
     .preview-container .preview-header h2 { color: var(--pv-accent, inherit); }
     .preview-container .close-preview { background: var(--pv-accent, #e74c3c); }
+    /* MCV_SABLON_SECIMI: onizlemede sablon + sayfa sayisi */
+    #mcv-sablon-sec { position: sticky; left: 0; box-sizing: border-box; width: min(794px, calc(95vw - 50px)); margin: 14px 0; padding: 12px 16px; background: #eef5fa; color: #1a1a1a; border-inline-start: 4px solid #1f6fa8; border-radius: 4px; font-size: 15px; line-height: 1.45; text-align: start; }
+    #mcv-sablon-sec p { margin: 0; color: #1a1a1a; }
+    #mcv-sablon-sec .mcv-sec-dugme { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    #mcv-sablon-sec button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; width: auto; margin: 0; flex: 1 1 auto; min-width: 84px; min-height: 54px; padding: 6px 8px; border: 2px solid #1f6fa8; border-radius: 6px; background: #fff; color: #1f6fa8; font: inherit; font-weight: 600; cursor: pointer; }
+    #mcv-sablon-sec button span { display: block; min-height: 1.45em; font-size: 14px; font-weight: 400; }
+    #mcv-sablon-sec button[aria-pressed="true"] { background: #1f6fa8; color: #fff; }
+    #mcv-sablon-sec button:focus-visible { outline: 3px solid #1a1a1a; outline-offset: 2px; }
     .preview-overlay { background: var(--pv-backdrop, rgba(0,0,0,0.9)); }
     </style>
     <style data-buton-boyut>
@@ -11381,6 +11704,7 @@ function saveCV() {
                 return h.querySelector('strong');
             }
             var tplTitle = head(tp), thTitle = head(th);
+            if (!th.querySelector('.theme-note')) { var rn = document.getElementById('theme-note'), rk = document.createElement('p'); rk.className = 'paper-note theme-note'; rk.hidden = !rn || rn.hidden; rk.textContent = rn ? rn.textContent : ''; th.insertBefore(rk, th.children[1] || null); }
 
             var row = controls.querySelector('.mp-row');
             if (!row) {
@@ -11491,9 +11815,10 @@ function saveCV() {
         function update(input) {
             var m = mgr(); if (!m) return;
             var b = boxFor(input); if (!b) return;
-            if (input.classList.contains('empty-field')) { b.style.display = 'none'; return; }
+            // 28.12: kayitli CV yuklenince de 'input' olayi geliyor; oneri dokunulmadan acilip hic kapanmiyordu. Yalniz yazilan alanda goster.
+            if (document.activeElement !== input || input.classList.contains('empty-field')) { b.style.display = 'none'; return; }
             var v = input.textContent.trim(), c = m.toCanonical(input.getAttribute('data-type'), v);
-            if (!c || c === v) { b.style.display = 'none'; b.removeAttribute('data-value'); return; }
+            if (!c || c.replace(/^https:\/\//, '') === v.replace(/^https?:\/\//i, '')) { b.style.display = 'none'; b.removeAttribute('data-value'); return; } // yazilanin aynisi onerilmez
             b.setAttribute('data-value', c);
             b.innerHTML = '';
             var row = document.createElement('div'); row.setAttribute('role', 'option');
@@ -11667,9 +11992,18 @@ function saveCV() {
         var sonKutuDokunma = 0;
         document.addEventListener('pointerdown', function (e) { if (e.target && e.target.closest && e.target.closest('.mcv-help')) sonKutuDokunma = Date.now(); }, true);
         document.addEventListener('focusout', function () { setTimeout(function () {
-            if (Date.now() - sonKutuDokunma < 2500) return; // telefonda seçim listesi açılınca odak geçici olarak kaybolur
-            var a = document.activeElement; if (!a || !a.matches || (!kindOf(a) && !a.closest('.mcv-help'))) removeHelp();
+            var kalan = 2500 - (Date.now() - sonKutuDokunma); // telefonda seçim listesi açılınca odak geçici olarak kaybolur; süre dolunca yeniden bak
+            if (kalan > 0) setTimeout(odakYoksaKapat, kalan + 50); else odakYoksaKapat();
         }, 0); });
+        function odakYoksaKapat() {
+            if (Date.now() - sonKutuDokunma < 2500) return setTimeout(odakYoksaKapat, 2550 - (Date.now() - sonKutuDokunma));
+            var a = document.activeElement; if (!a || !a.matches || (!kindOf(a) && !a.closest('.mcv-help'))) removeHelp();
+        }
+        // 28.12: telefonda klavye kapatilinca alan odakta kaliyor, aciklama acik kaliyordu. Oneri dugmeleri olan kutu (meslege gore) acik kalir.
+        if (window.visualViewport) { var vvH = visualViewport.height, vvW = visualViewport.width; visualViewport.addEventListener('resize', function () {
+            var artis = visualViewport.height - vvH, ayniEn = Math.abs(visualViewport.width - vvW) < 2; vvH = visualViewport.height; vvW = visualViewport.width;
+            if (ayniEn && artis > 120 && Date.now() - sonKutuDokunma > 2500 && !document.querySelector('.mcv-help .mcv-oneri')) removeHelp();
+        }); }
         document.addEventListener('pointerdown', function (e) {
             // kutu dışına ve yardım alanları dışına dokununca kapat
             var t = e.target; if (!t || !t.closest || t.closest('.mcv-help') || (t.matches && kindOf(t)) || t.closest('#about-text, .item-description, .skill-item, .title-item .personal-info-value')) return;
@@ -12155,7 +12489,11 @@ function saveCV() {
         if (name === 'tpl-resume') { tn.textContent = NOT[l] || NOT.en; tn.hidden = false; }
         else if (name === '') { tn.textContent = NOT_ATS[l] || NOT_ATS.en; tn.hidden = false; }
         else tn.hidden = true;
+        // MCV_MODERN_RENK: ABD ve Rirekisho tek renkli; renk dugmeleri bozuk sanilmasin
+        var tek = name === 'tpl-resume' || name === 'tpl-rirekisho';
+        [].forEach.call(document.querySelectorAll('.theme-note'), function (e) { e.textContent = NOT_RENK[l] || NOT_RENK.en; e.hidden = !tek; });
     }
+    var NOT_RENK = {"tr": "Bu şablon tek renklidir. Renk seçimi diğer şablonlarda görünür.", "en": "This template uses a single colour. Your colour choice shows in the other templates.", "de": "Diese Vorlage ist einfarbig. Die Farbauswahl wirkt in den anderen Vorlagen.", "fr": "Ce modèle est monochrome. Le choix de couleur s’applique aux autres modèles.", "es": "Esta plantilla es de un solo color. El color elegido se ve en las demás plantillas.", "it": "Questo modello è monocolore. Il colore scelto si vede negli altri modelli.", "pt": "Este modelo é de uma só cor. A cor escolhida aparece nos outros modelos.", "ru": "Этот шаблон одноцветный. Выбранный цвет виден в других шаблонах.", "ar": "هذا القالب بلون واحد. يظهر اللون المختار في القوالب الأخرى.", "zh": "此模板为单色。所选颜色在其他模板中显示。", "ja": "このテンプレートは単色です。選んだ色は他のテンプレートに反映されます。"};
     var NOT = {"tr": "Bu şablonda fotoğraf ve doğum tarihi gösterilmez (ABD'de beklenmez). Bilgileriniz silinmez; diğer şablonlarda yeniden görünür.", "en": "This template leaves out the photo and date of birth (not expected in the US). Your details are kept and reappear in other templates.", "de": "Diese Vorlage lässt Foto und Geburtsdatum weg (in den USA nicht üblich). Ihre Angaben bleiben erhalten und erscheinen in anderen Vorlagen wieder.", "fr": "Ce modèle n’affiche ni la photo ni la date de naissance (non attendues aux États-Unis). Vos informations sont conservées et réapparaissent dans les autres modèles.", "es": "Esta plantilla omite la foto y la fecha de nacimiento (no se esperan en EE. UU.). Tus datos se conservan y vuelven a aparecer en otras plantillas.", "it": "Questo modello omette foto e data di nascita (non previste negli USA). I tuoi dati restano salvati e ricompaiono negli altri modelli.", "pt": "Este modelo omite a foto e a data de nascimento (não esperadas nos EUA). Seus dados são mantidos e voltam a aparecer nos outros modelos.", "ru": "В этом шаблоне нет фото и даты рождения (в США их не указывают). Ваши данные сохраняются и снова видны в других шаблонах.", "ar": "يُخفي هذا القالب الصورة وتاريخ الميلاد (غير متوقعين في الولايات المتحدة). تبقى بياناتك محفوظة وتظهر في القوالب الأخرى.", "zh": "此模板不显示照片和出生日期（美国通常不要求）。您的信息会保留，切换到其他模板后会重新显示。", "ja": "このテンプレートでは写真と生年月日を表示しません（米国では一般的に記載しません）。入力内容は保持され、他のテンプレートでは再び表示されます。"};
     function syncButtons(name) {
         var all = document.querySelectorAll('#tpl-buttons .tpl-btn');
@@ -12179,16 +12517,33 @@ function saveCV() {
         form.classList.toggle('tpl-resume', name === 'tpl-resume');
         form.classList.toggle('tpl-compact', name === 'tpl-compact');
         notYaz(name);
+        // MCV_SOSYAL_ETIKET: simge harfi yerine ad yazilir (butun sablonlar)
+        [['linkedin', 'LinkedIn', 'in'], ['github', 'GitHub', 'gh'], ['twitter', 'X', 'x']].forEach(function (a) { var e = form.querySelector('.social-icon.' + a[0]); if (e) e.textContent = a[1]; });
         // Diller bolumu: klasikte govdenin sonuna, modernde kenar cubuguna
         if (lang && left && right) {
             if (classicLayout) { if (lang.parentNode !== right) right.appendChild(lang); }
             else { if (lang.parentNode !== left) left.appendChild(lang); }
         }
+        // MCV_MODERN_YAN_FOTO: Modern'de kisisel bilgiler sag sutunun ustunde, yetenek + kurs yan sutunda; diger sablonlarda eski yerlerinde
+        (function (on) {
+            var pi = document.getElementById('personal-info-section'), yet = document.getElementById('skills-section'), kurs = document.getElementById('courses-section'), son = document.getElementById('jp-wishes-section') || document.getElementById('references-section');
+            form.classList.toggle('mcv-ek', on);
+            if (!left || !right || !pi || !yet || !kurs) return;
+            if (on) {
+                if (pi.parentNode !== right.parentNode) right.parentNode.insertBefore(pi, right);
+                if (yet.parentNode !== left) left.appendChild(yet);
+                if (kurs.parentNode !== left || kurs.previousElementSibling !== yet) left.appendChild(kurs);
+            } else {
+                if (pi.parentNode === right.parentNode) left.insertBefore(pi, left.children[1] || null);
+                if (yet.parentNode === left) right.insertBefore(yet, son);
+                if (kurs.parentNode === left) right.insertBefore(kurs, yet);
+            }
+        })(name === '');
         // Ust baslik sablonu: Diller ve Sosyal Medya govdenin sonunda yan yana
         (function (on) {
             var soc = form.querySelector('.personal-info-item[data-field="social-media"]');
             var pi = document.getElementById('personal-info-section');
-            var row = document.getElementById('tpl-top-row');
+            var row = form.querySelector('#tpl-top-row'); // yalniz formdaki: onizleme kopyasindaki ayni kimlikli satir alinip Diller/Sosyal Medya ikilesiyordu (28.12)
             if (!lang || !right || !soc || !pi) return;
             if (on) {
                 if (!row) { row = document.createElement('div'); row.id = 'tpl-top-row'; }
@@ -12206,7 +12561,7 @@ function saveCV() {
         syncButtons(name);
         var changed = (window.currentCvTemplate || '') !== name;
         window.currentCvTemplate = name;
-        if (changed && window.autoSaveManager && window.autoSaveManager.debouncedSave) {
+        if (changed && !window.__mcvDeneme && window.autoSaveManager && window.autoSaveManager.debouncedSave) {
             window.autoSaveManager.debouncedSave();
         }
     }
@@ -13947,7 +14302,7 @@ function saveCV() {
         var i = s.indexOf('-');
         if (i < 0) return { start: null, end: ym(s), ongoing: false };
         var a = ym(s.slice(0, i)), bs = s.slice(i + 1).trim(), b = ym(bs);
-        var now = new Date(), ongoing = !bs || /現在|在職|在学|present|now|devam|halen|günümüz|aktuell|heute|présent|actuel|aujourd|actualidad|presente|oggi|atual|настоящ|н\.в\.|الآن|حالي|至今|现在/i.test(bs);
+        var now = new Date(), ongoing = !bs || /現在|在職|在学|present|now|devam|halen|günümüz|aktuell|heute|présent|actuel|aujourd|actualidad|presente|oggi|atual|настоящ|н\.?\s*в\.|الآن|حالي|至今|现在/i.test(bs);
         if (b && !ongoing) {
             if (b.m == null && b.y >= now.getFullYear()) ongoing = true;
             if (b.m != null && (b.y > now.getFullYear() || (b.y === now.getFullYear() && b.m > now.getMonth() + 1))) ongoing = true;

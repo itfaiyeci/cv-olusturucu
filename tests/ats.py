@@ -142,7 +142,7 @@ with sync_playwright() as pw:
                 check(f"B {ad}", False, ex)
             ctx.close()
     # C) Veri cesitleri
-    uzun = copy.deepcopy(ORNEK); uzun["about"] += " " + UZUN_METIN
+    uzun = copy.deepcopy(ORNEK); uzun["about"] += (" " + UZUN_METIN) * 3  # tek kopya #67 duzeltmesinden sonra 1-2 sayfa sinirinda kaliyordu
     uzun["experience"] = [{"title": f"Kurumsal İletişim Uzmanı {i}", "company": f"Şirket {i}", "duration": f"{2026 - 3 * i} - {2029 - 3 * i}",
                            "description": UZUN_METIN} for i in range(1, 6)]
     from PIL import Image, ImageDraw

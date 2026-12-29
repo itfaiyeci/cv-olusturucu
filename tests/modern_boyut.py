@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         ctx = b.new_context(viewport={'width': 1280, 'height': 900})
         ctx.add_init_script("try{localStorage.setItem('popupShown','true');localStorage.setItem('mcvKarsilama1','true');localStorage.setItem('mobilcv_consent','denied');localStorage.setItem('mobilcv_tpl_chosen','1')}catch(e){}")
         pg = ctx.new_page(); pg.goto(BASE + ('' if dil == 'tr' else dil + '/')); time.sleep(1.3)
-        v = G.tam(dil, 2); v['template'] = ''
+        v = G.tam(dil, 3); v['template'] = ''
         pg.evaluate('v=>autoSaveManager.applyData(v)', v); time.sleep(0.6); pg.evaluate("()=>window.applyCvTemplate('')"); time.sleep(0.6)
         raw = base64.b64decode(pg.evaluate("()=>generateCvPdf().then(x=>x.output('datauristring').split(',')[1])")); ctx.close()
         doc = pymupdf.open(stream=raw, filetype='pdf'); t = ''.join(p.get_text() for p in doc)
