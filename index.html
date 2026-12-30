@@ -11997,6 +11997,11 @@ function saveCV() {
         }
         function yardimGoster(el, k) {
             removeHelp();
+            if (k === 'date') {
+                // kucuk ekranda az yer: yalniz ornekler, dugmesiz; alandan cikinca kendiliginden kapanir
+                var ip = document.createElement('div'); ip.className = 'mcv-help'; ip.setAttribute('contenteditable', 'false'); ip.setAttribute('dir', lang() === 'ar' ? 'rtl' : 'ltr');
+                var iy = document.createElement('span'), im = el.getAttribute('data-hint') || ''; tarihMetni(iy, lang() === 'ja' ? im : im.replace(/^[^:：\d]*[:：]\s*/, '').replace(/(\d)[.。؛]\s*(?=\D)/, '$1\n')); ip.appendChild(iy); yerlestir(ip, k, el); return;
+            }
             if (off()[k]) {
                 // Kapatılmışsa küçük bir "aç" düğmesi göster (yanlışlıkla kapatan geri açabilsin)
                 var mini = document.createElement('div'); mini.className = 'mcv-help mcv-help-mini'; mini.setAttribute('contenteditable', 'false');
@@ -12008,7 +12013,7 @@ function saveCV() {
             }
             var box = document.createElement('div'); box.className = 'mcv-help'; box.setAttribute('contenteditable', 'false');
             box.setAttribute('dir', lang() === 'ar' ? 'rtl' : 'ltr');
-            var tx = document.createElement('span'); if (k === 'date') tarihMetni(tx, el.getAttribute('data-hint') || ''); else tx.textContent = h(k); box.appendChild(tx);
+            var tx = document.createElement('span'); tx.textContent = h(k); box.appendChild(tx);
             var x = document.createElement('button'); x.type = 'button'; x.className = 'mcv-help-x'; x.textContent = '×'; x.setAttribute('aria-label', h('close'));
             x.addEventListener('pointerdown', function (ev) { ev.preventDefault(); });
             x.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
@@ -12312,8 +12317,7 @@ function saveCV() {
     .mcv-help { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0 8px; padding: 10px 12px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px;
         color: #1e3a8a; font: 400 13px/1.45 system-ui, sans-serif; font-style: normal; text-align: start; white-space: normal; width: 100%; max-width: calc(100vw - 40px); box-sizing: border-box; }
     .mcv-help span { flex: 1; }
-    #cv-form .mcv-help.mcv-help-tarih { width: min(320px, calc(100vw - 40px)); margin-inline-start: auto; }
-    #cv-form .mcv-help-mini.mcv-help-tarih { width: max-content; }
+    #cv-form#cv-form.a4-container .mcv-help.mcv-help-tarih { width: max-content !important; max-width: min(316px, calc(100vw - 40px)) !important; margin: 3px 0 4px; margin-inline-start: auto; padding: 3px 8px; border-radius: 6px; font-size: 12px; line-height: 1.35; white-space: pre-line; }
     .mcv-help-x { flex: none; border: 0; background: transparent; color: #1e3a8a; font-size: 20px; line-height: 1; min-width: 32px; min-height: 32px; cursor: pointer; }
     .mcv-help-mini { padding: 0; background: transparent; border: 0; }
     .mcv-help-ac { background: #eff6ff; color: #1e3a8a; border: 1px dashed #93c5fd; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; min-height: 34px; cursor: pointer; display: inline-flex; align-items: center; white-space: nowrap; }

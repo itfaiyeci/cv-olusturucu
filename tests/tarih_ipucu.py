@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """MCV_TARIH_IPUCU (30.12, mobilcv-veri #73): telefonda tarih alanina dokununca "ay da yazilabilir" ipucu gorunmeli; bilgisayarda (fare) eski balon kalmali.
 Kullanim: python3 tests/tarih_ipucu.py http://localhost:8000/     (goruntu: MCV_GORUNTU=/klasor)"""
-import os, sys, time
+import os, re, sys, time
 from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8000/'
 MOTOR = os.environ.get('MCV_TARAYICI', 'chromium'); G = os.environ.get('MCV_GORUNTU'); HATA = []
@@ -18,6 +18,7 @@ def ac(b, dil, tel=True):
     c.add_init_script("try{localStorage.setItem('popupShown','true');localStorage.setItem('mcvKarsilama1','true');localStorage.setItem('mobilcv_consent','denied');localStorage.setItem('mobilcv_tpl_chosen','1')}catch(e){}")
     p = c.new_page(); p.h = []; p.on('pageerror', lambda x: p.h.append(str(x))); p.on('dialog', lambda d: d.accept())
     p.goto(BASE + ('' if dil == 'tr' else dil + '/')); time.sleep(1.2); return c, p
+def duz(t): return re.sub(r'[\s\u00a0.。؛]', '', t)
 def bitir(p, dil): kontrol(f'{dil} js hatasi yok', not p.h, p.h[:2])
 with sync_playwright() as pw:
     b = getattr(pw, MOTOR).launch()
@@ -27,7 +28,7 @@ with sync_playwright() as pw:
             e = p.locator(s).first; e.scroll_into_view_if_needed(); e.tap(); time.sleep(.6); k = p.evaluate(KUTU)
             r = e.bounding_box()
             kontrol(f'telefon {dil} {ad} aralik bolunmez/tasmaz', p.evaluate("(()=>{const k=document.querySelector('.mcv-help-tarih span').getBoundingClientRect(),a=[...document.querySelectorAll('.mcv-help-tarih bdi')];return a.length>0&&a.every(x=>{const r=x.getBoundingClientRect();return r.height<24&&r.left>=k.left-1&&r.right<=k.right+1})})()"))
-            kontrol(f'telefon {dil} {ad} ipucu', bool(k) and any(a in k['t'] for a in AY) and k['t'].replace('\u00a0', ' ') == e.get_attribute('data-hint') and k['n'] == 1 and k['balon'] == 'none' and k['x'] >= 0 and k['r'] <= k['w'] + 1 and k['y'] >= r['y'] + r['height'] - 2 and k['b'] <= k['h'] + 1, k)
+            kontrol(f'telefon {dil} {ad} ipucu', bool(k) and any(a in k['t'] for a in AY) and duz(e.get_attribute('data-hint')).endswith(duz(k['t'])) and k['b'] - k['y'] <= 42 and k['r'] - k['x'] <= 317 and k['n'] == 1 and k['balon'] == 'none' and k['x'] >= 0 and k['r'] <= k['w'] + 1 and k['y'] >= r['y'] + r['height'] - 2 and k['b'] <= k['h'] + 1, k)
             if G: p.screenshot(path=f'{G}/ti_{dil}_{ad}.png')
         bitir(p, dil)
         if dil == 'tr':
@@ -38,10 +39,7 @@ with sync_playwright() as pw:
             kontrol('ipucu acikken Deneyim Ekle calisir', p.locator('.experience-item').count() == n + 1, n)
             e.scroll_into_view_if_needed(); e.tap(); time.sleep(.4); p.locator('.experience-item .item-title').first.tap(); time.sleep(.4)
             kontrol('alandan cikinca kapanir', not p.evaluate(KUTU))
-            e.tap(); time.sleep(.4); p.locator('.mcv-help-tarih .mcv-help-x').tap(); time.sleep(.3); kontrol('x kapatir', not p.evaluate(KUTU))
-            e.tap(); time.sleep(.4); kontrol('yeniden dokununca gelir', bool(p.evaluate(KUTU)))
-            p.locator('.mcv-help-tarih .mcv-help-x').tap(); time.sleep(.3); kontrol('ikinci kapatma: kucuk ac dugmesi', p.locator('.mcv-help-tarih .mcv-help-ac').count() == 1)
-            p.locator('.mcv-help-tarih .mcv-help-ac').tap(); time.sleep(.3); kontrol('ac dugmesi geri acar', p.locator('.mcv-help-tarih span').count() == 1)
+            e.tap(); time.sleep(.4); kontrol('yeniden dokununca gelir, dugmesiz', bool(p.evaluate(KUTU)) and p.locator('.mcv-help-tarih button').count() == 0)
             p.locator('#sticky-preview-btn').tap(); time.sleep(2)
             kontrol('on izlemede ipucu yok', p.evaluate("[...document.querySelectorAll('#preview-overlay .mcv-help')].filter(x=>x.offsetHeight).length") == 0 and p.locator('#preview-overlay').is_visible())
         c.close()
