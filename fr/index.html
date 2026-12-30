@@ -7749,6 +7749,7 @@ function setupHoverGuidance() {
 
 // Balon göster fonksiyonu - BASİT VE DOĞRU KONUMLANDIRMA
 function showHintBubble(element, hintBubble, hintText) {
+    if (document.querySelector('.mcv-help-tarih')) return; // telefonda ayni ipucu kutuda aciksa balon cikmasin
     const rect = element.getBoundingClientRect();
     
     // Balon içeriğini ayarla
@@ -11893,8 +11894,29 @@ function saveCV() {
             if (el.id === 'about-text') return 'about';
             if (el.matches('.experience-item .item-description')) return 'desc';
             if (el.matches('.skill-item')) return 'skill';
+            if (el.matches(TARIH) && dokunmatik()) return 'date';
             return null;
         }
+        // MCV_TARIH_IPUCU (30.12, mobilcv-veri #73): tarih ipucu (data-hint) yalniz fareyle aciliyordu, telefonda "ay da yazilabilir" bilgisi hic gorunmuyordu.
+        // Dokunarak girince ayni metin tarihin altindaki yardim kutusunda cikar; fareyle eski balon kalir.
+        var TARIH = '.education-date, .experience-duration, .project-date, .course-date', sonIsaret = '';
+        document.addEventListener('pointerdown', function (e) { sonIsaret = e.pointerType || ''; }, true);
+        function dokunmatik() { return sonIsaret ? sonIsaret !== 'mouse' : !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); }
+        function tarihMetni(yer, m) {
+            // ornek araliklar satir ortasinda bolunmesin; yazi yonu alandakiyle ayni olsun (dir=auto)
+            var re = /\d[\d\/]*(?: ?- ?(?:\d[\d\/]*|[^\d.。（）]+$)|-)?/g, son = 0, x; m = m.replace(/ ([:;])/g, '\u00a0$1');
+            while ((x = re.exec(m))) {
+                yer.appendChild(document.createTextNode(m.slice(son, x.index)));
+                var a = document.createElement('bdi'); a.dir = 'auto'; a.style.whiteSpace = 'nowrap'; a.textContent = x[0]; yer.appendChild(a); son = x.index + x[0].length;
+            }
+            yer.appendChild(document.createTextNode(m.slice(son)));
+        }
+        function tarihGorunsun() {
+            // klavye acikken kutu klavyenin altinda kalmasin
+            var b = document.querySelector('.mcv-help-tarih'), v = window.visualViewport; if (!b || !v) return;
+            var fark = b.getBoundingClientRect().bottom + 8 - (v.offsetTop + v.height); if (fark > 0) window.scrollBy(0, fark);
+        }
+        if (window.visualViewport) visualViewport.addEventListener('resize', function () { setTimeout(tarihGorunsun, 60); });
         function removeHelp() { document.querySelectorAll('.mcv-help').forEach(function (n) { n.remove(); }); }
         function setOn(k) { try { var o = off(); delete o[k]; localStorage.setItem(HKEY, JSON.stringify(o)); } catch (e) {} }
         var KKEY = 'mobilcv_help_kapat';
@@ -11903,6 +11925,7 @@ function saveCV() {
         function yerlestir(box, k, el) {
             if (k === 'prof') el.closest('.title-item').appendChild(box);
             else if (k === 'skill') { var c = document.getElementById('skills-container'); c.parentNode.insertBefore(box, c.nextSibling); }
+            else if (k === 'date') { box.classList.add('mcv-help-tarih'); el.parentNode.parentNode.insertBefore(box, el.parentNode.nextSibling); setTimeout(tarihGorunsun, 350); }
             else el.parentNode.insertBefore(box, el.nextSibling);
         }
         function yardimGoster(el, k) {
@@ -11918,7 +11941,7 @@ function saveCV() {
             }
             var box = document.createElement('div'); box.className = 'mcv-help'; box.setAttribute('contenteditable', 'false');
             box.setAttribute('dir', lang() === 'ar' ? 'rtl' : 'ltr');
-            var tx = document.createElement('span'); tx.textContent = h(k); box.appendChild(tx);
+            var tx = document.createElement('span'); if (k === 'date') tarihMetni(tx, el.getAttribute('data-hint') || ''); else tx.textContent = h(k); box.appendChild(tx);
             var x = document.createElement('button'); x.type = 'button'; x.className = 'mcv-help-x'; x.textContent = '×'; x.setAttribute('aria-label', h('close'));
             x.addEventListener('pointerdown', function (ev) { ev.preventDefault(); });
             x.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
@@ -11938,7 +11961,7 @@ function saveCV() {
         });
         // Alan zaten odaktayken (yardım şimdilik kapatılmışsa) alana tekrar dokununca yardım geri gelsin
         document.addEventListener('click', function (e) {
-            var el = e.target && e.target.closest ? e.target.closest('#about-text, .item-description, .skill-item, .title-item .personal-info-value') : null;
+            var el = e.target && e.target.closest ? e.target.closest('#about-text, .item-description, .skill-item, .title-item .personal-info-value, ' + TARIH) : null;
             if (!el) return; var k = kindOf(el); if (!k) return;
             if (!document.querySelector('.mcv-help')) yardimGoster(el, k);
         });
@@ -12222,6 +12245,8 @@ function saveCV() {
     .mcv-help { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0 8px; padding: 10px 12px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px;
         color: #1e3a8a; font: 400 13px/1.45 system-ui, sans-serif; font-style: normal; text-align: start; white-space: normal; width: 100%; max-width: calc(100vw - 40px); box-sizing: border-box; }
     .mcv-help span { flex: 1; }
+    #cv-form .mcv-help.mcv-help-tarih { width: min(320px, calc(100vw - 40px)); margin-inline-start: auto; }
+    #cv-form .mcv-help-mini.mcv-help-tarih { width: max-content; }
     .mcv-help-x { flex: none; border: 0; background: transparent; color: #1e3a8a; font-size: 20px; line-height: 1; min-width: 32px; min-height: 32px; cursor: pointer; }
     .mcv-help-mini { padding: 0; background: transparent; border: 0; }
     .mcv-help-ac { background: #eff6ff; color: #1e3a8a; border: 1px dashed #93c5fd; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; min-height: 34px; cursor: pointer; display: inline-flex; align-items: center; white-space: nowrap; }
