@@ -13,7 +13,7 @@ LISTE = [
     ('ats_ar_sayfa', {}, IKI, 313), ('ats_onyukle', {}, IKI, 50), ('ats_varsayilan', {}, IKI, 46), ('ats_yayin_guvence', {}, IKI, 48),
     ('ats_ios_yazi', {}, CR, 45), ('bos_bolum_boslugu', {}, IKI, 61), ('kalicilik', {}, IKI, 77), ('senaryo', {}, IKI, 209),
     ('dil_sayfasi', {}, IKI, 67), ('araclar', {}, IKI, 121), ('mesajlar', {}, IKI, 47), ('kullanici', {}, IKI, 207),
-    ('mobil_yazi', {}, IKI, 59), ('tarih_yazim', {}, IKI, 104), ('tarih_ay', {}, IKI, 150), ('eposta_bolunme', {}, IKI, 136), ('sosyal_adres', {}, IKI, 176),
+    ('mobil_yazi', {}, IKI, 59), ('tarih_yazim', {}, IKI, 104), ('tarih_ay', {}, IKI, 150), ('tarih_ipucu', {}, IKI, 90), ('eposta_bolunme', {}, IKI, 136), ('sosyal_adres', {}, IKI, 176),
     ('yapistir', {}, IKI, 20), ('onizleme_kayit', {}, IKI, 90), ('modern_katman', {}, IKI, 16), ('modern_baslik', {}, IKI, 170), ('modern_ekran', {}, IKI, 25), ('numero_isareti', {}, IKI, 35), ('deneyimsiz', {}, IKI, 19),
     ('modern_boyut', {}, IKI, 13), ('bolum_boslugu', {}, IKI, 47), ('modern_sayfa_sonu', {}, IKI, 131), ('ham_dil', {}, IKI, 1),
     ('yardim_kapanma', {}, IKI, 40), ('yetenek_sade', {}, IKI, 60), ('sablon_secimi', {}, IKI, 150), ('sablon_gidis_donus', {}, IKI, 30), ('yedek_sablon', {}, IKI, 134), ('sosyal_pdf', {}, IKI, 46), ('sosyal_etiket', {}, IKI, 60), ('ios_yazi', {}, CR, 35), ('arapca_yon', {}, IKI, 37), ('arapca_etiket', {}, IKI, 40), ('ceviri', {}, CR, 1), ('ikincil_metin_kontrast', {}, CR, 12), ('dil_baglanti', {}, IKI, 25), ('okuyucu_bosluk', {}, IKI, 60), ('acilis_kaymasi', {}, IKI, 30), ('arapca_sayi', {}, IKI, 90), ('modern_renk', {}, IKI, 80), ('sayfa_sonu_kararli', {}, IKI, 70),
