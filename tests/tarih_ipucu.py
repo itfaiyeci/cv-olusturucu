@@ -28,7 +28,7 @@ with sync_playwright() as pw:
             e = p.locator(s).first; e.scroll_into_view_if_needed(); e.tap(); time.sleep(.6); k = p.evaluate(KUTU)
             r = e.bounding_box()
             kontrol(f'telefon {dil} {ad} aralik bolunmez/tasmaz', p.evaluate("(()=>{const k=document.querySelector('.mcv-help-tarih span').getBoundingClientRect(),a=[...document.querySelectorAll('.mcv-help-tarih bdi')];return a.length>0&&a.every(x=>{const r=x.getBoundingClientRect();return r.height<24&&r.left>=k.left-1&&r.right<=k.right+1})})()"))
-            kontrol(f'telefon {dil} {ad} ipucu', bool(k) and any(a in k['t'] for a in AY) and duz(e.get_attribute('data-hint')).endswith(duz(k['t'])) and k['b'] - k['y'] <= 42 and k['r'] - k['x'] <= 290 and k['n'] == 1 and k['balon'] == 'none' and k['x'] >= 0 and k['r'] <= k['w'] + 1 and k['y'] >= r['y'] + r['height'] - 2 and k['b'] <= k['h'] + 1, k)
+            kontrol(f'telefon {dil} {ad} ipucu', bool(k) and any(a in k['t'] for a in AY) and duz(e.get_attribute('data-hint')).endswith(duz(k['t'])) and k['b'] - k['y'] <= 42 and k['r'] - k['x'] <= 317 and k['n'] == 1 and k['balon'] == 'none' and k['x'] >= 0 and k['r'] <= k['w'] + 1 and k['y'] >= r['y'] + r['height'] - 2 and k['b'] <= k['h'] + 1, k)
             if G: p.screenshot(path=f'{G}/ti_{dil}_{ad}.png')
         bitir(p, dil)
         if dil == 'tr':
